@@ -1,0 +1,40 @@
+# Render Blueprint for the CipherHall API (New > Blueprint in the Render dashboard).
+# Values marked sync: false are entered in the dashboard and never committed.
+services:
+  - type: web
+    name: cipherhall-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # devDependencies (Nest CLI, TypeScript) are needed to build, even with NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node dist/main.js
+    healthCheckPath: /api/health
+    autoDeploy: false # deploys are triggered by GitHub Actions after CI passes
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Supabase > Connect > Session pooler URI
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGINS
+        sync: false # your Vercel URL, e.g. https://cipherhall.vercel.app
+      - key: PUBLIC_API_URL
+        sync: false # this service's URL, e.g. https://cipherhall-api.onrender.com
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: cipherhall-media
+      - key: ANTHROPIC_API_KEY
+        sync: false # optional: without it the tutor answers from lesson text
+      - key: AI_TUTOR_MODEL
+        value: claude-opus-5-5

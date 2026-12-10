@@ -1,0 +1,110 @@
+import '@fontsource-variable/bricolage-grotesque/opsz.css'
+import '@fontsource-variable/geist/wght.css'
+import '@fontsource-variable/jetbrains-mono/wght.css'
+import './index.css'
+
+import { MotionConfig } from 'framer-motion'
+import { StrictMode, Suspense, lazy } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Toaster } from 'react-hot-toast'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { CommandPaletteProvider } from './components/CommandPalette'
+import { Layout } from './components/Layout'
+import { GuestOnly, ProtectedRoute } from './components/guards'
+import { Spinner } from './components/ui'
+import { AuthProvider } from './context/AuthContext'
+import Landing from './pages/Landing'
+import { NotFound } from './pages/Status'
+
+// Everything past the landing page is split into its own chunk and loaded on demand.
+const pages = {
+  auth: () => import('./pages/Auth'),
+  catalog: () => import('./pages/Catalog'),
+  course: () => import('./pages/CourseDetail'),
+  lesson: () => import('./pages/LessonPlayer'),
+  dashboard: () => import('./pages/Dashboard'),
+  leaderboard: () => import('./pages/Leaderboard'),
+  certificates: () => import('./pages/Certificates'),
+  verify: () => import('./pages/Verify'),
+  profile: () => import('./pages/Profile'),
+  studio: () => import('./pages/instructor/Studio'),
+  editor: () => import('./pages/instructor/CourseEditor'),
+  admin: () => import('./pages/admin/Admin'),
+}
+const Login = lazy(() => pages.auth().then((m) => ({ default: m.Login })))
+const Register = lazy(() => pages.auth().then((m) => ({ default: m.Register })))
+const Catalog = lazy(pages.catalog)
+const CourseDetail = lazy(pages.course)
+const LessonPlayer = lazy(pages.lesson)
+const Dashboard = lazy(pages.dashboard)
+const Leaderboard = lazy(pages.leaderboard)
+const Certificates = lazy(pages.certificates)
+const Verify = lazy(pages.verify)
+const Profile = lazy(pages.profile)
+const Studio = lazy(pages.studio)
+const CourseEditor = lazy(pages.editor)
+const Admin = lazy(pages.admin)
+
+// Once the first page has rendered, fetch the common page chunks in the background so moving
+// between pages never waits on a download (and never flashes a loading state).
+const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1200))
+idle(() => ['auth', 'catalog', 'course', 'lesson', 'dashboard', 'leaderboard', 'certificates', 'verify', 'profile'].forEach((k) => pages[k]().catch(() => {})))
+
+const STAFF = ['INSTRUCTOR', 'ADMIN']
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <CommandPaletteProvider>
+        <Suspense fallback={<Spinner />}>
+          <Routes>
+            <Route element={<Layout />}>
+              {/* Public */}
+              <Route index element={<Landing />} />
+              <Route path="login" element={<GuestOnly><Login /></GuestOnly>} />
+              <Route path="register" element={<GuestOnly><Register /></GuestOnly>} />
+              <Route path="courses" element={<Catalog />} />
+              <Route path="courses/:slug" element={<CourseDetail />} />
+              <Route path="leaderboard" element={<Leaderboard />} />
+              <Route path="verify" element={<Verify />} />
+              <Route path="verify/:code" element={<Verify />} />
+
+              {/* Any signed-in user */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="dashboard" element={<Dashboard />} />
+                <Route path="learn/:lessonId" element={<LessonPlayer />} />
+                <Route path="certificates" element={<Certificates />} />
+                <Route path="profile" element={<Profile />} />
+              </Route>
+
+              {/* Role-protected */}
+              <Route element={<ProtectedRoute roles={STAFF} />}>
+                <Route path="studio" element={<Studio />} />
+                <Route path="studio/courses/new" element={<CourseEditor />} />
+                <Route path="studio/courses/:slug" element={<CourseEditor />} />
+              </Route>
+              <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+                <Route path="admin" element={<Admin />} />
+              </Route>
+
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </Suspense>
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            duration: 4000,
+            style: { background: 'var(--color-raised)', color: 'var(--color-paper)', border: '1px solid var(--color-line)', borderRadius: '12px', fontSize: '15px', boxShadow: '0 16px 40px -12px rgb(0 0 0 / 0.6)' },
+            success: { iconTheme: { primary: 'var(--color-defend)', secondary: 'var(--color-deep)' } },
+            error: { iconTheme: { primary: 'var(--color-attack)', secondary: 'var(--color-deep)' } },
+          }}
+        />
+        </CommandPaletteProvider>
+      </AuthProvider>
+      </MotionConfig>
+    </BrowserRouter>
+  </StrictMode>,
+)

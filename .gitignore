@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Secrets: only the .env.example templates are committed
+.env
+.env.*
+!.env.example
+
+# Local uploads (production uses Supabase Storage)
+backend/uploads/
+
+# Logs and OS / editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local AI-tooling files from the Nest scaffold (not part of the project)
+backend/.agents/
+backend/.claude/
+backend/AGENTS.md
+backend/CLAUDE.md
+
+# Local preview config for the Claude desktop app
+.claude/
