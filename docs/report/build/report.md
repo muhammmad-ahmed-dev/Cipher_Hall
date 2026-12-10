@@ -1050,9 +1050,9 @@ The web app deploys to Vercel, the API to Render and the database and files to S
 | Item | Practice |
 | --- | --- |
 | Repository | **\[Repository URL\]** with `frontend/`, `backend/`, `database/`, `docs/` and `scripts/` |
-| Main branch | `main` is always deployable and protected: changes arrive only by pull request with CI green |
-| Work branches | `feature/<issue>-<topic>`, `fix/<issue>-<topic>`, `docs/<topic>`, short-lived |
-| Commits | Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`), so the history reads as a changelog |
+| Main branch | `main` holds the submitted code, and GitHub Actions runs the tests on every push to it |
+| Work branches | `feature/<issue>-<topic>`, `fix/<issue>-<topic>`, `docs/<topic>`, short-lived, merged by pull request. This is the workflow for further work: so far every commit went straight to main |
+| Commits | Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`), for further work. The four commits made so far are listed in Appendix C |
 | Issues | One issue per user story, created with `scripts/github/create-issues.sh`, closed by pull requests that say `Closes #n` |
 
 ### 18.2 Environments and configuration
@@ -1274,7 +1274,18 @@ The demo passwords are in the repository README.
 
 ### Appendix C. GitHub evidence
 
-**\[Insert screenshots: the commit history, the project board, the four milestones and a green GitHub Actions run.\]**
+The repository is https://github.com/muhammmad-ahmed-dev/Cipher_Hall. Its full commit history on `main`, as of 10 December 2026:
+
+| Commit | Date | Author | Message | Files changed |
+| --- | --- | --- | --- | --- |
+| `ef7e12c` | 27 Sep 2025 | Muhammad-Ahmed-CTRL | Add files via upload | 91 |
+| `147d914` | 27 Sep 2025 | Muhammad-Ahmed-CTRL | Add files via upload | 61 |
+| `d87a354` | 10 Dec 2026 | Abdul Hannan | Replace repository contents with CipherHall submission | 341 |
+| `dd92e1a` | 10 Dec 2026 | Abdul Hannan | Final submission: team details, designed report, slides and demo video | 16 |
+
+The first two commits uploaded the earlier version of CipherHall. The sprint work was developed locally and pushed as a whole in `d87a354`, so the four sprints are not visible as separate commits. Their progress is recorded in the sprint backlogs in §19.
+
+**\[Insert screenshots: the project board, the four milestones and a green GitHub Actions run.\]**
 
 ### Appendix D. Repository structure
 
