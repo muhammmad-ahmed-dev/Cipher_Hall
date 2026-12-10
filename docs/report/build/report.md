@@ -1281,7 +1281,7 @@ The repository is https://github.com/muhammmad-ahmed-dev/Cipher_Hall. Its full c
 | `ef7e12c` | 27 Sep 2025 | Muhammad-Ahmed-CTRL | Add files via upload | 91 |
 | `147d914` | 27 Sep 2025 | Muhammad-Ahmed-CTRL | Add files via upload | 61 |
 | `d87a354` | 10 Dec 2026 | Abdul Hannan | Replace repository contents with CipherHall submission | 341 |
-| `dd92e1a` | 10 Dec 2026 | Abdul Hannan | Final submission: team details, designed report, slides and demo video | 16 |
+| `255af47` | 10 Dec 2026 | Muhammad Ahmed | Final submission: team details, designed report, slides and demo video | 16 |
 
 The first two commits uploaded the earlier version of CipherHall. The sprint work was developed locally and pushed as a whole in `d87a354`, so the four sprints are not visible as separate commits. Their progress is recorded in the sprint backlogs in §19.
 
