@@ -1,0 +1,4380 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CipherHall: project report (CS-301L)</title>
+<link rel="stylesheet" href="node_modules/katex/dist/katex.min.css"><link rel="stylesheet" href="report.css"></head><body>
+<section class="cover">
+  <div class="c-top"><div class="brand"><svg viewBox="0 0 32 32" class="logo"><path d="M16 2.5 4.5 6.8v8.4c0 7.1 4.9 12.4 11.5 14.3V2.5Z" fill="#ff5d5d"/><path d="M16 2.5 27.5 6.8v8.4c0 7.1-4.9 12.4-11.5 14.3V2.5Z" fill="#4d8dff"/><circle cx="16" cy="13.4" r="3" fill="#090b16"/><path d="M14.5 15.2h3l1 6.3h-5z" fill="#090b16"/></svg><span>CipherHall</span></div><div class="c-code">CS-301L</div></div>
+  <div class="c-mid">
+    <div class="c-eyebrow">Final project report · Full Stack Web Development Lab</div>
+    <h1>CipherHall</h1>
+    <p class="c-sub">A gamified cybersecurity e-learning platform with an explainable AI course recommender and a lesson-grounded AI tutor</p>
+    <div class="c-split"><span></span><span></span></div>
+    <p class="c-tag"><span class="atk">Think like an attacker.</span> <span class="def">Defend like an engineer.</span></p>
+  </div>
+  <div class="c-info">
+    <div><span>Group</span><b>3</b></div>
+    <div><span>Instructor</span><b>Sir Abdullah</b></div>
+    <div><span>Semester</span><b>5th</b></div>
+    <div><span>Submitted</span><b>10 December 2026</b></div>
+  </div>
+  <table class="c-members"><thead><tr><th>Team member</th><th>Registration number</th><th>Role</th></tr></thead><tbody><tr><td>Muhammad Ahmed</td><td class="mono">242727</td><td class="role">Scrum master, backend lead</td></tr><tr><td>Abdul Hanan Muzaffar</td><td class="mono">242709</td><td class="role">Frontend lead</td></tr><tr><td>Siraj Ali</td><td class="mono">242814</td><td class="role">Data and AI lead</td></tr></tbody></table>
+  <div class="c-foot"><span>Department of Computer Science</span><span>Faculty of Computing &amp; Artificial Intelligence</span><span>Air University, Islamabad</span></div>
+</section>
+<section class="toc"><header class="opener plain"><div class="eyebrow">Report</div><h2>Contents</h2><div class="split"></div></header><nav><a class="t2" href="#glance"><span class="tn"></span><span class="tt">Submission at a glance</span><span class="dots"></span><span class="tp">4</span></a><a class="t2" href="#h1"><span class="tn">2</span><span class="tt">Abstract</span><span class="dots"></span><span class="tp">5</span></a><a class="t2" href="#h2"><span class="tn">3</span><span class="tt">Introduction</span><span class="dots"></span><span class="tp">6</span></a><a class="t3" href="#h3"><span class="tn">3.1</span><span class="tt">Background</span><span class="dots"></span><span class="tp">6</span></a><a class="t3" href="#h4"><span class="tn">3.2</span><span class="tt">Problem statement</span><span class="dots"></span><span class="tp">6</span></a><a class="t3" href="#h5"><span class="tn">3.3</span><span class="tt">Proposed solution</span><span class="dots"></span><span class="tp">6</span></a><a class="t3" href="#h6"><span class="tn">3.4</span><span class="tt">Objectives</span><span class="dots"></span><span class="tp">7</span></a><a class="t3" href="#h7"><span class="tn">3.5</span><span class="tt">Scope</span><span class="dots"></span><span class="tp">7</span></a><a class="t3" href="#h8"><span class="tn">3.6</span><span class="tt">Target users</span><span class="dots"></span><span class="tp">7</span></a><a class="t2" href="#h9"><span class="tn">4</span><span class="tt">Existing systems</span><span class="dots"></span><span class="tp">8</span></a><a class="t2" href="#h10"><span class="tn">5</span><span class="tt">Requirements</span><span class="dots"></span><span class="tp">9</span></a><a class="t3" href="#h11"><span class="tn">5.1</span><span class="tt">Functional requirements</span><span class="dots"></span><span class="tp">9</span></a><a class="t3" href="#h12"><span class="tn">5.2</span><span class="tt">Non-functional requirements</span><span class="dots"></span><span class="tp">10</span></a><a class="t2" href="#h13"><span class="tn">6</span><span class="tt">Feasibility</span><span class="dots"></span><span class="tp">11</span></a><a class="t2" href="#h14"><span class="tn">7</span><span class="tt">System architecture</span><span class="dots"></span><span class="tp">12</span></a><a class="t2" href="#h15"><span class="tn">8</span><span class="tt">Use cases</span><span class="dots"></span><span class="tp">14</span></a><a class="t3" href="#h16"><span class="tn">8.1</span><span class="tt">Use case specifications</span><span class="dots"></span><span class="tp">15</span></a><a class="t2" href="#h17"><span class="tn">9</span><span class="tt">System design</span><span class="dots"></span><span class="tp">17</span></a><a class="t3" href="#h18"><span class="tn">9.1</span><span class="tt">Data flow diagrams</span><span class="dots"></span><span class="tp">17</span></a><a class="t3" href="#h19"><span class="tn">9.2</span><span class="tt">Entity relationship diagram</span><span class="dots"></span><span class="tp">18</span></a><a class="t3" href="#h20"><span class="tn">9.3</span><span class="tt">Database tables</span><span class="dots"></span><span class="tp">23</span></a><a class="t3" href="#h21"><span class="tn">9.4</span><span class="tt">Normalization</span><span class="dots"></span><span class="tp">25</span></a><a class="t2" href="#h22"><span class="tn">10</span><span class="tt">User interface design</span><span class="dots"></span><span class="tp">27</span></a><a class="t3" href="#h23"><span class="tn">10.1</span><span class="tt">Design system</span><span class="dots"></span><span class="tp">27</span></a><a class="t3" href="#h24"><span class="tn">10.2</span><span class="tt">Screens</span><span class="dots"></span><span class="tp">28</span></a><a class="t2" href="#h25"><span class="tn">11</span><span class="tt">Frontend implementation</span><span class="dots"></span><span class="tp">35</span></a><a class="t3" href="#h26"><span class="tn">11.1</span><span class="tt">API client with JWT interceptors</span><span class="dots"></span><span class="tp">37</span></a><a class="t3" href="#h27"><span class="tn">11.2</span><span class="tt">Protected routes</span><span class="dots"></span><span class="tp">37</span></a><a class="t3" href="#h28"><span class="tn">11.3</span><span class="tt">Client-side validation</span><span class="dots"></span><span class="tp">37</span></a><a class="t3" href="#h29"><span class="tn">11.4</span><span class="tt">Interaction features</span><span class="dots"></span><span class="tp">38</span></a><a class="t2" href="#h30"><span class="tn">12</span><span class="tt">Backend implementation</span><span class="dots"></span><span class="tp">39</span></a><a class="t3" href="#h31"><span class="tn">12.1</span><span class="tt">Modules</span><span class="dots"></span><span class="tp">39</span></a><a class="t3" href="#h32"><span class="tn">12.2</span><span class="tt">Request pipeline</span><span class="dots"></span><span class="tp">39</span></a><a class="t3" href="#h33"><span class="tn">12.3</span><span class="tt">Code excerpts</span><span class="dots"></span><span class="tp">40</span></a><a class="t3" href="#h34"><span class="tn">12.4</span><span class="tt">Endpoint summary</span><span class="dots"></span><span class="tp">41</span></a><a class="t2" href="#h35"><span class="tn">13</span><span class="tt">API design and testing</span><span class="dots"></span><span class="tp">42</span></a><a class="t3" href="#h36"><span class="tn">13.1</span><span class="tt">Conventions</span><span class="dots"></span><span class="tp">42</span></a><a class="t3" href="#h37"><span class="tn">13.2</span><span class="tt">Endpoint reference</span><span class="dots"></span><span class="tp">43</span></a><a class="t3" href="#h38"><span class="tn">13.3</span><span class="tt">Test evidence</span><span class="dots"></span><span class="tp">43</span></a><a class="t3" href="#h39"><span class="tn">13.4</span><span class="tt">Postman collection</span><span class="dots"></span><span class="tp">44</span></a><a class="t2" href="#h40"><span class="tn">14</span><span class="tt">Security implementation</span><span class="dots"></span><span class="tp">45</span></a><a class="t3" href="#h41"><span class="tn">14.1</span><span class="tt">Timing-safe login</span><span class="dots"></span><span class="tp">46</span></a><a class="t3" href="#h42"><span class="tn">14.2</span><span class="tt">Proof that unauthorized users are blocked</span><span class="dots"></span><span class="tp">46</span></a><a class="t2" href="#h43"><span class="tn">15</span><span class="tt">AI feature</span><span class="dots"></span><span class="tp">48</span></a><a class="t3" href="#h44"><span class="tn">15.1</span><span class="tt">Problem</span><span class="dots"></span><span class="tp">48</span></a><a class="t3" href="#h45"><span class="tn">15.2</span><span class="tt">Input</span><span class="dots"></span><span class="tp">48</span></a><a class="t3" href="#h46"><span class="tn">15.3</span><span class="tt">Algorithm</span><span class="dots"></span><span class="tp">48</span></a><a class="t3" href="#h47"><span class="tn">15.4</span><span class="tt">Processing</span><span class="dots"></span><span class="tp">49</span></a><a class="t3" href="#h48"><span class="tn">15.5</span><span class="tt">Integration</span><span class="dots"></span><span class="tp">50</span></a><a class="t3" href="#h49"><span class="tn">15.6</span><span class="tt">Output</span><span class="dots"></span><span class="tp">51</span></a><a class="t3" href="#h50"><span class="tn">15.7</span><span class="tt">Evaluation</span><span class="dots"></span><span class="tp">51</span></a><a class="t2" href="#h51"><span class="tn">16</span><span class="tt">Testing</span><span class="dots"></span><span class="tp">54</span></a><a class="t3" href="#h52"><span class="tn">16.1</span><span class="tt">Unit tests</span><span class="dots"></span><span class="tp">54</span></a><a class="t3" href="#h53"><span class="tn">16.2</span><span class="tt">Functional test cases</span><span class="dots"></span><span class="tp">54</span></a><a class="t3" href="#h54"><span class="tn">16.3</span><span class="tt">Requirement traceability</span><span class="dots"></span><span class="tp">55</span></a><a class="t3" href="#h55"><span class="tn">16.4</span><span class="tt">Validation and security testing</span><span class="dots"></span><span class="tp">55</span></a><a class="t3" href="#h56"><span class="tn">16.5</span><span class="tt">Usability testing</span><span class="dots"></span><span class="tp">56</span></a><a class="t2" href="#h57"><span class="tn">17</span><span class="tt">Performance and evaluation</span><span class="dots"></span><span class="tp">57</span></a><a class="t3" href="#h58"><span class="tn">17.1</span><span class="tt">API response times</span><span class="dots"></span><span class="tp">57</span></a><a class="t3" href="#h59"><span class="tn">17.2</span><span class="tt">Frontend bundle</span><span class="dots"></span><span class="tp">57</span></a><a class="t3" href="#h60"><span class="tn">17.3</span><span class="tt">Evaluation against the objectives</span><span class="dots"></span><span class="tp">58</span></a><a class="t2" href="#h61"><span class="tn">18</span><span class="tt">Deployment and CI/CD</span><span class="dots"></span><span class="tp">59</span></a><a class="t3" href="#h62"><span class="tn">18.1</span><span class="tt">Repository and branching</span><span class="dots"></span><span class="tp">59</span></a><a class="t3" href="#h63"><span class="tn">18.2</span><span class="tt">Environments and configuration</span><span class="dots"></span><span class="tp">60</span></a><a class="t3" href="#h64"><span class="tn">18.3</span><span class="tt">Build process</span><span class="dots"></span><span class="tp">60</span></a><a class="t3" href="#h65"><span class="tn">18.4</span><span class="tt">GitHub Actions pipeline</span><span class="dots"></span><span class="tp">60</span></a><a class="t3" href="#h66"><span class="tn">18.5</span><span class="tt">Live deployment</span><span class="dots"></span><span class="tp">61</span></a><a class="t2" href="#h67"><span class="tn">19</span><span class="tt">Agile process</span><span class="dots"></span><span class="tp">62</span></a><a class="t3" href="#h68"><span class="tn">19.1</span><span class="tt">Team roles</span><span class="dots"></span><span class="tp">62</span></a><a class="t3" href="#h69"><span class="tn">19.2</span><span class="tt">Product backlog</span><span class="dots"></span><span class="tp">62</span></a><a class="t3" href="#h70"><span class="tn">19.3</span><span class="tt">Sprints and milestones</span><span class="dots"></span><span class="tp">63</span></a><a class="t3" href="#h71"><span class="tn">19.4</span><span class="tt">Issues and project board</span><span class="dots"></span><span class="tp">63</span></a><a class="t3" href="#h72"><span class="tn">19.5</span><span class="tt">Challenges and solutions</span><span class="dots"></span><span class="tp">63</span></a><a class="t2" href="#h73"><span class="tn">20</span><span class="tt">Results and discussion</span><span class="dots"></span><span class="tp">65</span></a><a class="t2" href="#h74"><span class="tn">21</span><span class="tt">Limitations</span><span class="dots"></span><span class="tp">66</span></a><a class="t2" href="#h75"><span class="tn">22</span><span class="tt">Future enhancements</span><span class="dots"></span><span class="tp">67</span></a><a class="t2" href="#h76"><span class="tn">23</span><span class="tt">Conclusion</span><span class="dots"></span><span class="tp">68</span></a><a class="t2" href="#h77"><span class="tn">24</span><span class="tt">References</span><span class="dots"></span><span class="tp">69</span></a><a class="t2" href="#h78"><span class="tn">25</span><span class="tt">Appendices</span><span class="dots"></span><span class="tp">70</span></a><a class="t3" href="#h79"><span class="tn">A</span><span class="tt">Running the project</span><span class="dots"></span><span class="tp">70</span></a><a class="t3" href="#h80"><span class="tn">B</span><span class="tt">Postman and Newman evidence</span><span class="dots"></span><span class="tp">70</span></a><a class="t3" href="#h81"><span class="tn">C</span><span class="tt">GitHub evidence</span><span class="dots"></span><span class="tp">70</span></a><a class="t3" href="#h82"><span class="tn">D</span><span class="tt">Repository structure</span><span class="dots"></span><span class="tp">71</span></a><a class="t3" href="#h83"><span class="tn">E</span><span class="tt">List of figures</span><span class="dots"></span><span class="tp">71</span></a><a class="t3" href="#h84"><span class="tn">F</span><span class="tt">Use case specifications UC-03 to UC-20</span><span class="dots"></span><span class="tp">72</span></a><a class="t3" href="#h85"><span class="tn">G</span><span class="tt">Full endpoint reference</span><span class="dots"></span><span class="tp">77</span></a><a class="t3" href="#h86"><span class="tn">H</span><span class="tt">Functional test cases TC-01 to TC-45</span><span class="dots"></span><span class="tp">80</span></a></nav></section>
+<section class="glance"><header class="opener plain" id="glance"><div class="eyebrow">Overview</div><h2>Submission at a glance</h2><div class="split"></div></header>
+  <div class="kpis"><div class="kpi r"><div class="v">48</div><div class="l">REST endpoints</div><div class="d">10 public · 13 signed-in · 25 role-restricted</div></div><div class="kpi b"><div class="v">22</div><div class="l">tables in BCNF</div><div class="d">Row Level Security on every table</div></div><div class="kpi r"><div class="v">60</div><div class="l">courses migrated</div><div class="d">1,915 lessons · 5,380 quiz questions</div></div><div class="kpi b"><div class="v">3</div><div class="l">role interfaces</div><div class="d">Student · Instructor · Admin</div></div><div class="kpi r"><div class="v">59/59</div><div class="l">unit tests pass</div><div class="d">plus 13 end-to-end tests in CI</div></div><div class="kpi b"><div class="v">45/45</div><div class="l">functional tests pass</div><div class="d">63-request Postman suite</div></div><div class="kpi r"><div class="v">64%</div><div class="l">hit rate at k = 5</div><div class="d">vs 18% for a popularity baseline</div></div><div class="kpi b"><div class="v">< 20 ms</div><div class="l">median API latency</div><div class="d">every endpoint except the evaluation</div></div></div>
+  <h3>Deliverables</h3><table>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source code</td>
+<td><code>frontend/</code> (React 19), <code>backend/</code> (NestJS), <code>database/</code> (PostgreSQL)</td>
+</tr>
+<tr>
+<td>GitHub repository</td>
+<td><a href="https://github.com/muhammmad-ahmed-dev/Cipher_Hall">https://github.com/muhammmad-ahmed-dev/Cipher_Hall</a></td>
+</tr>
+<tr>
+<td>Live application</td>
+<td><span class="ph">Web URL</span> (Vercel) and <span class="ph">API URL</span> (Render)</td>
+</tr>
+<tr>
+<td>Database schema, ERD and seed</td>
+<td><code>database/schema.sql</code>, Figure 5 and Figure 6, <code>backend/src/database/seed.ts</code></td>
+</tr>
+<tr>
+<td>API documentation</td>
+<td>Swagger UI at <code>/api/docs</code> and <code>docs/API.md</code></td>
+</tr>
+<tr>
+<td>Postman collection</td>
+<td><code>docs/postman/CipherHall.postman_collection.json</code> (63 requests, 110 assertions)</td>
+</tr>
+<tr>
+<td>Demo accounts</td>
+<td>Student, instructor and admin (listed in the repository README)</td>
+</tr>
+</tbody></table>
+
+  <div class="stack"><div><span>Frontend</span>React 19 · Vite 8 · Tailwind CSS 4 · Framer Motion · React Router 7 · Recharts</div><div><span>Backend</span>NestJS 12 · Node.js 24 · class-validator · JWT · bcrypt · Swagger</div><div><span>Data and AI</span>PostgreSQL (Supabase) · TF-IDF recommender · Claude tutor with retrieval fallback</div><div><span>Delivery</span>GitHub Actions · Render (API) · Vercel (web) · Postman / Newman</div></div>
+</section>
+<main><header class="opener" id="h1" data-sec="abstract"><div class="eyebrow">Section 02</div><h2>Abstract</h2><div class="split"></div><div class="ghost">02</div></header>
+<div class="abstract"><p>Self-taught cybersecurity learners rely on scattered videos and blogs that rarely say what to study next, check understanding in a way that cannot be bypassed, or give proof of completion. CipherHall began as a static website of 60 cybersecurity courses whose quiz answers sat in the page source and whose browser wrote its own scores to the database. This project rebuilds it as a secure full-stack platform. A React 19 single-page application serves three roles (student, instructor and admin). A NestJS REST API of 11 modules owns every rule: JWT authentication, role-based access, enrollment, server-side quiz grading, XP, levels, streaks, certificates and an instructor-to-admin course review workflow. A PostgreSQL database of 22 tables in BCNF holds 60 courses, 1,915 lessons and 5,380 quiz questions migrated from the old site. Two intelligent features guide learning. A hybrid recommender combines TF-IDF content similarity with weak-area, level-progression and popularity signals and explains every suggestion. In a leave-one-out evaluation it reached a 64% hit rate at five, against 18% for a popularity baseline. A lesson tutor answers questions with Claude, grounded in the lesson text, and falls back to local TF-IDF retrieval when the model is unavailable. The system is covered by 59 unit tests, 13 end-to-end tests and a 63-request Postman suite, all run by GitHub Actions on every push.</p> </div>
+
+<div class="kw"><span class="kwl">Keywords</span><span class="chip">full-stack web development</span><span class="chip">React</span><span class="chip">NestJS</span><span class="chip">PostgreSQL</span><span class="chip">JWT</span><span class="chip">cybersecurity education</span><span class="chip">gamification</span><span class="chip">recommender systems</span><span class="chip">TF-IDF</span><span class="chip">retrieval-augmented tutoring</span></div>
+
+<header class="opener" id="h2" data-sec="introduction"><div class="eyebrow">Section 03</div><h2>Introduction</h2><div class="split"></div><div class="ghost">03</div></header>
+<h3 id="h3"><span class="n">3.1</span>Background</h3>
+<p>Demand for cybersecurity skills keeps growing, and most people start learning on their own from scattered videos, blog posts and capture-the-flag sites. Free material exists, but it rarely tells a learner what to study next, whether they understood it, or gives them proof of what they finished.</p>
+<p>CipherHall started as a static HTML site with 60 cybersecurity courses. Each course was a 200 to 600 KB page that carried the whole course as a JavaScript object. The content was real, but the site had no backend of its own:</p>
+<ul>
+<li>every quiz&#39;s correct answers were visible in the page source;</li>
+<li>the browser wrote its own progress and points to the database with the public key, so any learner could set their own score;</li>
+<li>there were no instructor or admin roles, and content could only be changed by editing HTML.</li>
+</ul>
+<p>This project rebuilds CipherHall as a full-stack application and migrates the 60 courses into a normalized database.</p>
+<h3 id="h4"><span class="n">3.2</span>Problem statement</h3>
+<p>Self-taught cybersecurity learners lack a single place that:</p>
+<ol>
+<li>organizes reliable content into tracks and levels;</li>
+<li>checks understanding with graded quizzes that cannot be bypassed;</li>
+<li>adapts its suggestions to each learner&#39;s history and weak areas;</li>
+<li>answers questions about the lesson they are reading;</li>
+<li>issues verifiable proof of completion.</li>
+</ol>
+<p>Instructors lack a simple way to publish courses with a quality review, and administrators lack visibility into how the platform is used.</p>
+<h3 id="h5"><span class="n">3.3</span>Proposed solution</h3>
+<p>A three-tier web application in which the server owns every rule:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Technology</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Presentation</td>
+<td>React 19 single-page app (Vite, Tailwind CSS, Framer Motion)</td>
+<td>Student, instructor and admin interfaces; client-side validation; animated, accessible UI</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>NestJS 12 REST API (TypeScript)</td>
+<td>Authentication, roles, enrollment, grading, XP, certificates, course review, AI services</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>PostgreSQL on Supabase, plus Supabase Storage</td>
+<td>22-table normalized schema with integrity constraints; avatars and course covers</td>
+</tr>
+<tr>
+<td>Intelligence</td>
+<td>TF-IDF hybrid recommender; Claude tutor with a retrieval fallback</td>
+<td>Explained course suggestions; answers grounded in the current lesson</td>
+</tr>
+</tbody></table>
+<p>The redesigned interface uses a &quot;Red vs Blue&quot; theme: every lesson pairs the attacker&#39;s view (red) with the defender&#39;s view (blue), which is how security teams train.</p>
+<h3 id="h6"><span class="n">3.4</span>Objectives</h3>
+<ol>
+<li><strong>O1:</strong> let students enroll, study lessons, take server-graded quizzes and track progress.</li>
+<li><strong>O2:</strong> motivate learning with XP, levels, streaks, badges and a leaderboard, applying game design elements to learning [9].</li>
+<li><strong>O3:</strong> issue certificates with a public verification page.</li>
+<li><strong>O4:</strong> recommend the next course with reasons, and measure recommendation quality.</li>
+<li><strong>O5:</strong> answer questions about the current lesson with an AI tutor.</li>
+<li><strong>O6:</strong> let instructors author courses, lessons and quizzes, and submit them for review.</li>
+<li><strong>O7:</strong> let admins review courses, manage users and see platform analytics.</li>
+<li><strong>O8:</strong> secure every endpoint with JWT authentication, role-based access and validation.</li>
+<li><strong>O9:</strong> deploy with automated tests and a CI/CD pipeline.</li>
+</ol>
+<h3 id="h7"><span class="n">3.5</span>Scope</h3>
+<p><strong>In scope:</strong> the three roles; a course catalog with search, filters and sorting; a lesson player with text and code sections; multiple-choice quizzes; gamification; certificates; reviews; in-app notifications; dashboards and analytics; the AI recommender and tutor; avatar and cover uploads; a command palette (Ctrl+K); deployment.</p>
+<p><strong>Out of scope:</strong> payments, live classes or video hosting, hands-on virtual lab machines, discussion forums, native mobile apps, single sign-on, and email delivery.</p>
+<h3 id="h8"><span class="n">3.6</span>Target users</h3>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Need</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Student (university students, career changers, IT staff)</td>
+<td>A structured path, feedback, motivation and proof of completion</td>
+</tr>
+<tr>
+<td>Instructor (faculty, security professionals)</td>
+<td>Publish and maintain courses, and see how students do</td>
+</tr>
+<tr>
+<td>Admin (platform owner)</td>
+<td>Quality control of published content, user management and usage insight</td>
+</tr>
+<tr>
+<td>Visitor or employer</td>
+<td>Browse courses and verify a candidate&#39;s certificate</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h9" data-sec="existing-systems"><div class="eyebrow">Section 04</div><h2>Existing systems</h2><div class="split"></div><div class="ghost">04</div></header>
+<p>No free, self-hostable platform combines server-graded cybersecurity courses, explained recommendations, a lesson-grounded tutor and free verifiable certificates. CipherHall v2 is built to fill that gap. The comparison below is based on each platform&#39;s public pages and free-tier experience; rows marked &quot;Varies&quot; or &quot;Limited&quot; depend on the plan.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>General MOOCs: Coursera [1], edX [2]</th>
+<th>Hands-on cyber platforms: TryHackMe [3], Hack The Box Academy [4]</th>
+<th>CipherHall v1 (old static site)</th>
+<th>CipherHall v2 (this project)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cybersecurity-focused tracks</td>
+<td>Partial (one subject among many)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Server-graded quizzes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No: answers in page source</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Progress that cannot be forged</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No: browser writes its own score</td>
+<td>Yes: recorded by the API</td>
+</tr>
+<tr>
+<td>Explained course recommendations</td>
+<td>Limited</td>
+<td>Limited</td>
+<td>No</td>
+<td>Yes: reasons on every card, measured offline</td>
+</tr>
+<tr>
+<td>Tutor grounded in the current lesson</td>
+<td>Varies by plan</td>
+<td>Varies by plan</td>
+<td>No</td>
+<td>Yes, with an offline fallback</td>
+</tr>
+<tr>
+<td>Gamification (XP, levels, streaks, badges)</td>
+<td>Limited</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Publicly verifiable certificate</td>
+<td>Usually paid</td>
+<td>Paid or limited</td>
+<td>No</td>
+<td>Yes, free</td>
+</tr>
+<tr>
+<td>Instructor publishing with admin review</td>
+<td>Partner institutions only</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Free and self-hostable</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<p><strong>What CipherHall takes from each:</strong> structured tracks and certificates from the MOOCs; XP, streaks and leaderboards from the hands-on platforms; and the 60 courses of its own earlier version.</p>
+<p><strong>What it adds:</strong> an open platform where the server owns grading and scoring, every recommendation says why it was made, the tutor answers from the lesson the student is reading, and anyone can verify a certificate by its code.</p>
+<header class="opener" id="h10" data-sec="requirements"><div class="eyebrow">Section 05</div><h2>Requirements</h2><div class="split"></div><div class="ghost">05</div></header>
+<p>The system has 20 functional requirements across four actors and 13 non-functional requirements covering all nine quality categories named in the guidelines. Each one is traced to its test evidence in Section 16.</p>
+<h3 id="h11"><span class="n">5.1</span>Functional requirements</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Actor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td class="id">FR-01</td>
+<td>The system shall let a visitor register as a Student or Instructor with name, email and a strong password.</td>
+<td>Visitor</td>
+</tr>
+<tr>
+<td class="id">FR-02</td>
+<td>The system shall authenticate users with email and password and issue a JWT.</td>
+<td>All</td>
+</tr>
+<tr>
+<td class="id">FR-03</td>
+<td>The system shall let users view and edit their profile, upload an avatar and change their password.</td>
+<td>All</td>
+</tr>
+<tr>
+<td class="id">FR-04</td>
+<td>The system shall list published courses with search, category and level filters, sorting and pagination.</td>
+<td>All</td>
+</tr>
+<tr>
+<td class="id">FR-05</td>
+<td>The system shall show course details: description, instructor, lessons, rating, reviews and similar courses.</td>
+<td>All</td>
+</tr>
+<tr>
+<td class="id">FR-06</td>
+<td>The system shall let a student enroll in a published course once.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-07</td>
+<td>The system shall show lesson content only to enrolled students, the course instructor and admins.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-08</td>
+<td>The system shall record lesson completion and show course progress.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-09</td>
+<td>The system shall grade quiz attempts on the server and return per-question feedback without exposing answers beforehand.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-10</td>
+<td>The system shall award XP for lessons, quizzes and reviews, compute levels and streaks, unlock badges and rank learners on a leaderboard.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-11</td>
+<td>The system shall issue a certificate with a unique code when a student completes every lesson, and let anyone verify the code.</td>
+<td>Student, Visitor</td>
+</tr>
+<tr>
+<td class="id">FR-12</td>
+<td>The system shall let an enrolled student rate and review a course once (editable).</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-13</td>
+<td>The system shall recommend courses to each student with human-readable reasons.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-14</td>
+<td>The system shall answer a student&#39;s question about the current lesson using the lesson&#39;s content.</td>
+<td>Student</td>
+</tr>
+<tr>
+<td class="id">FR-15</td>
+<td>The system shall let instructors create, edit and delete their courses, lessons (text and code sections) and quizzes, and upload a cover image.</td>
+<td>Instructor</td>
+</tr>
+<tr>
+<td class="id">FR-16</td>
+<td>The system shall let instructors submit a course for review and show the admin&#39;s feedback if it is rejected.</td>
+<td>Instructor</td>
+</tr>
+<tr>
+<td class="id">FR-17</td>
+<td>The system shall let admins approve (publish) or reject (with a note) courses pending review.</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td class="id">FR-18</td>
+<td>The system shall let admins search users, change roles and suspend or reactivate accounts.</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td class="id">FR-19</td>
+<td>The system shall show analytics: personal (student), per course (instructor), platform-wide and recommender quality (admin).</td>
+<td>All</td>
+</tr>
+<tr>
+<td class="id">FR-20</td>
+<td>The system shall notify users in-app of relevant events: review outcome, submission, certificate, level up, badge and role change.</td>
+<td>All</td>
+</tr>
+</tbody></table>
+<h3 id="h12"><span class="n">5.2</span>Non-functional requirements</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Requirement</th>
+<th>How it is met</th>
+</tr>
+</thead>
+<tbody><tr>
+<td class="id">NFR-01</td>
+<td>Security</td>
+<td>Passwords are never stored in plain text.</td>
+<td>bcrypt hashes</td>
+</tr>
+<tr>
+<td class="id">NFR-02</td>
+<td>Security</td>
+<td>Every non-public endpoint requires a valid JWT; role and ownership are checked on the server.</td>
+<td>Global guards and service-level checks</td>
+</tr>
+<tr>
+<td class="id">NFR-03</td>
+<td>Security</td>
+<td>All input is validated, unknown fields are rejected and user HTML is sanitized.</td>
+<td>ValidationPipe with DTOs, sanitize-html, DOMPurify</td>
+</tr>
+<tr>
+<td class="id">NFR-04</td>
+<td>Security</td>
+<td>The API limits request rates, especially sign-in.</td>
+<td>Throttler: 120 requests a minute, 10 a minute on auth routes</td>
+</tr>
+<tr>
+<td class="id">NFR-05</td>
+<td>Performance</td>
+<td>Typical API responses complete in under 300 ms on the seeded data set (about 1,900 lessons).</td>
+<td>Indexes, aggregate queries, a cached recommender model; measured in Section 17</td>
+</tr>
+<tr>
+<td class="id">NFR-06</td>
+<td>Usability</td>
+<td>Common tasks take few steps, errors say how to fix them, and any page or course can be reached from the keyboard.</td>
+<td>Inline form errors, empty states, Ctrl+K command palette</td>
+</tr>
+<tr>
+<td class="id">NFR-07</td>
+<td>Reliability</td>
+<td>Multi-step writes are atomic, and the tutor keeps working if the AI service fails.</td>
+<td>Database transactions; retrieval fallback</td>
+</tr>
+<tr>
+<td class="id">NFR-08</td>
+<td>Maintainability</td>
+<td>The code is modular, tested and linted on every push.</td>
+<td>11 NestJS modules; 59 unit and 13 e2e tests; Postman suite; CI</td>
+</tr>
+<tr>
+<td class="id">NFR-09</td>
+<td>Scalability</td>
+<td>The API is stateless, so more instances can be added behind a load balancer.</td>
+<td>JWT instead of server sessions; data in PostgreSQL and object storage</td>
+</tr>
+<tr>
+<td class="id">NFR-10</td>
+<td>Portability</td>
+<td>Configuration comes only from environment variables, so the same build runs locally and in the cloud.</td>
+<td><code>.env.example</code>, validated at start-up</td>
+</tr>
+<tr>
+<td class="id">NFR-11</td>
+<td>Availability</td>
+<td>The deployment reports its own health, and a failed check stops traffic to a broken instance.</td>
+<td><code>GET /api/health</code> checks the database; Render health check on that path</td>
+</tr>
+<tr>
+<td class="id">NFR-12</td>
+<td>Responsiveness</td>
+<td>Every page works from 360 px phones to wide desktops without horizontal scrolling.</td>
+<td>Tailwind breakpoints, mobile navigation drawer; checked at 375 px</td>
+</tr>
+<tr>
+<td class="id">NFR-13</td>
+<td>Accessibility</td>
+<td>Pages are keyboard-operable with visible focus, labelled controls and announced errors, and honour reduced-motion settings.</td>
+<td>Skip link, <code>role=&quot;alert&quot;</code> errors, focus-managed dialogs, chart table views, <code>MotionConfig reducedMotion=&quot;user&quot;</code></td>
+</tr>
+</tbody></table>
+<header class="opener" id="h13" data-sec="feasibility"><div class="eyebrow">Section 06</div><h2>Feasibility</h2><div class="split"></div><div class="ghost">06</div></header>
+<p>The project is feasible on all four counts. It uses tools taught in CS-301L, runs entirely on free service tiers, maps onto real user roles, and fits four one-week sprints.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Assessment</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Technical</td>
+<td>React, NestJS and PostgreSQL are mainstream, well-documented tools covered in the lab. The recommender uses classic information retrieval (TF-IDF) that runs on any server with no GPU. The hosted language model is optional.</td>
+<td>Feasible</td>
+</tr>
+<tr>
+<td>Economic</td>
+<td>Every service has a free tier large enough for the project (table below). Without an Anthropic key, the tutor falls back to local retrieval at zero cost.</td>
+<td>Feasible at no cost</td>
+</tr>
+<tr>
+<td>Operational</td>
+<td>Three clearly separated roles map to real users. The interface follows familiar e-learning patterns, and deployment is automated, so a non-developer admin can run the platform.</td>
+<td>Feasible</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Four one-week sprints fit the semester. The riskiest pieces (schema, authentication, AI) were scheduled first, so a late problem could not block the core.</td>
+<td>Feasible; met (Section 19)</td>
+</tr>
+</tbody></table>
+<p><strong>Running cost of the deployment</strong></p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Used for</th>
+<th>Plan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Supabase</td>
+<td>PostgreSQL database and file storage</td>
+<td>Free tier</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>NestJS API</td>
+<td>Free web service</td>
+</tr>
+<tr>
+<td>Vercel</td>
+<td>React web app and CDN</td>
+<td>Hobby (free)</td>
+</tr>
+<tr>
+<td>GitHub Actions</td>
+<td>CI/CD pipeline</td>
+<td>Free minutes for public repositories</td>
+</tr>
+<tr>
+<td>Anthropic Claude API</td>
+<td>Tutor answers (optional)</td>
+<td>Pay per use; a demo costs cents</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h14" data-sec="system-architecture"><div class="eyebrow">Section 07</div><h2>System architecture</h2><div class="split"></div><div class="ghost">07</div></header>
+<p>CipherHall has three tiers, and every business rule, authentication check and authorization decision lives in the API. The browser never talks to the database. Each request passes through the same pipeline in a fixed order: middleware, then rate limiting, authentication and role guards, then validation, then the controller and its service.</p>
+<figure class="fig diagram"><div class="frame"><img src="../figures/01-architecture.svg" alt="System architecture"></div><figcaption><b>Figure 1.</b> System architecture: React client on Vercel, NestJS API on Render, PostgreSQL and storage on Supabase, and the optional Claude API.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Technology</th>
+<th>Responsibilities</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Frontend</td>
+<td>React 19, Vite, React Router 7, Tailwind CSS 4, Framer Motion</td>
+<td>Renders the three role interfaces [12]; routes and guards pages; validates forms with Zod; calls the API through one axios client that attaches the JWT</td>
+</tr>
+<tr>
+<td>REST API</td>
+<td>NestJS 12 on Node.js 24</td>
+<td>Exposes 48 JSON endpoints [13]; documents them with OpenAPI at <code>/api/docs</code></td>
+</tr>
+<tr>
+<td>Middleware</td>
+<td>helmet, CORS allow-list, request logger</td>
+<td>Sets security headers, admits only the web app&#39;s origin, logs method, path, status and time</td>
+</tr>
+<tr>
+<td>Guards</td>
+<td>ThrottlerGuard, JwtAuthGuard, RolesGuard (global)</td>
+<td>Limits request rates, verifies the token and account status, enforces <code>@Roles()</code></td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Global ValidationPipe with class-validator DTOs</td>
+<td>Rejects malformed input and unknown fields before any service code runs</td>
+</tr>
+<tr>
+<td>Services</td>
+<td>11 feature modules</td>
+<td>Business rules (enrollment, grading, XP, review workflow), run multi-step writes in transactions</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>PostgreSQL on Supabase (PostgreSQL 17 in CI), TypeORM</td>
+<td>22 tables with foreign keys, CHECK and UNIQUE constraints [14]; Row Level Security blocks the public key</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>bcrypt and JWT (HS256)</td>
+<td>Hashes passwords [10]; issues and verifies signed tokens [11] that expire after `JWT_EXPIRES_IN` (7 days in production)</td>
+</tr>
+<tr>
+<td>AI engine</td>
+<td>TF-IDF recommender; tutor service</td>
+<td>Ranks and explains course suggestions; answers lesson questions</td>
+</tr>
+<tr>
+<td>External API</td>
+<td>Anthropic Claude Messages API</td>
+<td>Writes tutor answers grounded in the lesson; optional, with a local fallback</td>
+</tr>
+<tr>
+<td>File storage</td>
+<td>Supabase Storage (local disk in development)</td>
+<td>Stores avatars and course covers after type and size checks</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td><code>notifications</code> table and header bell</td>
+<td>Records events in the same transaction as the event; the bell polls for unread items</td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td>GitHub Actions, Render deploy hook, Vercel</td>
+<td>Lints, tests and builds every push; deploys <code>main</code> only when every job passes</td>
+</tr>
+<tr>
+<td>Error handling</td>
+<td>AllExceptionsFilter</td>
+<td>Returns one JSON error shape and never leaks a stack trace</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h15" data-sec="use-cases"><div class="eyebrow">Section 08</div><h2>Use cases</h2><div class="split"></div><div class="ghost">08</div></header>
+<p>Five actors use 20 use cases. Student, Instructor and Admin all inherit the Visitor&#39;s use cases, and lesson study and quizzes include the reward use case (UC-11).</p>
+<table>
+<thead>
+<tr>
+<th>Actor</th>
+<th>Type</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Visitor</td>
+<td>Primary, not signed in</td>
+<td>Browse courses, verify certificates, see the leaderboard, register</td>
+</tr>
+<tr>
+<td>Student</td>
+<td>Primary</td>
+<td>Learn, be graded, earn XP and certificates, get guidance</td>
+</tr>
+<tr>
+<td>Instructor</td>
+<td>Primary</td>
+<td>Author courses and see how students do</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>Primary</td>
+<td>Keep content quality high and manage users</td>
+</tr>
+<tr>
+<td>Claude API</td>
+<td>Secondary, external system</td>
+<td>Write tutor answers grounded in the lesson</td>
+</tr>
+</tbody></table>
+<figure class="fig diagram"><div class="frame"><img src="../figures/02-use-case.svg" alt="Use case diagram"></div><figcaption><b>Figure 2.</b> Use case diagram: four human actors, 20 use cases, and the Claude API as an external system.</figcaption></figure>
+
+<h3 id="h16"><span class="n">8.1</span>Use case specifications</h3>
+<p>The two use cases every visitor starts with are specified below. The specifications for UC-03 to UC-20, in the same format, are in Appendix F.</p>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-01</span></th>
+<th>Register and sign in</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Visitor</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Not signed in.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Visitor opens Register. 2. Enters name, email and password, and chooses Student or Instructor. 3. System validates and creates the account with a bcrypt hash. 4. System returns a JWT and opens the role&#39;s home page.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>3a. Email already registered: 409, the form shows the error. 3b. Weak password or invalid email: 400 listing each failed rule. Sign-in: a wrong email or password returns 401 with one generic message; a suspended account returns 401.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>User is signed in; a welcome notification exists.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-02</span></th>
+<th>Browse and search the catalog</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Visitor (any user)</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>None.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. User opens Courses. 2. Types a search term or picks a track, level and sort order. 3. System returns matching published courses, 12 per page. 4. User opens a course to see details, lessons, reviews and similar courses.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>3a. No match: &quot;No courses match these filters&quot; with a button to reset them. 2b. User presses Ctrl+K and searches from any page.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None (read-only).</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h17" data-sec="system-design"><div class="eyebrow">Section 09</div><h2>System design</h2><div class="split"></div><div class="ghost">09</div></header>
+<p>The data model has 22 tables in BCNF, with one documented denormalization (cached XP totals) that is kept consistent by transactions. The data flow diagrams show seven processes and six data stores; the ERD and schema diagram show every key, cardinality and participation.</p>
+<h3 id="h18"><span class="n">9.1</span>Data flow diagrams</h3>
+<p>The context diagram (level 0) treats CipherHall as one process exchanging data with four user types and two external systems.</p>
+<figure class="fig diagram"><div class="frame"><img src="../figures/03-dfd-context.svg" alt="DFD level 0"></div><figcaption><b>Figure 3.</b> DFD level 0 (context diagram).</figcaption></figure>
+
+<p>Level 1 splits process 0 into seven processes over six data stores. It is drawn in two parts so it stays readable; the data stores D1 to D6 are shared.</p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Purpose</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.0 Authenticate</td>
+<td>Verify credentials and issue a JWT</td>
+<td>D1 Users</td>
+<td>none</td>
+</tr>
+<tr>
+<td>2.0 Manage courses and content</td>
+<td>Create and edit courses, lessons and quizzes</td>
+<td>D2</td>
+<td>D2</td>
+</tr>
+<tr>
+<td>3.0 Review and publish</td>
+<td>Approve or reject submitted courses</td>
+<td>D2</td>
+<td>D2, D5</td>
+</tr>
+<tr>
+<td>4.0 Learn and assess</td>
+<td>Enroll, record progress, grade quizzes</td>
+<td>D2</td>
+<td>D3</td>
+</tr>
+<tr>
+<td>5.0 Gamify and certify</td>
+<td>Award XP, badges, streaks and certificates</td>
+<td>D3</td>
+<td>D1, D4, D5</td>
+</tr>
+<tr>
+<td>6.0 AI recommend and tutor</td>
+<td>Rank courses; answer lesson questions</td>
+<td>D2, D3</td>
+<td>D6</td>
+</tr>
+<tr>
+<td>7.0 Analytics and notifications</td>
+<td>Dashboards, user management, the bell</td>
+<td>D1, D2, D5</td>
+<td>D1</td>
+</tr>
+</tbody></table>
+<figure class="fig diagram"><div class="frame"><img src="../figures/04a-dfd-level1-a.svg" alt="DFD level 1 part A"></div><figcaption><b>Figure 4a.</b> DFD level 1, part A: accounts, authoring and administration (processes 1, 2, 3 and 7).</figcaption></figure>
+
+<figure class="fig diagram"><div class="frame"><img src="../figures/04b-dfd-level1-b.svg" alt="DFD level 1 part B"></div><figcaption><b>Figure 4b.</b> DFD level 1, part B: learning, gamification and AI (processes 4, 5 and 6).</figcaption></figure>
+
+<h3 id="h19"><span class="n">9.2</span>Entity relationship diagram</h3>
+<p>The 22 entities are drawn in four parts so the attributes stay readable on the page. An entity drawn with only its <code>id</code> belongs to another part; the relationship to it is shown where its foreign key lives.</p>
+<figure class="fig diagram tall"><div class="frame"><img src="../figures/05a-erd-catalog.svg" alt="ERD part A: catalog"></div><figcaption><b>Figure 5a.</b> ERD part A, catalog: users, categories, tags, courses, course tags and reviews.</figcaption></figure>
+
+<figure class="fig diagram tall"><div class="frame"><img src="../figures/05b-erd-lessons.svg" alt="ERD part B: lesson content"></div><figcaption><b>Figure 5b.</b> ERD part B, lesson content: lessons, objectives, sections, quizzes, questions and options.</figcaption></figure>
+
+<figure class="fig diagram tall"><div class="frame"><img src="../figures/05c-erd-learning.svg" alt="ERD part C: learning activity"></div><figcaption><b>Figure 5c.</b> ERD part C, learning activity: enrollments, lesson progress, quiz attempts, attempt answers and certificates.</figcaption></figure>
+
+<figure class="fig diagram tall"><div class="frame"><img src="../figures/05d-erd-engagement.svg" alt="ERD part D: engagement"></div><figcaption><b>Figure 5d.</b> ERD part D, engagement: achievements, XP events, notifications and tutor messages. PK primary key, FK foreign key, UK unique; crow&#39;s-foot notation shows cardinality.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Relationship</th>
+<th>Cardinality</th>
+<th>Participation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Instructor teaches courses</td>
+<td>1 : N</td>
+<td>Course total (must have an instructor); user partial</td>
+</tr>
+<tr>
+<td>Category classifies courses</td>
+<td>1 : N</td>
+<td>Course total; category partial</td>
+</tr>
+<tr>
+<td>Course has tags</td>
+<td>M : N via <code>course_tags</code></td>
+<td>Both partial</td>
+</tr>
+<tr>
+<td>Course contains lessons</td>
+<td>1 : N</td>
+<td>Lesson total; course partial in the database, at least one lesson to submit for review (API rule)</td>
+</tr>
+<tr>
+<td>Lesson has a quiz</td>
+<td>1 : 0..1</td>
+<td>Quiz total; lesson partial</td>
+</tr>
+<tr>
+<td>Quiz has questions; question has options</td>
+<td>1 : N</td>
+<td>Total on both sides (API requires at least 1 question and 2 to 6 options)</td>
+</tr>
+<tr>
+<td>Student enrolls in courses</td>
+<td>M : N via <code>enrollments</code></td>
+<td>Both partial</td>
+</tr>
+<tr>
+<td>Student completes lessons</td>
+<td>M : N via <code>lesson_progress</code></td>
+<td>Both partial</td>
+</tr>
+<tr>
+<td>Student attempts quizzes</td>
+<td>1 : N attempts per student and quiz</td>
+<td>Attempt total on both</td>
+</tr>
+<tr>
+<td>Attempt records answers</td>
+<td>1 : N</td>
+<td>Answer total; selected option optional (<code>SET NULL</code>)</td>
+</tr>
+<tr>
+<td>Student reviews a course; earns a certificate</td>
+<td>At most 1 per student and course</td>
+<td>Both partial</td>
+</tr>
+<tr>
+<td>User earns achievements</td>
+<td>M : N via <code>user_achievements</code></td>
+<td>Both partial</td>
+</tr>
+</tbody></table>
+<h3 id="h20"><span class="n">9.3</span>Database tables</h3>
+<figure class="fig diagram"><div class="frame"><img src="../figures/06-db-schema.svg" alt="Database schema diagram"></div><figcaption><b>Figure 6.</b> Database schema diagram generated from <code>database/schema.sql</code>.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Entity</th>
+<th>Purpose</th>
+<th>Primary key</th>
+<th>Main attributes</th>
+<th>Constraints and foreign keys</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>users</code></td>
+<td>Accounts for all three roles, with cached gamification totals</td>
+<td><code>id</code> uuid</td>
+<td>full_name, email, password_hash, role, bio, avatar_url, is_active, xp, current_streak, longest_streak</td>
+<td>Unique <code>lower(email)</code>; role enum</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>categories</code></td>
+<td>Learning tracks</td>
+<td><code>id</code> serial</td>
+<td>slug, name, description, icon</td>
+<td>slug and name unique</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>tags</code></td>
+<td>Topic labels</td>
+<td><code>id</code> serial</td>
+<td>name</td>
+<td>name unique</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>courses</code></td>
+<td>A course and its review state</td>
+<td><code>id</code> uuid</td>
+<td>slug, title, description, level, status, thumbnail_url, review_note, published_at</td>
+<td>FK category_id, instructor_id (RESTRICT); CHECK published has a date</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>course_tags</code></td>
+<td>Course to tag (M:N)</td>
+<td>(course_id, tag_id)</td>
+<td>none</td>
+<td>FK courses (CASCADE), tags</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>lessons</code></td>
+<td>Ordered lessons of a course</td>
+<td><code>id</code> uuid</td>
+<td>position, title, overview, duration_minutes</td>
+<td>FK course_id (CASCADE); deferrable unique (course_id, position)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>lesson_objectives</code></td>
+<td>Learning objectives</td>
+<td><code>id</code> uuid</td>
+<td>position, text</td>
+<td>FK lesson_id (CASCADE)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>lesson_sections</code></td>
+<td>Content blocks</td>
+<td><code>id</code> uuid</td>
+<td>position, kind, title, body, image_url, code_language</td>
+<td>FK lesson_id; CHECK code sections have a language</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>quizzes</code></td>
+<td>At most one quiz per lesson</td>
+<td><code>id</code> uuid</td>
+<td>lesson_id, passing_score</td>
+<td>lesson_id unique</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>questions</code></td>
+<td>Questions of a quiz</td>
+<td><code>id</code> uuid</td>
+<td>position, prompt, explanation</td>
+<td>FK quiz_id (CASCADE)</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>question_options</code></td>
+<td>Answer choices</td>
+<td><code>id</code> uuid</td>
+<td>position, label, is_correct</td>
+<td>Partial unique index: one correct option per question</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>enrollments</code></td>
+<td>Student to course with data</td>
+<td><code>id</code> uuid</td>
+<td>enrolled_at, completed_at</td>
+<td>Unique (user_id, course_id)</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>lesson_progress</code></td>
+<td>Completed lessons</td>
+<td>(user_id, lesson_id)</td>
+<td>completed_at</td>
+<td>FK users, lessons</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>quiz_attempts</code></td>
+<td>Each graded attempt</td>
+<td><code>id</code> uuid</td>
+<td>score, passed, created_at</td>
+<td>CHECK score 0 to 100</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>attempt_answers</code></td>
+<td>Answer to each question in an attempt</td>
+<td>(attempt_id, question_id)</td>
+<td>selected_option_id, is_correct</td>
+<td>Option FK <code>SET NULL</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>reviews</code></td>
+<td>Rating and comment</td>
+<td><code>id</code> uuid</td>
+<td>rating, comment</td>
+<td>CHECK rating 1 to 5; unique (user_id, course_id)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>certificates</code></td>
+<td>Issued on completion</td>
+<td><code>id</code> uuid</td>
+<td>verification_code, issued_at</td>
+<td>Code unique; unique (user_id, course_id)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>achievements</code></td>
+<td>Badge definitions</td>
+<td><code>id</code> serial</td>
+<td>code, title, description, icon, xp_reward</td>
+<td>code unique</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>user_achievements</code></td>
+<td>Badges earned</td>
+<td>(user_id, achievement_id)</td>
+<td>earned_at</td>
+<td>FK users, achievements</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>xp_events</code></td>
+<td>Append-only XP ledger</td>
+<td><code>id</code> bigserial</td>
+<td>amount, reason, created_at</td>
+<td>CHECK amount is not 0</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>notifications</code></td>
+<td>In-app notifications</td>
+<td><code>id</code> uuid</td>
+<td>type, title, message, link, is_read</td>
+<td>FK user_id (CASCADE)</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>tutor_messages</code></td>
+<td>Tutor conversation log</td>
+<td><code>id</code> uuid</td>
+<td>role, content, source, created_at</td>
+<td>FK user_id, lesson_id</td>
+</tr>
+</tbody></table>
+<p>Row Level Security is enabled on every table with no policies. The API connects as the database owner, so Supabase&#39;s public REST endpoint, reachable with the anon key, returns nothing [15].</p>
+<h3 id="h21"><span class="n">9.4</span>Normalization</h3>
+<p><strong>First normal form.</strong> The old site kept each course as one nested JavaScript object. The migration flattened every repeating group into its own keyed table: lessons, objectives, sections, quizzes, questions and options, and tags through <code>course_tags</code>. A student&#39;s completed lessons are rows in <code>lesson_progress</code>, not an array.</p>
+<p><strong>Second normal form.</strong> Only four tables have composite keys: <code>course_tags</code>, <code>lesson_progress</code>, <code>attempt_answers</code> and <code>user_achievements</code>. In each, every non-key attribute depends on the whole key. For example, <code>completed_at</code> records when <em>this</em> user finished <em>this</em> lesson. A tag&#39;s name lives in <code>tags</code> because it depends on <code>tag_id</code> alone.</p>
+<p><strong>Third normal form.</strong> No non-key attribute depends on another non-key attribute. Courses store only <code>instructor_id</code> and <code>category_id</code>; names and icons stay in their own tables. Certificates store no holder name or course title; the verify endpoint joins them. Ratings, enrollment counts and lesson counts are computed at read time. <code>attempt_answers.is_correct</code> looks derivable from the option but is a historical fact: the key may be edited later, and an attempt keeps the grade it was given.</p>
+<p><strong>BCNF.</strong> Every determinant is a candidate key. The only non-primary determinants are unique columns (<code>lower(email)</code>, <code>courses.slug</code>, <code>categories.slug</code> and <code>name</code>, <code>tags.name</code>, <code>quizzes.lesson_id</code>, <code>certificates.verification_code</code>, <code>achievements.code</code>), and each is a candidate key.</p>
+<p><strong>Anomalies removed</strong></p>
+<table>
+<thead>
+<tr>
+<th>Anomaly</th>
+<th>In an unnormalized design</th>
+<th>In this schema</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Insertion</td>
+<td>A new track could not exist until it had a course, because its name lived in each course row.</td>
+<td><code>categories</code> rows exist on their own.</td>
+</tr>
+<tr>
+<td>Update</td>
+<td>Renaming an instructor meant editing every course and certificate row that copied the name.</td>
+<td>The name is stored once in <code>users</code>; everything else joins it.</td>
+</tr>
+<tr>
+<td>Deletion</td>
+<td>Deleting a student&#39;s last attempt could erase the only record of a question&#39;s text.</td>
+<td>Questions live in <code>questions</code>; attempts only reference them.</td>
+</tr>
+</tbody></table>
+<p><strong>Deliberate denormalization.</strong> <code>users.xp</code>, <code>current_streak</code>, <code>longest_streak</code> and <code>last_active_date</code> can be derived from <code>xp_events</code>. They are cached because the leaderboard, header and recommender would otherwise sum the ledger on every request. They change only inside <code>GamificationService.reward()</code>, in the same transaction that inserts the ledger row, so the cache and the ledger cannot disagree, and the totals can be rebuilt with one <code>SUM</code> per user.</p>
+<header class="opener" id="h22" data-sec="user-interface-design"><div class="eyebrow">Section 10</div><h2>User interface design</h2><div class="split"></div><div class="ghost">10</div></header>
+<p>The interface follows a &quot;Red vs Blue&quot; theme taken from security team exercises: coral red marks the attacker&#39;s view and electric blue the defender&#39;s. Every screen below is a real capture of the running application with the seeded data, taken at 1440 by 900 pixels unless noted.</p>
+<h3 id="h23"><span class="n">10.1</span>Design system</h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Colour</td>
+<td>Deep navy surfaces (#090B16 to #1D2240); defend blue #4D8DFF; attack coral #FF5D5D; success green #3EE0A0</td>
+<td>Dark surfaces suit long reading sessions; the two team colours carry meaning, not decoration</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>Bricolage Grotesque (headings), Geist (body), JetBrains Mono (code, codes and keys)</td>
+<td>A distinctive display face with a highly legible body face</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>One shared library (<code>ui.jsx</code>): Button, Field, Modal, Tabs, Badge, Ring, ProgressBar, AnimatedNumber, EmptyState</td>
+<td>Every page looks and behaves the same way</td>
+</tr>
+<tr>
+<td>Motion</td>
+<td>Framer Motion: page cross-fades, animated tabs and progress, XP count-ups, level-up screen</td>
+<td>Motion confirms an action; all of it is switched off when the operating system asks for reduced motion</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>Side navigation by role, a search box and a Ctrl+K command palette</td>
+<td>Any page or course is two keystrokes away</td>
+</tr>
+</tbody></table>
+<h3 id="h24"><span class="n">10.2</span>Screens</h3>
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-01-landing.png" alt="Landing page"></div><figcaption><b>Figure 7.</b> Landing page. The hero shows the same attack from both sides (SQL injection, XSS, weak passwords) and flips between red and blue.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-14-login.png" alt="Sign-in page"></div><figcaption><b>Figure 8.</b> Sign-in page with inline validation and the &quot;Two sides to every lesson&quot; panel.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-02-catalog.png" alt="Course catalog"></div><figcaption><b>Figure 9.</b> Course catalog with search, track pills, level and sort filters, and paginated course cards.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-03-course.png" alt="Course page"></div><figcaption><b>Figure 10.</b> Course page: progress, rating, instructor, learning outcomes and TF-IDF similar courses. The syllabus below it is drawn as a mission map.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-04-dashboard.png" alt="Student dashboard"></div><figcaption><b>Figure 11.</b> Student dashboard: level ring, XP, streak, resume card, statistics and AI recommendations.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-05-lesson.png" alt="Lesson player"></div><figcaption><b>Figure 12.</b> Lesson player with the mission-map outline, objectives, reading progress and the &quot;Ask the tutor&quot; button.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-06-palette.png" alt="Command palette"></div><figcaption><b>Figure 13.</b> Ctrl+K command palette searching courses from any page.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-07-leaderboard.png" alt="Leaderboard"></div><figcaption><b>Figure 14.</b> Public leaderboard ranked by XP, with level and streak.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-08-verify.png" alt="Certificate verification"></div><figcaption><b>Figure 15.</b> Public certificate verification page, open to anyone with the code.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-09-studio.png" alt="Instructor studio"></div><figcaption><b>Figure 16.</b> Instructor studio: own courses with their review status, and course analytics.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-10-editor.png" alt="Course editor"></div><figcaption><b>Figure 17.</b> Course editor: lessons and quizzes of an instructor&#39;s own published course.</figcaption></figure>
+
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-11-admin.png" alt="Admin console overview"></div><figcaption><b>Figure 18.</b> Admin console overview: platform KPIs and charts, each with a table view.</figcaption></figure>
+
+<figure class="fig shot phone"><div class="frame"><img src="../figures/ui-13-mobile.png" alt="Dashboard on a phone"></div><figcaption><b>Figure 19.</b> Student dashboard on a 390-pixel phone screen, with the navigation in a drawer.</figcaption></figure>
+
+<header class="opener" id="h25" data-sec="frontend-implementation"><div class="eyebrow">Section 11</div><h2>Frontend implementation</h2><div class="split"></div><div class="ghost">11</div></header>
+<p>The frontend is a React 19 single-page app built with Vite. Each of its 14 pages is lazy-loaded, and all of them share one component library, one API client and one authentication context. Server state lives in a custom <code>useApi</code> hook. Shared client state (the signed-in user, the command palette) lives in two React contexts.</p>
+<figure class="fig diagram"><div class="frame"><img src="../figures/07-navigation.svg" alt="Frontend navigation"></div><figcaption><b>Figure 20.</b> Frontend navigation: public, guest-only, signed-in, staff-only and admin-only routes, with the guards between them.</figcaption></figure>
+
+<figure class="fig diagram"><div class="frame"><img src="../figures/08-components.svg" alt="Component tree"></div><figcaption><b>Figure 21.</b> Component tree: providers, layout, guards, pages and shared building blocks.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Where it is used</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Components</td>
+<td>14 pages; 11 shared component files, among them <code>ui.jsx</code> (Button, Field, Modal, Tabs, Badge, Ring, ProgressBar, AnimatedNumber, EmptyState), <code>MissionMap</code>, <code>QuizPanel</code>, <code>TutorDrawer</code>, <code>CommandPalette</code>, <code>RewardLayer</code>, <code>CourseCard</code> and <code>charts.jsx</code></td>
+</tr>
+<tr>
+<td>Props</td>
+<td>Every component, for example <code>CourseCard({ course, progress })</code> and <code>MissionMap({ lessons, currentId, linkable, compact })</code></td>
+</tr>
+<tr>
+<td>State</td>
+<td><code>useState</code> for local UI state; <code>useApi</code> for server data; a <code>switching</code> flag keeps the old lesson on screen while the next one loads</td>
+</tr>
+<tr>
+<td>Hooks</td>
+<td>Built-in hooks throughout; custom <code>useApi</code>, <code>useDocumentTitle</code> and a debounced search hook; Framer Motion&#39;s <code>useIsPresent</code> and <code>useReducedMotion</code></td>
+</tr>
+<tr>
+<td>Context</td>
+<td><code>AuthProvider</code> (user, login, register, logout, refresh) and <code>CommandPaletteProvider</code> (open, close)</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>React Router 7 with nested layouts, lazy pages, a 404 route and a 403 page; idle-time prefetch of common pages</td>
+</tr>
+<tr>
+<td>Forms</td>
+<td>react-hook-form for sign-in, registration, profile and course details; controlled forms for the lesson and quiz editors</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Zod schemas that mirror the server DTOs, so most mistakes are caught before any request</td>
+</tr>
+<tr>
+<td>API integration</td>
+<td>One axios instance that attaches the JWT and signs the user out on any 401</td>
+</tr>
+<tr>
+<td>Reusable components</td>
+<td>Every page builds on <code>ui.jsx</code>; charts share one <code>ChartFrame</code> that offers a table view</td>
+</tr>
+</tbody></table>
+<h3 id="h26"><span class="n">11.1</span>API client with JWT interceptors</h3>
+<div class="code"><span class="lang">JavaScript</span><pre><code class="hljs"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> api = axios.<span class="hljs-title function_">create</span>({ <span class="hljs-attr">baseURL</span>: <span class="hljs-variable constant_">API_URL</span>, <span class="hljs-attr">timeout</span>: <span class="hljs-number">60_000</span> })
+
+api.<span class="hljs-property">interceptors</span>.<span class="hljs-property">request</span>.<span class="hljs-title function_">use</span>(<span class="hljs-function">(<span class="hljs-params">config</span>) =&gt;</span> {
+  <span class="hljs-keyword">const</span> token = tokenStore.<span class="hljs-title function_">get</span>()
+  <span class="hljs-keyword">if</span> (token) config.<span class="hljs-property">headers</span>.<span class="hljs-property">Authorization</span> = <span class="hljs-string">`Bearer <span class="hljs-subst">${token}</span>`</span>
+  <span class="hljs-keyword">return</span> config
+})
+
+api.<span class="hljs-property">interceptors</span>.<span class="hljs-property">response</span>.<span class="hljs-title function_">use</span>(<span class="hljs-function">(<span class="hljs-params">res</span>) =&gt;</span> res, <span class="hljs-function">(<span class="hljs-params">err</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (err.<span class="hljs-property">response</span>?.<span class="hljs-property">status</span> === <span class="hljs-number">401</span> &amp;&amp; tokenStore.<span class="hljs-title function_">get</span>() &amp;&amp; !isLogin) {
+    tokenStore.<span class="hljs-title function_">clear</span>()
+    onUnauthorized?.()   <span class="hljs-comment">// AuthContext signs out and redirects to /login?next=</span>
+  }
+  <span class="hljs-keyword">return</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">reject</span>(err)
+})</code></pre></div>
+<h3 id="h27"><span class="n">11.2</span>Protected routes</h3>
+<p>The guard checks sign-in and role. A page that is playing its exit animation never redirects; without that check, signing out on a protected page produced an endless redirect loop during development.</p>
+<div class="code"><span class="lang">JavaScript</span><pre><code class="hljs"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">ProtectedRoute</span>(<span class="hljs-params">{ roles, children }</span>) {
+  <span class="hljs-keyword">const</span> { user, ready } = <span class="hljs-title function_">useAuth</span>()
+  <span class="hljs-keyword">const</span> isPresent = <span class="hljs-title function_">useIsPresent</span>()
+  <span class="hljs-keyword">if</span> (!ready) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Spinner</span> <span class="hljs-attr">label</span>=<span class="hljs-string">&quot;Checking your session&quot;</span> /&gt;</span></span>
+  <span class="hljs-keyword">if</span> (!user &amp;&amp; !isPresent) <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>
+  <span class="hljs-keyword">if</span> (!user) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Navigate</span> <span class="hljs-attr">to</span>=<span class="hljs-string">{</span>`/<span class="hljs-attr">login</span>?<span class="hljs-attr">next</span>=<span class="hljs-string">${encodeURIComponent(path)}</span>`} <span class="hljs-attr">replace</span> /&gt;</span></span>
+  <span class="hljs-keyword">if</span> (roles &amp;&amp; !roles.<span class="hljs-title function_">includes</span>(user.<span class="hljs-property">role</span>)) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Forbidden</span> <span class="hljs-attr">roles</span>=<span class="hljs-string">{roles}</span> /&gt;</span></span>
+  <span class="hljs-keyword">return</span> children ?? <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Outlet</span> /&gt;</span></span>
+}</code></pre></div>
+<h3 id="h28"><span class="n">11.3</span>Client-side validation</h3>
+<div class="code"><span class="lang">JavaScript</span><pre><code class="hljs"><span class="hljs-comment">// Mirrors the server&#x27;s RegisterDto rules</span>
+<span class="hljs-keyword">const</span> registerSchema = z.<span class="hljs-title function_">object</span>({
+  <span class="hljs-attr">fullName</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">min</span>(<span class="hljs-number">2</span>, <span class="hljs-string">&#x27;Enter your full name&#x27;</span>).<span class="hljs-title function_">max</span>(<span class="hljs-number">100</span>),
+  <span class="hljs-attr">email</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">email</span>(<span class="hljs-string">&#x27;Enter a valid email address&#x27;</span>),
+  <span class="hljs-attr">password</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">min</span>(<span class="hljs-number">8</span>, <span class="hljs-string">&#x27;Use at least 8 characters&#x27;</span>).<span class="hljs-title function_">max</span>(<span class="hljs-number">72</span>)
+    .<span class="hljs-title function_">regex</span>(<span class="hljs-regexp">/[a-z]/</span>, <span class="hljs-string">&#x27;Add a lowercase letter&#x27;</span>).<span class="hljs-title function_">regex</span>(<span class="hljs-regexp">/[A-Z]/</span>, <span class="hljs-string">&#x27;Add an uppercase letter&#x27;</span>)
+    .<span class="hljs-title function_">regex</span>(<span class="hljs-regexp">/\d/</span>, <span class="hljs-string">&#x27;Add a number&#x27;</span>),
+})</code></pre></div>
+<h3 id="h29"><span class="n">11.4</span>Interaction features</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interactive quiz</td>
+<td>One question at a time; keys 1 to 9 or A to H answer, Enter and arrows move; a skip option; a score dial that counts up; explanations per question. The whole attempt is still graded by the server in one request.</td>
+</tr>
+<tr>
+<td>Mission map</td>
+<td>Lessons drawn as a path of nodes with an animated line; the current lesson pulses. Used on the course page and in the lesson outline.</td>
+</tr>
+<tr>
+<td>Command palette</td>
+<td>Ctrl+K (Cmd+K on Mac) opens a search over the role&#39;s pages and, after a 160 ms pause, the course catalog; arrows and Enter navigate.</td>
+</tr>
+<tr>
+<td>Reward moments</td>
+<td>An event bus (<code>announceRewards</code>) carries XP, badges and level changes from API responses to a reward layer: an XP chip, badge cards and a full-screen level-up.</td>
+</tr>
+<tr>
+<td>Page transitions</td>
+<td><code>AnimatePresence</code> cross-fades pages; lessons inside one course share a key, so moving between them does not reload the shell.</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Skip link, labelled inputs, <code>role=&quot;alert&quot;</code> errors, focus kept inside dialogs, Escape closes dialogs, a table view for every chart, and <code>MotionConfig reducedMotion=&quot;user&quot;</code>.</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h30" data-sec="backend-implementation"><div class="eyebrow">Section 12</div><h2>Backend implementation</h2><div class="split"></div><div class="ghost">12</div></header>
+<p>The backend is a NestJS 12 application in TypeScript with 11 feature modules and 48 REST endpoints. Cross-cutting concerns are global: one middleware chain, three guards, one validation pipe and one exception filter. Feature code therefore contains only business rules.</p>
+<h3 id="h31"><span class="n">12.1</span>Modules</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Controllers expose</th>
+<th>Main service responsibilities</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Auth</td>
+<td>Register, login, me, change password</td>
+<td>bcrypt hashing, timing-safe login, JWT issue</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>Profile, avatar, admin user management</td>
+<td>Profile updates, role and status changes with notification</td>
+</tr>
+<tr>
+<td>Courses</td>
+<td>Catalog, course detail, reviews, authoring, review workflow</td>
+<td>Search and filters, ownership checks, DRAFT to PUBLISHED lifecycle</td>
+</tr>
+<tr>
+<td>Learning</td>
+<td>Enrollments, lessons, quizzes, attempts</td>
+<td>Access checks, server-side grading, lesson and quiz authoring in transactions</td>
+</tr>
+<tr>
+<td>Gamification</td>
+<td>Leaderboard, achievements</td>
+<td>XP ledger, levels, streaks and badges, in the caller&#39;s transaction</td>
+</tr>
+<tr>
+<td>Certificates</td>
+<td>My certificates, public verify</td>
+<td>Unique <code>CH-XXXX-XXXX</code> codes, issued on completion</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>List, mark read, mark all read</td>
+<td>Writes notifications through the caller&#39;s <code>EntityManager</code></td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>Student, instructor and admin analytics</td>
+<td>Aggregate SQL for dashboards</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Recommendations, similar courses, tutor, evaluation</td>
+<td>Recommender, tutor with fallback, leave-one-out evaluation</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Used by Users and Courses</td>
+<td>Supabase Storage or local disk; content-type sniffing and size limits</td>
+</tr>
+<tr>
+<td>Health</td>
+<td><code>GET /api/health</code></td>
+<td>Database round-trip, uptime, tutor mode</td>
+</tr>
+</tbody></table>
+<h3 id="h32"><span class="n">12.2</span>Request pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>NestJS feature</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Middleware</td>
+<td>helmet security headers, CORS allow-list, request logger (method, path, status, time)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Guard</td>
+<td><code>ThrottlerGuard</code>: 120 requests a minute per IP, 10 a minute on login and register</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Guard</td>
+<td><code>JwtAuthGuard</code>: verifies the bearer token and re-reads the user&#39;s role and status from the database</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Guard</td>
+<td><code>RolesGuard</code>: compares the user&#39;s role with the route&#39;s <code>@Roles()</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Pipe</td>
+<td>Global <code>ValidationPipe</code> with <code>whitelist</code>, <code>forbidNonWhitelisted</code> and <code>transform</code>; <code>ParseUUIDPipe</code> on ids</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Controller</td>
+<td>Maps the route to a service call; Swagger decorators document it</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Service</td>
+<td>Business rules, ownership checks and transactions, through dependency injection</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Filter</td>
+<td><code>AllExceptionsFilter</code> turns every error into <code>{ statusCode, error, message, path, timestamp }</code></td>
+</tr>
+</tbody></table>
+<h3 id="h33"><span class="n">12.3</span>Code excerpts</h3>
+<p><strong>Global validation and filter</strong> (<code>app.setup.ts</code>)</p>
+<div class="code"><span class="lang">TypeScript</span><pre><code class="hljs">app.<span class="hljs-title function_">use</span>(<span class="hljs-title function_">helmet</span>({ <span class="hljs-attr">contentSecurityPolicy</span>: <span class="hljs-literal">false</span> }));
+app.<span class="hljs-title function_">enableCors</span>({ <span class="hljs-attr">origin</span>: origins, <span class="hljs-attr">methods</span>: [<span class="hljs-string">&#x27;GET&#x27;</span>, <span class="hljs-string">&#x27;POST&#x27;</span>, <span class="hljs-string">&#x27;PUT&#x27;</span>, <span class="hljs-string">&#x27;PATCH&#x27;</span>, <span class="hljs-string">&#x27;DELETE&#x27;</span>] });
+app.<span class="hljs-title function_">useGlobalPipes</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">ValidationPipe</span>({ <span class="hljs-attr">whitelist</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">forbidNonWhitelisted</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">transform</span>: <span class="hljs-literal">true</span> }));
+app.<span class="hljs-title function_">useGlobalFilters</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">AllExceptionsFilter</span>());</code></pre></div>
+<p><strong>DTO with validation rules</strong> (<code>auth.dto.ts</code>)</p>
+<div class="code"><span class="lang">TypeScript</span><pre><code class="hljs"><span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">RegisterDto</span> {
+  <span class="hljs-meta">@Transform</span>(trim) <span class="hljs-meta">@IsString</span>() <span class="hljs-meta">@Length</span>(<span class="hljs-number">2</span>, <span class="hljs-number">100</span>)
+  <span class="hljs-attr">fullName</span>: <span class="hljs-built_in">string</span>;
+
+  <span class="hljs-meta">@Transform</span>(lower) <span class="hljs-meta">@IsEmail</span>({}, { <span class="hljs-attr">message</span>: <span class="hljs-string">&#x27;Enter a valid email address&#x27;</span> }) <span class="hljs-meta">@MaxLength</span>(<span class="hljs-number">255</span>)
+  <span class="hljs-attr">email</span>: <span class="hljs-built_in">string</span>;
+
+  <span class="hljs-meta">@IsString</span>() <span class="hljs-meta">@Matches</span>(<span class="hljs-variable constant_">STRONG_PASSWORD</span>, { <span class="hljs-attr">message</span>: <span class="hljs-variable constant_">PASSWORD_MESSAGE</span> })
+  <span class="hljs-attr">password</span>: <span class="hljs-built_in">string</span>;
+
+  <span class="hljs-comment">// Self-registration may choose Student or Instructor; Admin is never self-assigned.</span>
+  <span class="hljs-meta">@IsIn</span>([<span class="hljs-title class_">Role</span>.<span class="hljs-property">STUDENT</span>, <span class="hljs-title class_">Role</span>.<span class="hljs-property">INSTRUCTOR</span>])
+  <span class="hljs-attr">role</span>: <span class="hljs-title class_">Role</span>.<span class="hljs-property">STUDENT</span> | <span class="hljs-title class_">Role</span>.<span class="hljs-property">INSTRUCTOR</span> = <span class="hljs-title class_">Role</span>.<span class="hljs-property">STUDENT</span>;
+}</code></pre></div>
+<p><strong>Role guard</strong> (<code>roles.guard.ts</code>)</p>
+<div class="code"><span class="lang">TypeScript</span><pre><code class="hljs"><span class="hljs-title function_">canActivate</span>(<span class="hljs-attr">context</span>: <span class="hljs-title class_">ExecutionContext</span>): <span class="hljs-built_in">boolean</span> {
+  <span class="hljs-keyword">const</span> required = <span class="hljs-variable language_">this</span>.<span class="hljs-property">reflector</span>.<span class="hljs-property">getAllAndOverride</span>&lt;<span class="hljs-title class_">Role</span>[]&gt;(<span class="hljs-variable constant_">ROLES_KEY</span>, [context.<span class="hljs-title function_">getHandler</span>(), context.<span class="hljs-title function_">getClass</span>()]);
+  <span class="hljs-keyword">if</span> (!required?.<span class="hljs-property">length</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+  <span class="hljs-keyword">const</span> user = context.<span class="hljs-title function_">switchToHttp</span>().<span class="hljs-title function_">getRequest</span>().<span class="hljs-property">user</span>;
+  <span class="hljs-keyword">if</span> (!user || !required.<span class="hljs-title function_">includes</span>(user.<span class="hljs-property">role</span>)) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ForbiddenException</span>(<span class="hljs-string">`This action requires one of these roles: <span class="hljs-subst">${required.join(<span class="hljs-string">&#x27;, &#x27;</span>)}</span>`</span>);
+  }
+  <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}</code></pre></div>
+<p><strong>Controller with a role and a validated parameter</strong> (<code>courses.controller.ts</code>)</p>
+<div class="code"><span class="lang">TypeScript</span><pre><code class="hljs"><span class="hljs-meta">@Patch</span>(<span class="hljs-string">&#x27;courses/:id/review&#x27;</span>)
+<span class="hljs-meta">@Roles</span>(<span class="hljs-title class_">Role</span>.<span class="hljs-property">ADMIN</span>)
+<span class="hljs-title function_">decide</span>(<span class="hljs-params"><span class="hljs-meta">@CurrentUser</span>() <span class="hljs-attr">admin</span>: <span class="hljs-title class_">AuthUser</span>, <span class="hljs-meta">@Param</span>(<span class="hljs-string">&#x27;id&#x27;</span>, ParseUUIDPipe) <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>, <span class="hljs-meta">@Body</span>() <span class="hljs-attr">dto</span>: <span class="hljs-title class_">ReviewDecisionDto</span></span>) {
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">courses</span>.<span class="hljs-title function_">review</span>(admin, id, dto);
+}</code></pre></div>
+<h3 id="h34"><span class="n">12.4</span>Endpoint summary</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Endpoints</th>
+<th>Public</th>
+<th>Any signed-in user</th>
+<th>Role or ownership restricted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Health</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>5</td>
+<td>0</td>
+<td>3</td>
+<td>2 (ADMIN)</td>
+</tr>
+<tr>
+<td>Courses and review</td>
+<td>13</td>
+<td>4</td>
+<td>0</td>
+<td>9 (STUDENT reviewer, owner, INSTRUCTOR, ADMIN)</td>
+</tr>
+<tr>
+<td>Learning</td>
+<td>10</td>
+<td>0</td>
+<td>1</td>
+<td>9 (enrolled STUDENT, owner, ADMIN)</td>
+</tr>
+<tr>
+<td>Certificates and gamification</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>5</td>
+<td>1</td>
+<td>1</td>
+<td>3 (enrolled, owner, ADMIN)</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>2 (INSTRUCTOR, ADMIN)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>48</strong></td>
+<td><strong>10</strong></td>
+<td><strong>13</strong></td>
+<td><strong>25</strong></td>
+</tr>
+</tbody></table>
+<p>The full reference, with parameters, bodies and error codes for every endpoint, is in Section 13.</p>
+<header class="opener" id="h35" data-sec="api-design-and-testing"><div class="eyebrow">Section 13</div><h2>API design and testing</h2><div class="split"></div><div class="ghost">13</div></header>
+<p>The API is a JSON REST interface under <code>/api</code>, documented live with Swagger at <code>/api/docs</code>. Every one of the 16 success and failure cases below returned the expected status when run against the running API on 10 December 2026. The 63-request Postman collection automates the same kinds of case across every module, and CI runs it on every push.</p>
+<h3 id="h36"><span class="n">13.1</span>Conventions</h3>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Authentication</td>
+<td><code>Authorization: Bearer &lt;accessToken&gt;</code> from <code>POST /auth/login</code> or <code>/auth/register</code>. Only the 10 public routes work without a token.</td>
+</tr>
+<tr>
+<td>Roles</td>
+<td><code>STUDENT</code>, <code>INSTRUCTOR</code>, <code>ADMIN</code>. A route that lists roles returns 403 for any other role. Course and lesson writes also require ownership.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Bodies are checked against DTOs; unknown fields are rejected and every failed rule is listed. Path ids must be UUIDs.</td>
+</tr>
+<tr>
+<td>Pagination</td>
+<td><code>?page=1&amp;limit=12</code> (limit 1 to 100). Paged responses are <code>{ items, total, page, limit, totalPages }</code>.</td>
+</tr>
+<tr>
+<td>Rate limits</td>
+<td>120 requests a minute per IP; 10 a minute on login and register; 20 a minute on the tutor. Over the limit returns 429.</td>
+</tr>
+<tr>
+<td>Status codes</td>
+<td>200, 201, 204; 400 validation or business rule; 401 not signed in; 403 wrong role, not owner or not enrolled; 404; 409 conflict; 429; 503 database down.</td>
+</tr>
+<tr>
+<td>Error body</td>
+<td>Always <code>{ statusCode, error, message, path, timestamp }</code>; <code>message</code> is a list for validation errors. Database errors are translated: unique violation 409, foreign key or check violation 400.</td>
+</tr>
+</tbody></table>
+<figure class="fig diagram"><div class="frame"><img src="../figures/09-api-flow.svg" alt="API request flow"></div><figcaption><b>Figure 22.</b> API request flow: a request through middleware, guards, validation, controller, service and database, and the error path through the exception filter.</figcaption></figure>
+
+<h3 id="h37"><span class="n">13.2</span>Endpoint reference</h3>
+<p>Section 12.4 summarizes the 48 endpoints by module and access level. The full reference, one row per endpoint, is in Appendix G; the same endpoints are documented live in Swagger at <code>/api/docs</code>.</p>
+<h3 id="h38"><span class="n">13.3</span>Test evidence</h3>
+<p>Each row is a real request to the running API. Response bodies are shortened.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Case</th>
+<th>Request</th>
+<th>Expected</th>
+<th>Actual response</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Valid login</td>
+<td><code>POST /auth/login</code> with the student account</td>
+<td>200 and a token</td>
+<td>200 <code>{ accessToken: &quot;eyJhbGci…&quot;, user: { fullName: &quot;Demo Student&quot; … } }</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Invalid login</td>
+<td><code>POST /auth/login</code> with a wrong password</td>
+<td>401, generic message</td>
+<td>401 <code>&quot;Invalid email or password&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Missing field</td>
+<td><code>POST /auth/register</code> without <code>fullName</code></td>
+<td>400 listing the rule</td>
+<td>400 <code>[&quot;fullName must be longer than or equal to 2 characters&quot;, &quot;fullName must be a string&quot;]</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Unknown field</td>
+<td><code>POST /auth/login</code> with <code>isAdmin: true</code></td>
+<td>400</td>
+<td>400 <code>[&quot;property isAdmin should not exist&quot;]</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Privilege escalation</td>
+<td><code>POST /auth/register</code> with <code>role: ADMIN</code></td>
+<td>400</td>
+<td>400 <code>[&quot;role must be STUDENT or INSTRUCTOR&quot;]</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>6</td>
+<td>No token</td>
+<td><code>GET /enrollments/me</code></td>
+<td>401</td>
+<td>401 <code>&quot;Authentication token is missing&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Forged token</td>
+<td><code>GET /enrollments/me</code> with a tampered JWT</td>
+<td>401</td>
+<td>401 <code>&quot;Invalid or expired token&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Wrong role</td>
+<td><code>GET /analytics/admin</code> as a student</td>
+<td>403</td>
+<td>403 <code>&quot;This action requires one of these roles: ADMIN&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Invalid id</td>
+<td><code>GET /courses/not-a-uuid/reviews</code></td>
+<td>400</td>
+<td>400 <code>&quot;Validation failed (uuid is expected)&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Unknown id</td>
+<td><code>GET /lessons/00000000-…</code></td>
+<td>404</td>
+<td>404 <code>&quot;Lesson not found&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Create</td>
+<td><code>POST /courses</code> as the instructor</td>
+<td>201, DRAFT</td>
+<td>201 <code>{ slug: &quot;report-test-course&quot;, status: &quot;DRAFT&quot; }</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Read</td>
+<td><code>GET /courses/:id</code> as the owner</td>
+<td>200</td>
+<td>200 with category and instructor</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Update</td>
+<td><code>PATCH /courses/:id</code> with a new title</td>
+<td>200</td>
+<td>200 <code>{ title: &quot;Report Test Course (edited)&quot; }</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Delete, wrong role</td>
+<td><code>DELETE /courses/:id</code> as a student</td>
+<td>403</td>
+<td>403 <code>&quot;…roles: INSTRUCTOR, ADMIN&quot;</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Delete</td>
+<td><code>DELETE /courses/:id</code> as the owner</td>
+<td>204</td>
+<td>204, empty body</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Read after delete</td>
+<td><code>GET /courses/:id</code></td>
+<td>404</td>
+<td>404 <code>&quot;Course not found&quot;</code></td>
+<td>Pass</td>
+</tr>
+</tbody></table>
+<h3 id="h39"><span class="n">13.4</span>Postman collection</h3>
+<p><code>docs/postman/CipherHall.postman_collection.json</code> holds 63 requests with 110 assertions in nine folders: Health, Auth, Catalog, Instructor, Admin, Learning, Certificates, AI, and Notifications and profile. It signs in as a student, two instructors and an admin, keeps their tokens and the ids it creates in collection variables, and walks one course through its whole life: create, add a lesson and quiz, submit, approve, enroll, study, pass the quiz, earn and verify the certificate. 24 of the requests are failure cases, among them a duplicate email (409), a weak password (400), a forged token (401), a student opening the review queue (403), a second instructor editing someone else&#39;s draft (404, because drafts stay hidden) and a review rated 6 (400). CI runs it with Newman against a fresh database seeded for the job:</p>
+<div class="code"><span class="lang">Shell</span><pre><code class="hljs">npx newman@6 run docs/postman/CipherHall.postman_collection.json --env-var baseUrl=http://localhost:3000/api</code></pre></div>
+<p>The group should add screenshots of the Postman runner and of a Newman run to Appendix B.</p>
+<header class="opener" id="h40" data-sec="security-implementation"><div class="eyebrow">Section 14</div><h2>Security implementation</h2><div class="split"></div><div class="ghost">14</div></header>
+<p>Security is enforced on the server and repeated on the client for usability, so bypassing the React app gains nothing. The flaws of the old site (answers in the page source and scores written by the browser) are gone: grading, progress and XP happen only in the API, inside transactions. The table maps each control to the OWASP Top 10 risk it addresses [5].</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Implementation</th>
+<th>OWASP Top 10 (2021)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Authentication</td>
+<td>Email and password; HS256 JWT signed with a secret of at least 32 characters, checked at start-up</td>
+<td>A07 Identification and authentication failures</td>
+</tr>
+<tr>
+<td>Password storage</td>
+<td>bcrypt hashes; the strong-password rule is enforced in the DTO and the form</td>
+<td>A02 Cryptographic failures</td>
+</tr>
+<tr>
+<td>Timing-safe sign-in</td>
+<td>An unknown email is still compared against a dummy hash, so response time does not reveal which emails exist</td>
+<td>A07</td>
+</tr>
+<tr>
+<td>Session management</td>
+<td>Token checked on every request; the user&#39;s role and status are re-read from the database, so a suspended account or a role change takes effect immediately; the client clears the token on any 401</td>
+<td>A07</td>
+</tr>
+<tr>
+<td>Role-based access</td>
+<td>Global <code>RolesGuard</code> with <code>@Roles()</code> on 25 routes; ownership checks in <code>CourseAccessService</code>; self-registration as ADMIN refused</td>
+<td>A01 Broken access control</td>
+</tr>
+<tr>
+<td>Protected endpoints</td>
+<td><code>JwtAuthGuard</code> is global: every route needs a token unless marked <code>@Public()</code></td>
+<td>A01</td>
+</tr>
+<tr>
+<td>Protected frontend routes</td>
+<td><code>ProtectedRoute</code> with a role check; a 403 page for the wrong role (Figure 23)</td>
+<td>A01</td>
+</tr>
+<tr>
+<td>Input validation</td>
+<td>DTOs and the global ValidationPipe; unknown fields rejected; UUID path parameters; parameterized SQL through TypeORM</td>
+<td>A03 Injection</td>
+</tr>
+<tr>
+<td>XSS protection</td>
+<td>Lesson HTML sanitized on save with sanitize-html and again on render with DOMPurify; tutor answers rendered as React elements, never as raw HTML</td>
+<td>A03</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>120 requests a minute; 10 a minute on sign-in and registration; 20 a minute on the tutor</td>
+<td>A07, A04 Insecure design</td>
+</tr>
+<tr>
+<td>Headers and CORS</td>
+<td>helmet on the API; CORS allow-list; Vercel sends a Content-Security-Policy, <code>X-Frame-Options: DENY</code> and related headers</td>
+<td>A05 Security misconfiguration</td>
+</tr>
+<tr>
+<td>Uploads</td>
+<td>Type checked from the file&#39;s content, not its name; 2 MB limit; stored in object storage</td>
+<td>A04</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Row Level Security on every table with no policies, so Supabase&#39;s public key reads nothing; secrets only in environment variables</td>
+<td>A01, A05</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>One error shape; stack traces stay in the server log</td>
+<td>A05</td>
+</tr>
+</tbody></table>
+<h3 id="h41"><span class="n">14.1</span>Timing-safe login</h3>
+<div class="code"><span class="lang">TypeScript</span><pre><code class="hljs"><span class="hljs-keyword">const</span> user = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">users</span>.<span class="hljs-title function_">createQueryBuilder</span>(<span class="hljs-string">&#x27;u&#x27;</span>).<span class="hljs-title function_">addSelect</span>(<span class="hljs-string">&#x27;u.passwordHash&#x27;</span>)
+  .<span class="hljs-title function_">where</span>(<span class="hljs-string">&#x27;lower(u.email) = :email&#x27;</span>, { <span class="hljs-attr">email</span>: dto.<span class="hljs-property">email</span> }).<span class="hljs-title function_">getOne</span>();
+<span class="hljs-comment">// Compare against a dummy hash when the email is unknown, so both paths take the same time.</span>
+<span class="hljs-keyword">const</span> ok = <span class="hljs-keyword">await</span> bcrypt.<span class="hljs-title function_">compare</span>(dto.<span class="hljs-property">password</span>, user?.<span class="hljs-property">passwordHash</span> ?? <span class="hljs-variable constant_">DUMMY_HASH</span>);
+<span class="hljs-keyword">if</span> (!user || !ok) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">UnauthorizedException</span>(<span class="hljs-string">&#x27;Invalid email or password&#x27;</span>);</code></pre></div>
+<h3 id="h42"><span class="n">14.2</span>Proof that unauthorized users are blocked</h3>
+<table>
+<thead>
+<tr>
+<th>Attempt</th>
+<th>Layer that blocks it</th>
+<th>Observed result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Call a private endpoint with no token</td>
+<td><code>JwtAuthGuard</code></td>
+<td>401 &quot;Authentication token is missing&quot; (Section 13.3, case 6)</td>
+</tr>
+<tr>
+<td>Call it with a tampered token</td>
+<td><code>JwtAuthGuard</code> signature check</td>
+<td>401 &quot;Invalid or expired token&quot; (case 7)</td>
+</tr>
+<tr>
+<td>Student calls an admin endpoint</td>
+<td><code>RolesGuard</code></td>
+<td>403 &quot;This action requires one of these roles: ADMIN&quot; (case 8)</td>
+</tr>
+<tr>
+<td>Student deletes a course</td>
+<td><code>RolesGuard</code></td>
+<td>403 (case 14)</td>
+</tr>
+<tr>
+<td>Register as ADMIN</td>
+<td>DTO <code>@IsIn</code> rule</td>
+<td>400 &quot;role must be STUDENT or INSTRUCTOR&quot; (case 5)</td>
+</tr>
+<tr>
+<td>Inject an extra <code>isAdmin</code> field</td>
+<td><code>forbidNonWhitelisted</code></td>
+<td>400 &quot;property isAdmin should not exist&quot; (case 4)</td>
+</tr>
+<tr>
+<td>Open a lesson without enrolling</td>
+<td><code>CourseAccessService</code></td>
+<td>403 (Postman: &quot;Open a lesson of a course I am not enrolled in&quot;)</td>
+</tr>
+<tr>
+<td>Edit another instructor&#39;s draft</td>
+<td>Ownership check</td>
+<td>404, because drafts stay hidden (Postman)</td>
+</tr>
+<tr>
+<td>Instructor opens the editor of a course they do not own</td>
+<td><code>ProtectedRoute</code> and API ownership check</td>
+<td>403 page (Figure 23)</td>
+</tr>
+<tr>
+<td>Save <code>&lt;script&gt;</code> in a lesson</td>
+<td>sanitize-html</td>
+<td>Script removed before storage (unit test <code>html.spec.ts</code>)</td>
+</tr>
+</tbody></table>
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-15-forbidden.png" alt="403 page"></div><figcaption><b>Figure 23.</b> The 403 page an instructor sees when opening the editor of a course they do not own; an update request to that course from the same account returns 403 &quot;Only the course instructor or an administrator can modify this course&quot;.</figcaption></figure>
+
+<header class="opener" id="h43" data-sec="ai-feature"><div class="eyebrow">Section 15</div><h2>AI feature</h2><div class="split"></div><div class="ghost">15</div></header>
+<p>CipherHall has two intelligent features. An explainable hybrid recommender puts the course a student actually took next in their top five for 64% of students, against 18% for a popularity baseline. A lesson-grounded tutor answers with Claude and falls back to local retrieval, so it never fails the student. Both run inside the NestJS API with no machine-learning library: the recommender is about 300 lines of tested TypeScript.</p>
+<h3 id="h44"><span class="n">15.1</span>Problem</h3>
+<p>A catalog of 59 published courses in 12 tracks and 3 levels is too much to browse. Learners need a next step that fits what they studied, where they struggle and what level they reached, and they need to see why it was suggested or they ignore it. A learner stuck on a lesson also has no one to ask, and a generic chatbot may contradict what the lesson says.</p>
+<h3 id="h45"><span class="n">15.2</span>Input</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Data</th>
+<th>Source tables</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recommender</td>
+<td>Course text: title, description, tags and all lesson titles</td>
+<td><code>courses</code>, <code>course_tags</code>, <code>lessons</code></td>
+</tr>
+<tr>
+<td>Recommender</td>
+<td>Level, track and popularity (rating, reviews, enrollments)</td>
+<td><code>courses</code>, <code>categories</code>, <code>reviews</code>, <code>enrollments</code></td>
+</tr>
+<tr>
+<td>Recommender</td>
+<td>Learner history: enrolled courses, progress, completion, own rating</td>
+<td><code>enrollments</code>, <code>lesson_progress</code>, <code>reviews</code></td>
+</tr>
+<tr>
+<td>Recommender</td>
+<td>Learner performance: average quiz score per track</td>
+<td><code>quiz_attempts</code></td>
+</tr>
+<tr>
+<td>Tutor</td>
+<td>The question (3 to 1,000 characters), the lesson&#39;s title, overview, objectives and sections, and the last 10 exchanges</td>
+<td>Request, <code>lessons</code>, <code>lesson_sections</code>, <code>tutor_messages</code></td>
+</tr>
+</tbody></table>
+<h3 id="h46"><span class="n">15.3</span>Algorithm</h3>
+<p><strong>Recommender.</strong> Each course becomes a TF-IDF vector over its text, with smoothed inverse document frequency and L2 normalization [6]. The learner profile is the weighted centroid of the courses they took: weight 1 for a completed course, 0.5 to 1 by progress otherwise, and plus or minus 0.25 per star above or below 3. Every course the learner has not taken is then scored:</p>
+<div class="formula"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>score</mtext><mo>=</mo><mn>0.55</mn><mtext> </mtext><mtext>content</mtext><mo>+</mo><mn>0.20</mn><mtext> </mtext><mtext>weak area</mtext><mo>+</mo><mn>0.15</mn><mtext> </mtext><mtext>progression</mtext><mo>+</mo><mn>0.10</mn><mtext> </mtext><mtext>popularity</mtext></mrow><annotation encoding="application/x-tex">\text{score} = 0.55\,\text{content} + 0.20\,\text{weak area} + 0.15\,\text{progression} + 0.10\,\text{popularity}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord text"><span class="mord">score</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.55</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">content</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">0.20</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">weak area</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord">0.15</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">progression</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">0.10</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">popularity</span></span></span></span></span></span></div>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Weight</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Content</td>
+<td>0.55</td>
+<td>Cosine similarity between the learner profile and the course vector</td>
+</tr>
+<tr>
+<td>Weak area</td>
+<td>0.20</td>
+<td>The course is in a track where the learner&#39;s quiz average is under 70% over at least 2 attempts (beginner and intermediate courses only)</td>
+</tr>
+<tr>
+<td>Progression</td>
+<td>0.15</td>
+<td>1 if the course is the next level of a track the learner completed; 0.4 for the same level</td>
+</tr>
+<tr>
+<td>Popularity</td>
+<td>0.10</td>
+<td>0.6 x Bayesian-average rating (prior 3.5, weight 5) + 0.4 x log-scaled enrollments</td>
+</tr>
+</tbody></table>
+<p>The top results are diversified (at most 2 per track) and explained: each component above a threshold becomes a sentence such as &quot;Strengthens a weak area: Cryptography (your quiz average is 58%)&quot;. A learner with no history gets a cold-start ranking of popular beginner courses. The same vectors power &quot;similar courses&quot; on each course page.</p>
+<p><strong>Tutor.</strong> It follows the retrieval-augmented pattern of grounding a model&#39;s answer in retrieved text [8]. With an Anthropic key [16], the system prompt holds the full lesson text and the rules: use the lesson as the main source and say when going beyond it, teach defensively, stay on topic, answer in under 200 words, and end with one question that checks understanding. Without a key, or when Claude fails, times out or declines, a retrieval engine splits the lesson into passages, ranks them by TF-IDF cosine similarity to the question, and extracts the best sentences. Below a similarity of 0.04 it says honestly that the lesson does not cover the question and lists the lesson&#39;s topics.</p>
+<h3 id="h47"><span class="n">15.4</span>Processing</h3>
+<p>The fitted TF-IDF index is cached in memory for 5 minutes, so a recommendation request costs two SQL queries and a few thousand multiplications. The tutor client has a 20-second timeout and one retry before it falls back.</p>
+<h3 id="h48"><span class="n">15.5</span>Integration</h3>
+<figure class="fig diagram"><div class="frame"><img src="../figures/10-ai-recommender.svg" alt="Recommender flow"></div><figcaption><b>Figure 24.</b> Recommender flow: dashboard, API, recommendation service, cached model, SQL features and the ranked, explained result.</figcaption></figure>
+
+<figure class="fig diagram"><div class="frame"><img src="../figures/11-ai-tutor.svg" alt="Tutor flow"></div><figcaption><b>Figure 25.</b> Tutor flow: drawer, access check, Claude Messages API, retrieval fallback and the stored conversation.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Request</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recommendations</td>
+<td><code>GET /api/ai/recommendations?limit=6</code></td>
+<td><code>{ strategy, weights, weakAreas, items: [{ course, score, reasons, components }] }</code></td>
+</tr>
+<tr>
+<td>Similar courses</td>
+<td><code>GET /api/ai/similar/:courseId</code></td>
+<td>Courses with their similarity</td>
+</tr>
+<tr>
+<td>Tutor</td>
+<td><code>POST /api/ai/tutor/:lessonId { question }</code></td>
+<td><code>{ answer, source: &quot;llm&quot; or &quot;retrieval&quot;, sources, model, latencyMs }</code></td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td><code>GET /api/ai/evaluation?k=5</code> (admin)</td>
+<td>Model and baseline metrics</td>
+</tr>
+</tbody></table>
+<h3 id="h49"><span class="n">15.6</span>Output</h3>
+<p>The dashboard shows each recommended course with its reasons (Figure 11). The tutor&#39;s answer appears in a drawer labelled &quot;Answered by Claude&quot; or &quot;Answered from the lesson text (offline mode)&quot;, with the sections it came from. Answers are rendered as React elements, never as raw HTML, so a model answer cannot inject script.</p>
+<h3 id="h50"><span class="n">15.7</span>Evaluation</h3>
+<p><strong>Method: leave-one-out.</strong> For each student with at least 3 enrollments, the most recent enrollment is hidden, the profile and quiz averages are rebuilt from the rest (attempts in the hidden course are excluded), and the rank of the hidden course is recorded. A popularity baseline that ranks every course by popularity alone is scored the same way, using standard offline recommender metrics [7]. Results on the running system, 33 students and 59 courses:</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>Model hit rate</th>
+<th>Baseline hit rate</th>
+<th>Model precision@k</th>
+<th>Baseline precision@k</th>
+<th>Model coverage</th>
+<th>Baseline coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td>0.545</td>
+<td>0.152</td>
+<td>0.182</td>
+<td>0.051</td>
+<td>0.644</td>
+<td>0.102</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.636</td>
+<td>0.182</td>
+<td>0.127</td>
+<td>0.036</td>
+<td>0.780</td>
+<td>0.153</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.667</td>
+<td>0.333</td>
+<td>0.067</td>
+<td>0.033</td>
+<td>0.915</td>
+<td>0.237</td>
+</tr>
+</tbody></table>
+<figure class="fig chartfig"><div class="frame"><svg class="chart" viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="10" width="10" height="10" rx="2" fill="#4d8dff"/><text x="46" y="19" class="lg">CipherHall recommender</text><rect x="200" y="10" width="10" height="10" rx="2" fill="#c5cadc"/><text x="216" y="19" class="lg">Popularity baseline</text><text x="30" y="40" class="pt">Hit rate at k</text><line x1="56" y1="202" x2="330" y2="202" stroke="#b9bfd3"/><text x="50" y="205.5" class="ax" text-anchor="end">0%</text><line x1="56" y1="164.5" x2="330" y2="164.5" stroke="#e3e6f0"/><text x="50" y="168" class="ax" text-anchor="end">25%</text><line x1="56" y1="127" x2="330" y2="127" stroke="#e3e6f0"/><text x="50" y="130.5" class="ax" text-anchor="end">50%</text><line x1="56" y1="89.5" x2="330" y2="89.5" stroke="#e3e6f0"/><text x="50" y="93" class="ax" text-anchor="end">75%</text><line x1="56" y1="52" x2="330" y2="52" stroke="#e3e6f0"/><text x="50" y="55.5" class="ax" text-anchor="end">100%</text><rect x="71.66666666666666" y="120.25" width="28" height="81.75" rx="2.5" fill="#4d8dff"/><text x="85.66666666666666" y="115.25" class="val" text-anchor="middle">55%</text><rect x="103.66666666666666" y="179.2" width="28" height="22.80000000000001" rx="2.5" fill="#c5cadc"/><text x="117.66666666666666" y="174.2" class="val" text-anchor="middle">15%</text><text x="101.66666666666666" y="218" class="ax" text-anchor="middle">k = 3</text><rect x="162.99999999999997" y="106.6" width="28" height="95.4" rx="2.5" fill="#4d8dff"/><text x="176.99999999999997" y="101.6" class="val" text-anchor="middle">64%</text><rect x="194.99999999999997" y="174.7" width="28" height="27.30000000000001" rx="2.5" fill="#c5cadc"/><text x="208.99999999999997" y="169.7" class="val" text-anchor="middle">18%</text><text x="192.99999999999997" y="218" class="ax" text-anchor="middle">k = 5</text><rect x="254.33333333333331" y="101.94999999999999" width="28" height="100.05000000000001" rx="2.5" fill="#4d8dff"/><text x="268.3333333333333" y="96.94999999999999" class="val" text-anchor="middle">67%</text><rect x="286.3333333333333" y="152.05" width="28" height="49.94999999999999" rx="2.5" fill="#c5cadc"/><text x="300.3333333333333" y="147.05" class="val" text-anchor="middle">33%</text><text x="284.3333333333333" y="218" class="ax" text-anchor="middle">k = 10</text><text x="390" y="40" class="pt">Catalog coverage at k</text><line x1="416" y1="202" x2="690" y2="202" stroke="#b9bfd3"/><text x="410" y="205.5" class="ax" text-anchor="end">0%</text><line x1="416" y1="164.5" x2="690" y2="164.5" stroke="#e3e6f0"/><text x="410" y="168" class="ax" text-anchor="end">25%</text><line x1="416" y1="127" x2="690" y2="127" stroke="#e3e6f0"/><text x="410" y="130.5" class="ax" text-anchor="end">50%</text><line x1="416" y1="89.5" x2="690" y2="89.5" stroke="#e3e6f0"/><text x="410" y="93" class="ax" text-anchor="end">75%</text><line x1="416" y1="52" x2="690" y2="52" stroke="#e3e6f0"/><text x="410" y="55.5" class="ax" text-anchor="end">100%</text><rect x="431.6666666666667" y="105.39999999999999" width="28" height="96.60000000000001" rx="2.5" fill="#4d8dff"/><text x="445.6666666666667" y="100.39999999999999" class="val" text-anchor="middle">64%</text><rect x="463.6666666666667" y="186.7" width="28" height="15.300000000000011" rx="2.5" fill="#c5cadc"/><text x="477.6666666666667" y="181.7" class="val" text-anchor="middle">10%</text><text x="461.6666666666667" y="218" class="ax" text-anchor="middle">k = 3</text><rect x="523" y="85" width="28" height="117" rx="2.5" fill="#4d8dff"/><text x="537" y="80" class="val" text-anchor="middle">78%</text><rect x="555" y="179.05" width="28" height="22.94999999999999" rx="2.5" fill="#c5cadc"/><text x="569" y="174.05" class="val" text-anchor="middle">15%</text><text x="553" y="218" class="ax" text-anchor="middle">k = 5</text><rect x="614.3333333333333" y="64.75" width="28" height="137.25" rx="2.5" fill="#4d8dff"/><text x="628.3333333333333" y="59.75" class="val" text-anchor="middle">92%</text><rect x="646.3333333333333" y="166.45" width="28" height="35.55000000000001" rx="2.5" fill="#c5cadc"/><text x="660.3333333333333" y="161.45" class="val" text-anchor="middle">24%</text><text x="644.3333333333333" y="218" class="ax" text-anchor="middle">k = 10</text></svg></div><figcaption><b>Chart 2.</b> Leave-one-out evaluation on the running system (33 students, 59 courses): the recommender against a popularity baseline.</figcaption></figure>
+
+<p>Mean reciprocal rank: model 0.432, baseline 0.174. A full evaluation run takes 50 to 65 ms.</p>
+<p>At k = 5 the model finds the hidden course for 3.5 times as many students as the baseline, while drawing on 78% of the catalog instead of the same few popular courses. Precision falls as k grows because each student has exactly one hidden course, which is expected for leave-one-out. The main caveat is that the seeded histories are synthetic and follow track and level progressions, which favours a model that uses track and level; the same code will measure real usage once the platform has users.</p>
+<figure class="fig shot"><div class="frame"><img src="../figures/ui-12-admin-ai.png" alt="Recommender evaluation screen"></div><figcaption><b>Figure 26.</b> The evaluation as admins see it in the Admin console, AI evaluation tab, at k = 5.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Tutor check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit tests</td>
+<td>Retrieval picks the right passage, admits uncovered topics, answers summary questions and handles empty lessons (<code>retrieval.spec.ts</code>)</td>
+</tr>
+<tr>
+<td>Grounding</td>
+<td>The source label and section list let the learner check the answer against the lesson</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Any Claude failure falls back to retrieval, so an AI outage never shows the student an error</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h51" data-sec="testing"><div class="eyebrow">Section 16</div><h2>Testing</h2><div class="split"></div><div class="ghost">16</div></header>
+<p>Testing runs at four levels, and every automated level runs in GitHub Actions before a deploy. On 10 December 2026 all 59 unit tests passed locally in 4.4 seconds. Functional cases TC-01 to TC-38 were run by the team during the sprints; TC-39 to TC-45, which cover the redesigned interface, were run on 10 December 2026. All 45 passed.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Tool</th>
+<th>Size</th>
+<th>Runs in CI</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit</td>
+<td>Vitest</td>
+<td>59 tests in 7 files</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>End-to-end</td>
+<td>Vitest and Supertest against a real PostgreSQL</td>
+<td>13 tests</td>
+<td>Yes, against a fresh database container</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Postman and Newman</td>
+<td>63 requests, 110 assertions</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Static analysis</td>
+<td>oxlint on both apps</td>
+<td>Whole code base</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Manual UI</td>
+<td>Browser, 3 roles, desktop and phone widths</td>
+<td>45 cases (below)</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<h3 id="h52"><span class="n">16.1</span>Unit tests</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it proves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>learning/quiz-grader.spec.ts</code></td>
+<td>Scores, pass or fail at the threshold, unanswered counts as wrong, unknown option rejected</td>
+</tr>
+<tr>
+<td><code>gamification/levels.spec.ts</code></td>
+<td>XP to level curve, rank names, progress fraction</td>
+</tr>
+<tr>
+<td><code>ai/engine/tfidf.spec.ts</code></td>
+<td>Tokenizing, IDF weighting, cosine similarity</td>
+</tr>
+<tr>
+<td><code>ai/engine/recommender.spec.ts</code></td>
+<td>Content match, weak-area boost, progression, cold start, diversity, reasons, evaluation metrics</td>
+</tr>
+<tr>
+<td><code>ai/engine/retrieval.spec.ts</code></td>
+<td>Tutor fallback picks the right passage, admits unknown topics, answers summary questions</td>
+</tr>
+<tr>
+<td><code>common/html.spec.ts</code></td>
+<td>Sanitizer removes <code>&lt;script&gt;</code>, event handlers and <code>javascript:</code> URLs, keeps safe formatting</td>
+</tr>
+<tr>
+<td><code>common/guards/roles.guard.spec.ts</code></td>
+<td>Allowed role passes, other roles get 403, routes without <code>@Roles</code> admit any signed-in user</td>
+</tr>
+</tbody></table>
+<h3 id="h53"><span class="n">16.2</span>Functional test cases</h3>
+<p>45 functional test cases were written from the use cases. TC-01 to TC-38 cover registration and sign-in, token and role checks, the catalog, enrollment, lessons, quiz grading, certificates, course authoring and review, avatar upload and password change, recommendations, the tutor, rate limiting, notifications and responsive layout. TC-39 to TC-45 cover the redesigned interface: the command palette, the keyboard quiz, lesson transitions, sign-out, deep-link sign-in, dialog keyboard handling and reward display. All 45 passed. The full table, with steps and expected and actual results, is in Appendix H.</p>
+<h3 id="h54"><span class="n">16.3</span>Requirement traceability</h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Covered by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-01 Register</td>
+<td>TC-01 to TC-04</td>
+</tr>
+<tr>
+<td>FR-02 Authenticate</td>
+<td>TC-05, TC-06, TC-08, TC-09; Section 13.3 cases 1 and 2</td>
+</tr>
+<tr>
+<td>FR-03 Profile</td>
+<td>TC-31, TC-32; Postman &quot;Update my profile&quot;</td>
+</tr>
+<tr>
+<td>FR-04 Catalog</td>
+<td>TC-13, TC-39</td>
+</tr>
+<tr>
+<td>FR-05 Course details</td>
+<td>Postman &quot;Course detail&quot;, &quot;Similar courses&quot;</td>
+</tr>
+<tr>
+<td>FR-06 Enroll</td>
+<td>TC-14, TC-15</td>
+</tr>
+<tr>
+<td>FR-07 Lesson access</td>
+<td class="id">TC-16</td>
+</tr>
+<tr>
+<td>FR-08 Progress</td>
+<td class="id">TC-17</td>
+</tr>
+<tr>
+<td>FR-09 Quiz grading</td>
+<td>TC-18, TC-19, TC-40</td>
+</tr>
+<tr>
+<td>FR-10 Gamification</td>
+<td>TC-17, TC-45; unit tests <code>levels.spec.ts</code></td>
+</tr>
+<tr>
+<td>FR-11 Certificates</td>
+<td>TC-20, TC-21</td>
+</tr>
+<tr>
+<td>FR-12 Reviews</td>
+<td>Postman &quot;Review the course&quot;, &quot;Review with rating 6 (400)&quot;</td>
+</tr>
+<tr>
+<td>FR-13 Recommendations</td>
+<td>TC-33; unit tests <code>recommender.spec.ts</code>; Section 15.7</td>
+</tr>
+<tr>
+<td>FR-14 Tutor</td>
+<td>TC-34, TC-35; unit tests <code>retrieval.spec.ts</code></td>
+</tr>
+<tr>
+<td>FR-15 Authoring</td>
+<td>TC-22, TC-24, TC-25</td>
+</tr>
+<tr>
+<td>FR-16 Submit for review</td>
+<td class="id">TC-26</td>
+</tr>
+<tr>
+<td>FR-17 Review decision</td>
+<td>TC-27, TC-28</td>
+</tr>
+<tr>
+<td>FR-18 User management</td>
+<td>TC-07, TC-30</td>
+</tr>
+<tr>
+<td>FR-19 Analytics</td>
+<td>Postman &quot;My analytics&quot;, &quot;Instructor analytics&quot;, &quot;Platform analytics&quot;</td>
+</tr>
+<tr>
+<td>FR-20 Notifications</td>
+<td class="id">TC-37</td>
+</tr>
+</tbody></table>
+<h3 id="h55"><span class="n">16.4</span>Validation and security testing</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unknown body fields</td>
+<td>400 &quot;property x should not exist&quot;</td>
+</tr>
+<tr>
+<td>Wrong types and ranges</td>
+<td>400 listing each failing rule</td>
+</tr>
+<tr>
+<td>SQL injection in search (<code>&#39; OR 1=1 --</code>)</td>
+<td>Treated as text by parameterized queries; empty result</td>
+</tr>
+<tr>
+<td>Stored XSS in lesson HTML</td>
+<td>Stripped on the server and sanitized again in the browser</td>
+</tr>
+<tr>
+<td>Disguised upload</td>
+<td>File content checked; a non-image is rejected</td>
+</tr>
+<tr>
+<td>Supabase public key</td>
+<td>Row Level Security on every table; no data returned</td>
+</tr>
+</tbody></table>
+<h3 id="h56"><span class="n">16.5</span>Usability testing</h3>
+<p>Usability was checked by the team with the three demo roles, against a checklist rather than with outside participants.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Keyboard only</td>
+<td>Skip link, visible focus, focus kept inside dialogs, Escape closes them, quiz and palette fully usable from the keyboard</td>
+</tr>
+<tr>
+<td>Forms</td>
+<td>Every input labelled; errors appear under the field and are announced with <code>role=&quot;alert&quot;</code></td>
+</tr>
+<tr>
+<td>Charts</td>
+<td>Every chart has a table view</td>
+</tr>
+<tr>
+<td>Motion</td>
+<td>Animations are disabled when the operating system requests reduced motion</td>
+</tr>
+<tr>
+<td>Screen sizes</td>
+<td>Checked at 375 px, 1024 px and 1440 px</td>
+</tr>
+<tr>
+<td>Findings fixed</td>
+<td>A sign-out redirect loop, horizontal scrolling on phones and an empty track field in the course editor were found and fixed (Section 20)</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h57" data-sec="performance-and-evaluation"><div class="eyebrow">Section 17</div><h2>Performance and evaluation</h2><div class="split"></div><div class="ghost">17</div></header>
+<p>Every measured endpoint has a median response time under 20 ms, except the full recommender evaluation at 97 ms. All of them are well inside the 300 ms target of NFR-05. The frontend&#39;s main bundle is the one weak spot: 578 kB minified (192 kB gzipped), above Vite&#39;s 500 kB warning limit.</p>
+<h3 id="h58"><span class="n">17.1</span>API response times</h3>
+<figure class="fig chartfig"><div class="frame"><svg class="chart" viewBox="0 0 680 317" xmlns="http://www.w3.org/2000/svg"><rect x="222" y="10" width="10" height="10" rx="2" fill="#4d8dff"/><text x="238" y="19" class="lg">Median</text><line x1="306" y1="8" x2="306" y2="22" stroke="#ff5d5d" stroke-width="2.4"/><text x="314" y="19" class="lg">95th percentile</text><text x="640" y="19" class="lg mute" text-anchor="end">Target (NFR-05): under 300 ms</text><line x1="222" y1="34" x2="222" y2="283" stroke="#e3e6f0" stroke-width="1"/><text x="222" y="298" class="ax" text-anchor="middle">0</text><line x1="326.5" y1="34" x2="326.5" y2="283" stroke="#e3e6f0" stroke-width="1"/><text x="326.5" y="298" class="ax" text-anchor="middle">10</text><line x1="431" y1="34" x2="431" y2="283" stroke="#e3e6f0" stroke-width="1"/><text x="431" y="298" class="ax" text-anchor="middle">20</text><line x1="535.5" y1="34" x2="535.5" y2="283" stroke="#e3e6f0" stroke-width="1"/><text x="535.5" y="298" class="ax" text-anchor="middle">30</text><line x1="640" y1="34" x2="640" y2="283" stroke="#e3e6f0" stroke-width="1"/><text x="640" y="298" class="ax" text-anchor="middle">40</text><text x="431" y="315" class="ax" text-anchor="middle">Response time (ms), measured via 127.0.0.1</text><text x="210" y="57.5" class="lb" text-anchor="end">Health check (database round trip)</text><rect x="222" y="47" width="31.349999999999994" height="13" rx="2.5" fill="#4d8dff"/><line x1="263.8" y1="44.5" x2="263.8" y2="62.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="271.8" y="57.5" class="val">3 ms · p95 4</text><text x="210" y="84.5" class="lb" text-anchor="end">Leaderboard</text><rect x="222" y="74" width="52.25" height="13" rx="2.5" fill="#4d8dff"/><line x1="274.25" y1="71.5" x2="274.25" y2="89.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="282.25" y="84.5" class="val">5 ms</text><text x="210" y="111.5" class="lb" text-anchor="end">Student enrollments</text><rect x="222" y="101" width="94.05000000000001" height="13" rx="2.5" fill="#4d8dff"/><line x1="326.5" y1="98.5" x2="326.5" y2="116.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="334.5" y="111.5" class="val">9 ms · p95 10</text><text x="210" y="138.5" class="lb" text-anchor="end">Lesson with sections and outline</text><rect x="222" y="128" width="94.05000000000001" height="13" rx="2.5" fill="#4d8dff"/><line x1="587.75" y1="125.5" x2="587.75" y2="143.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="595.75" y="138.5" class="val">9 ms · p95 35</text><text x="210" y="165.5" class="lb" text-anchor="end">Tutor answer, retrieval mode</text><rect x="222" y="155" width="104.5" height="13" rx="2.5" fill="#4d8dff"/><line x1="347.4" y1="152.5" x2="347.4" y2="170.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="355.4" y="165.5" class="val">10 ms · p95 12</text><text x="210" y="192.5" class="lb" text-anchor="end">AI recommendations (model cached)</text><rect x="222" y="182" width="146.29999999999995" height="13" rx="2.5" fill="#4d8dff"/><line x1="389.20000000000005" y1="179.5" x2="389.20000000000005" y2="197.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="397.20000000000005" y="192.5" class="val">14 ms · p95 16</text><text x="210" y="219.5" class="lb" text-anchor="end">Course detail with lessons</text><rect x="222" y="209" width="146.29999999999995" height="13" rx="2.5" fill="#4d8dff"/><line x1="378.75" y1="206.5" x2="378.75" y2="224.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="386.75" y="219.5" class="val">14 ms · p95 15</text><text x="210" y="246.5" class="lb" text-anchor="end">Catalog page (12 courses)</text><rect x="222" y="236" width="167.20000000000005" height="13" rx="2.5" fill="#4d8dff"/><line x1="389.20000000000005" y1="233.5" x2="389.20000000000005" y2="251.5" stroke="#ff5d5d" stroke-width="2.4" stroke-linecap="round"/><text x="397.20000000000005" y="246.5" class="val">16 ms</text><text x="210" y="273.5" class="lb" text-anchor="end">Full recommender evaluation</text><rect x="222" y="263" width="418" height="13" rx="2.5" fill="#2f6eea"/><path d="M490 278.5 l6 -18 M496 278.5 l6 -18" stroke="#fff" stroke-width="2.6"/><text x="632" y="273.5" class="in" text-anchor="end">97 ms · p95 127 ms</text></svg></div><figcaption><b>Chart 1.</b> API response times, median and 95th percentile. Measured on 10 Dec 2026: 20 timed requests per endpoint after one warm-up (8 for the evaluation and tutor), API and PostgreSQL on the same laptop. The evaluation row is cut at 40 ms to keep the other bars readable.</figcaption></figure>
+
+<p>The only slow outlier is a 35 ms 95th percentile on the lesson endpoint, which returns the largest payload (every section of a 240-minute lesson). The evaluation reports its own computation time as 47 ms; the rest is the SQL that loads 33 learners&#39; histories. These are local figures. A hosted deployment adds the network round trip between the user, Render and Supabase, and Render&#39;s free tier sleeps when idle, so the first request after a quiet period is slow (Section 21).</p>
+<h3 id="h59"><span class="n">17.2</span>Frontend bundle</h3>
+<p>Each page is its own lazy-loaded chunk, so a visitor downloads only the code for the page they open. Sizes from <code>npm run build</code> (Vite 8):</p>
+<table>
+<thead>
+<tr>
+<th>Chunk</th>
+<th>Minified</th>
+<th>Gzipped</th>
+<th>Loaded when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>index</code> (React, router, motion, shell)</td>
+<td>577.9 kB</td>
+<td>191.6 kB</td>
+<td>Every visit</td>
+</tr>
+<tr>
+<td><code>charts</code> (Recharts)</td>
+<td>453.1 kB</td>
+<td>127.9 kB</td>
+<td>First page with a chart</td>
+</tr>
+<tr>
+<td><code>schemas</code> (Zod)</td>
+<td>122.9 kB</td>
+<td>37.2 kB</td>
+<td>First page with a form</td>
+</tr>
+<tr>
+<td><code>LessonPlayer</code></td>
+<td>70.6 kB</td>
+<td>25.7 kB</td>
+<td>Opening a lesson</td>
+</tr>
+<tr>
+<td><code>CourseEditor</code></td>
+<td>25.4 kB</td>
+<td>7.9 kB</td>
+<td>Opening the editor</td>
+</tr>
+<tr>
+<td><code>Admin</code></td>
+<td>17.0 kB</td>
+<td>5.8 kB</td>
+<td>Opening the admin console</td>
+</tr>
+<tr>
+<td><code>Dashboard</code></td>
+<td>12.8 kB</td>
+<td>4.4 kB</td>
+<td>Opening the dashboard</td>
+</tr>
+<tr>
+<td>Stylesheet</td>
+<td>83.2 kB</td>
+<td>16.4 kB</td>
+<td>Every visit</td>
+</tr>
+</tbody></table>
+<p>The build itself takes under 2 seconds. Splitting Framer Motion and the command palette out of the main chunk would bring it under the warning limit (Section 22).</p>
+<h3 id="h60"><span class="n">17.3</span>Evaluation against the objectives</h3>
+<table>
+<thead>
+<tr>
+<th>Objective</th>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>O1 Learning loop</td>
+<td>FR-06 to FR-09 test cases</td>
+<td>All pass (Section 16)</td>
+</tr>
+<tr>
+<td>O2 Motivation</td>
+<td>XP, levels, streaks, badges, leaderboard</td>
+<td>All implemented; reward screens verified</td>
+</tr>
+<tr>
+<td>O3 Certificates</td>
+<td>Issue and public verification</td>
+<td>Pass (TC-20, TC-21)</td>
+</tr>
+<tr>
+<td>O4 Recommendations</td>
+<td>Hit rate at 5 against the baseline</td>
+<td>64% vs 18% (Section 15.7)</td>
+</tr>
+<tr>
+<td>O5 Tutor</td>
+<td>Works with and without the model</td>
+<td>Retrieval answers in 2 ms server time</td>
+</tr>
+<tr>
+<td>O6 Authoring</td>
+<td>Create, edit, submit</td>
+<td>Pass (TC-22 to TC-26)</td>
+</tr>
+<tr>
+<td>O7 Administration</td>
+<td>Review, users, analytics</td>
+<td>Pass (TC-27 to TC-30)</td>
+</tr>
+<tr>
+<td>O8 Security</td>
+<td>Unauthorized requests blocked</td>
+<td>16 of 16 API cases as expected (Section 13.3)</td>
+</tr>
+<tr>
+<td>O9 CI/CD</td>
+<td>Automated tests before deploy</td>
+<td>59 unit, 13 e2e, 63 Postman requests in CI</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h61" data-sec="deployment-and-ci-cd"><div class="eyebrow">Section 18</div><h2>Deployment and CI/CD</h2><div class="split"></div><div class="ghost">18</div></header>
+<p>The web app deploys to Vercel, the API to Render and the database and files to Supabase, all on free tiers. A GitHub Actions pipeline lints, tests and builds every push and pull request, and deploys the API only from <code>main</code> and only when every job passes.</p>
+<figure class="fig diagram"><div class="frame"><img src="../figures/12-deployment.svg" alt="Deployment and CI/CD"></div><figcaption><b>Figure 27.</b> Deployment and CI/CD: GitHub, Actions jobs, Render, Vercel and Supabase.</figcaption></figure>
+
+<h3 id="h62"><span class="n">18.1</span>Repository and branching</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Practice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repository</td>
+<td><a href="https://github.com/muhammmad-ahmed-dev/Cipher_Hall">https://github.com/muhammmad-ahmed-dev/Cipher_Hall</a> with <code>frontend/</code>, <code>backend/</code>, <code>database/</code>, <code>docs/</code> and <code>scripts/</code></td>
+</tr>
+<tr>
+<td>Main branch</td>
+<td><code>main</code> is always deployable and protected: changes arrive only by pull request with CI green</td>
+</tr>
+<tr>
+<td>Work branches</td>
+<td><code>feature/&lt;issue&gt;-&lt;topic&gt;</code>, <code>fix/&lt;issue&gt;-&lt;topic&gt;</code>, <code>docs/&lt;topic&gt;</code>, short-lived</td>
+</tr>
+<tr>
+<td>Commits</td>
+<td>Conventional Commits (<code>feat(api): …</code>, <code>fix(web): …</code>, <code>docs: …</code>), so the history reads as a changelog</td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>One issue per user story, created with <code>scripts/github/create-issues.sh</code>, closed by pull requests that say <code>Closes #n</code></td>
+</tr>
+</tbody></table>
+<h3 id="h63"><span class="n">18.2</span>Environments and configuration</h3>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Web</th>
+<th>API</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Development</td>
+<td>Vite dev server, port 5173</td>
+<td><code>nest start --watch</code>, port 3000</td>
+<td>Local PostgreSQL or a Supabase project</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>Production build</td>
+<td>Built API started inside the job</td>
+<td>PostgreSQL 17 service container, created and seeded per run</td>
+</tr>
+<tr>
+<td>Production</td>
+<td>Vercel, with security headers in <code>vercel.json</code></td>
+<td>Render web service, <code>render.yaml</code> blueprint, health check on <code>/api/health</code></td>
+<td>Supabase PostgreSQL through the session pooler; Supabase Storage</td>
+</tr>
+</tbody></table>
+<p>Configuration comes only from environment variables, documented in <code>backend/.env.example</code> and <code>frontend/.env.example</code>. The API validates them at start-up and refuses to run with a missing or short <code>JWT_SECRET</code>. Secrets are entered in the Render and Vercel dashboards and never committed.</p>
+<h3 id="h64"><span class="n">18.3</span>Build process</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Build command</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web</td>
+<td><code>npm ci &amp;&amp; npm run build</code> (Vite)</td>
+<td>Static files in <code>dist/</code>, served by Vercel&#39;s CDN</td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>npm ci --include=dev &amp;&amp; npm run build</code> (Nest CLI and TypeScript)</td>
+<td><code>dist/main.js</code>, started with <code>node dist/main.js</code> on Node.js 24</td>
+</tr>
+<tr>
+<td>Database</td>
+<td><code>npm run db:schema</code>, <code>npm run db:seed</code></td>
+<td>22 tables, then the 60 migrated courses and demo history</td>
+</tr>
+</tbody></table>
+<h3 id="h65"><span class="n">18.4</span>GitHub Actions pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Steps</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>backend</td>
+<td><code>npm ci</code>, lint, unit tests, build, schema and seed into PostgreSQL 17, end-to-end tests, start the API, run the Postman collection with Newman</td>
+<td>Proves the API builds, its logic is right, and every endpoint behaves as documented against a real database</td>
+</tr>
+<tr>
+<td>frontend</td>
+<td><code>npm ci</code>, lint, production build</td>
+<td>Proves the web app compiles</td>
+</tr>
+<tr>
+<td>deploy</td>
+<td>Runs only on a push to <code>main</code>, after both jobs pass; calls the Render deploy hook</td>
+<td>Continuous deployment of the API; Vercel deploys the web app from its Git integration</td>
+</tr>
+</tbody></table>
+<p>The pipeline is a GitHub Actions workflow [17]. The only secret it uses is <code>RENDER_DEPLOY_HOOK_URL</code>. The CI database password and JWT secret are throwaway values that exist only inside the run, and <code>NODE_ENV=test</code> turns off rate limiting so the Postman run can sign in many times.</p>
+<h3 id="h66"><span class="n">18.5</span>Live deployment</h3>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web app</td>
+<td><span class="ph">Web URL</span></td>
+</tr>
+<tr>
+<td>API and Swagger</td>
+<td><span class="ph">API URL</span>/api/docs</td>
+</tr>
+<tr>
+<td>Health check</td>
+<td><span class="ph">API URL</span>/api/health</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h67" data-sec="agile-process"><div class="eyebrow">Section 19</div><h2>Agile process</h2><div class="split"></div><div class="ghost">19</div></header>
+<p>The team ran Scrum in four one-week sprints, delivering 18 user stories worth 93 story points. The riskiest work (schema, migration, authentication) came first, and every sprint ended with a working, tested increment.</p>
+<h3 id="h68"><span class="n">19.1</span>Team roles</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Role</th>
+<th>Owns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Muhammad Ahmed</td>
+<td>Scrum master, backend lead</td>
+<td>NestJS modules, authentication and guards, course workflow, API docs, Postman</td>
+</tr>
+<tr>
+<td>Abdul Hanan Muzaffar</td>
+<td>Frontend lead</td>
+<td>React app, routing, forms and validation, dashboards and charts, UI design</td>
+</tr>
+<tr>
+<td>Siraj Ali</td>
+<td>Data and AI lead</td>
+<td>Database schema and normalization, migration and seed, recommender, tutor, CI/CD and deployment</td>
+</tr>
+</tbody></table>
+<p>Each member reviewed pull requests outside their own area, so everyone can explain the whole system in the viva.</p>
+<h3 id="h69"><span class="n">19.2</span>Product backlog</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>User story</th>
+<th>Priority</th>
+<th>Points</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody><tr>
+<td class="id">US-01</td>
+<td>As a visitor, I want to register and sign in, so that my progress is saved.</td>
+<td>Must</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td class="id">US-02</td>
+<td>As a developer, I want a normalized schema with the 60 old courses migrated, so that we start with real content.</td>
+<td>Must</td>
+<td>8</td>
+<td>1</td>
+</tr>
+<tr>
+<td class="id">US-03</td>
+<td>As a user, I want to browse and search courses by track and level.</td>
+<td>Must</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td class="id">US-04</td>
+<td>As an admin, I want role-based access on every endpoint, so that users only do what their role allows.</td>
+<td>Must</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td class="id">US-05</td>
+<td>As a student, I want to enroll and study lessons with progress tracking.</td>
+<td>Must</td>
+<td>8</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="id">US-06</td>
+<td>As a student, I want server-graded quizzes with explanations.</td>
+<td>Must</td>
+<td>5</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="id">US-07</td>
+<td>As a student, I want XP, levels, streaks, badges and a leaderboard.</td>
+<td>Should</td>
+<td>5</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="id">US-08</td>
+<td>As a student, I want a certificate anyone can verify.</td>
+<td>Should</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="id">US-09</td>
+<td>As an instructor, I want to create courses, lessons and quizzes.</td>
+<td>Must</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="id">US-10</td>
+<td>As an instructor, I want to submit a course for review and see feedback.</td>
+<td>Must</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="id">US-11</td>
+<td>As an admin, I want to approve or reject courses and manage users.</td>
+<td>Must</td>
+<td>5</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="id">US-12</td>
+<td>As a student, I want course recommendations with reasons.</td>
+<td>Must</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="id">US-13</td>
+<td>As a student, I want to ask an AI tutor about the lesson I am reading.</td>
+<td>Must</td>
+<td>5</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="id">US-14</td>
+<td>As a user, I want dashboards and analytics for my role.</td>
+<td>Should</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td class="id">US-15</td>
+<td>As a user, I want in-app notifications of important events.</td>
+<td>Should</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td class="id">US-16</td>
+<td>As a user, I want to upload an avatar and edit my profile.</td>
+<td>Could</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td class="id">US-17</td>
+<td>As the team, we want automated tests and CI/CD.</td>
+<td>Must</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td class="id">US-18</td>
+<td>As the team, we want the app deployed with documentation.</td>
+<td>Must</td>
+<td>5</td>
+<td>4</td>
+</tr>
+</tbody></table>
+<h3 id="h70"><span class="n">19.3</span>Sprints and milestones</h3>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Goal</th>
+<th>Stories</th>
+<th>Points</th>
+<th>Milestone</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Foundations: schema, migration, auth, catalog</td>
+<td>US-01 to US-04</td>
+<td>23</td>
+<td>M1 Foundations</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Learning loop: enroll, lessons, quizzes, gamification, certificates</td>
+<td>US-05 to US-08</td>
+<td>21</td>
+<td>M2 Learning loop</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Authoring, review workflow, AI</td>
+<td>US-09 to US-13</td>
+<td>29</td>
+<td>M3 Authoring and AI</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dashboards, notifications, tests, CI/CD, deployment, docs</td>
+<td>US-14 to US-18</td>
+<td>20</td>
+<td>M4 Release and submission</td>
+<td>Done</td>
+</tr>
+</tbody></table>
+<p>After sprint 4 the interface was redesigned (the Red vs Blue theme, interactive quiz, mission map, command palette and reward moments) without changing the API.</p>
+<h3 id="h71"><span class="n">19.4</span>Issues and project board</h3>
+<p><code>scripts/github/create-issues.sh</code> creates the labels, the four milestones and one issue per user story with the GitHub CLI. Issues move across a project board (Todo, In progress, Done) and close through pull requests. Screenshots of the board and milestones go in Appendix C.</p>
+<h3 id="h72"><span class="n">19.5</span>Challenges and solutions</h3>
+<table>
+<thead>
+<tr>
+<th>Challenge</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The old content was locked inside 200 to 600 KB HTML pages</td>
+<td>A parser that reads only the literal data, never runs the old scripts, and converts it to JSON</td>
+</tr>
+<tr>
+<td>The old site let the browser write its own score</td>
+<td>All progress, grading and XP moved to the API, inside transactions</td>
+</tr>
+<tr>
+<td>Render cannot reach Supabase&#39;s IPv6-only direct host</td>
+<td>Connect through the Supabase session pooler</td>
+</tr>
+<tr>
+<td>Render&#39;s disk is wiped on every deploy</td>
+<td>Uploads go to Supabase Storage</td>
+</tr>
+<tr>
+<td>The AI service may be down during the demo</td>
+<td>The tutor falls back to local retrieval; the recommender needs no external service</td>
+</tr>
+<tr>
+<td>Rate limiting broke automated test runs</td>
+<td>Limits are skipped only when <code>NODE_ENV=test</code></td>
+</tr>
+<tr>
+<td>Page exit animations made route guards redirect in a loop on sign-out</td>
+<td>Guards do nothing while their page is leaving (<code>useIsPresent</code>)</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h73" data-sec="results-and-discussion"><div class="eyebrow">Section 20</div><h2>Results and discussion</h2><div class="split"></div><div class="ghost">20</div></header>
+<p>CipherHall meets all 20 functional and 13 non-functional requirements. The most important result is structural: the server now owns every grade, score and certificate, so the cheating the old site allowed is no longer possible. The results also show where the evidence is weaker than it looks.</p>
+<p><strong>What worked well</strong></p>
+<ul>
+<li><strong>Moving trust to the server.</strong> Grading, XP and certificates run in database transactions behind role and ownership checks. Hidden answer keys, forged tokens, escalated roles and injected fields were all rejected in testing (Sections 13.3 and 14.2).</li>
+<li><strong>A simple, explainable model beat the baseline clearly.</strong> The hybrid recommender&#39;s 64% hit rate at five is 3.5 times the popularity baseline&#39;s 18%, it covers 78% of the catalog, and every suggestion says why. A large language model was used only where language matters, in the tutor.</li>
+<li><strong>Graceful degradation.</strong> With no API key the tutor still answers from the lesson in 2 ms of server time, so a demo or an outage never shows the student an error.</li>
+<li><strong>Speed.</strong> Medians under 20 ms leave a wide margin below the 300 ms target.</li>
+</ul>
+<p><strong>What the evidence does not show</strong></p>
+<ul>
+<li><strong>The recommender was evaluated on synthetic histories.</strong> The seed generates learners who follow track and level progressions, which suits a model that uses track and level. The 64% figure shows the model works as designed; it is not proof that real learners would follow its suggestions. Only a live A/B test can show that.</li>
+<li><strong>The tutor&#39;s answer quality was not measured.</strong> Tests prove that retrieval finds the right passage and that the fallback works, but no set of questions was graded for the accuracy of Claude&#39;s answers.</li>
+<li><strong>Usability was checked by the team, not by outside users.</strong> A study with a standard questionnaire such as SUS would give a defensible usability score.</li>
+<li><strong>Performance was measured locally.</strong> The hosted stack adds network latency and the free tier&#39;s cold starts, which the figures in Section 17 do not include.</li>
+</ul>
+<p><strong>Problems found and fixed during testing</strong></p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Signing out on a protected page built an endlessly nested <code>/login?next=</code> URL</td>
+<td>The leaving page&#39;s guard kept redirecting during its exit animation</td>
+<td>Guards do nothing while their page is leaving</td>
+</tr>
+<tr>
+<td>Signing out landed on the sign-in page instead of the home page</td>
+<td>Two state updates rendered separately</td>
+<td>Sign-out updates the user and the route in one transition</td>
+</tr>
+<tr>
+<td>Pages scrolled sideways on 375 px phones</td>
+<td>Grid columns grew to fit long content</td>
+<td>Grid columns with a zero minimum width</td>
+</tr>
+<tr>
+<td>The course editor showed an empty track field</td>
+<td>The form set its value before the track list loaded</td>
+<td>The value is set again once the tracks arrive</td>
+</tr>
+<tr>
+<td>The level-up screen hid the XP and badge cards</td>
+<td>Stacking order</td>
+<td>Cards placed above the overlay</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h74" data-sec="limitations"><div class="eyebrow">Section 21</div><h2>Limitations</h2><div class="split"></div><div class="ghost">21</div></header>
+<table>
+<thead>
+<tr>
+<th>Limitation</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recommender evaluated on synthetic data</td>
+<td>The measured quality may not match real learners (Section 20)</td>
+</tr>
+<tr>
+<td>Render free tier sleeps after inactivity</td>
+<td>The first request after a quiet period takes several seconds</td>
+</tr>
+<tr>
+<td>JWT kept in <code>localStorage</code> with no refresh token</td>
+<td>A successful XSS attack could read it; sessions end when the token expires (7 days in production)</td>
+</tr>
+<tr>
+<td>No email delivery</td>
+<td>Notifications are in-app only; there is no password reset by email</td>
+</tr>
+<tr>
+<td>Multiple-choice quizzes only</td>
+<td>No practical labs or free-text answers, which matter in security training</td>
+</tr>
+<tr>
+<td>Main bundle of 578 kB</td>
+<td>Slower first load on slow mobile connections</td>
+</tr>
+<tr>
+<td>Tutor quality depends on an external model</td>
+<td>Without a key, answers are extracts from the lesson rather than explanations</td>
+</tr>
+<tr>
+<td>English only</td>
+<td>No localization</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h75" data-sec="future-enhancements"><div class="eyebrow">Section 22</div><h2>Future enhancements</h2><div class="split"></div><div class="ghost">22</div></header>
+<table>
+<thead>
+<tr>
+<th>Enhancement</th>
+<th>Benefit</th>
+<th>Builds on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hands-on labs in isolated containers</td>
+<td>Practice attacks and defences safely, as on hands-on platforms</td>
+<td>Lesson sections, a new lab service</td>
+</tr>
+<tr>
+<td>Online A/B test of the recommender</td>
+<td>Real evidence of recommendation quality</td>
+<td>The existing evaluation code and event data</td>
+</tr>
+<tr>
+<td>Graded tutor benchmark</td>
+<td>A measured accuracy for tutor answers</td>
+<td><code>tutor_messages</code> and lesson text</td>
+</tr>
+<tr>
+<td>httpOnly refresh-token cookies</td>
+<td>Tokens out of reach of scripts; silent session renewal</td>
+<td>The current JWT guard</td>
+</tr>
+<tr>
+<td>Email verification and password reset</td>
+<td>Account recovery</td>
+<td>The notifications module</td>
+</tr>
+<tr>
+<td>Split the main bundle</td>
+<td>Main chunk under 500 kB</td>
+<td>Vite manual chunks for Framer Motion and the palette</td>
+</tr>
+<tr>
+<td>Discussion threads per lesson</td>
+<td>Peer help alongside the tutor</td>
+<td>The notifications and roles model</td>
+</tr>
+<tr>
+<td>Progressive web app</td>
+<td>Offline reading of enrolled lessons</td>
+<td>The lazy-loaded lesson player</td>
+</tr>
+</tbody></table>
+<header class="opener" id="h76" data-sec="conclusion"><div class="eyebrow">Section 23</div><h2>Conclusion</h2><div class="split"></div><div class="ghost">23</div></header>
+<p>CipherHall turned a static course site that trusted the browser into a full-stack platform where the server owns every rule. It meets all nine objectives set in Section 3.4:</p>
+<table>
+<thead>
+<tr>
+<th>Objective</th>
+<th>Delivered</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>O1 Learning loop</td>
+<td>Enrollment, lesson player, server-graded quizzes with per-question feedback, and progress tracking</td>
+</tr>
+<tr>
+<td>O2 Motivation</td>
+<td>XP ledger, levels, streaks, badges, a public leaderboard and animated reward moments</td>
+</tr>
+<tr>
+<td>O3 Certificates</td>
+<td>Unique codes issued on completion and a public verification page</td>
+</tr>
+<tr>
+<td>O4 Recommendations</td>
+<td>An explainable hybrid recommender with a 64% hit rate at five against an 18% baseline</td>
+</tr>
+<tr>
+<td>O5 Tutor</td>
+<td>A lesson-grounded tutor using Claude, with a retrieval fallback that always answers</td>
+</tr>
+<tr>
+<td>O6 Authoring</td>
+<td>Course, lesson and quiz editors with a submit-for-review workflow</td>
+</tr>
+<tr>
+<td>O7 Administration</td>
+<td>Review queue, user and role management, platform analytics and recommender evaluation</td>
+</tr>
+<tr>
+<td>O8 Security</td>
+<td>Global JWT and role guards, ownership checks, validation, sanitization, rate limits and Row Level Security, with blocked attempts recorded in testing</td>
+</tr>
+<tr>
+<td>O9 CI/CD</td>
+<td>59 unit tests, 13 end-to-end tests and a 63-request Postman suite run by GitHub Actions before every deploy</td>
+</tr>
+</tbody></table>
+<p>The project&#39;s main lesson is that the hard parts of a full-stack system are the rules between the layers: who may do what, which writes must succeed together, and what happens when a dependency fails. The next step is to test the platform with real learners, which would turn the recommender&#39;s offline score and the team&#39;s usability checks into evidence from real use.</p>
+<header class="opener" id="h77" data-sec="references"><div class="eyebrow">Section 24</div><h2>References</h2><div class="split"></div><div class="ghost">24</div></header>
+<ol>
+<li>Coursera. Online courses and certificates. <a href="https://www.coursera.org">https://www.coursera.org</a></li>
+<li>edX. Online courses from universities. <a href="https://www.edx.org">https://www.edx.org</a></li>
+<li>TryHackMe. Hands-on cyber security training. <a href="https://tryhackme.com">https://tryhackme.com</a></li>
+<li>Hack The Box. HTB Academy. <a href="https://academy.hackthebox.com">https://academy.hackthebox.com</a></li>
+<li>OWASP Foundation. OWASP Top 10: 2021. <a href="https://owasp.org/Top10/">https://owasp.org/Top10/</a></li>
+<li>G. Salton and C. Buckley, &quot;Term-weighting approaches in automatic text retrieval,&quot; <em>Information Processing &amp; Management</em>, vol. 24, no. 5, pp. 513–523, 1988.</li>
+<li>J. L. Herlocker, J. A. Konstan, L. G. Terveen and J. T. Riedl, &quot;Evaluating collaborative filtering recommender systems,&quot; <em>ACM Transactions on Information Systems</em>, vol. 22, no. 1, pp. 5–53, 2004.</li>
+<li>P. Lewis et al., &quot;Retrieval-augmented generation for knowledge-intensive NLP tasks,&quot; in <em>Advances in Neural Information Processing Systems 33</em>, 2020.</li>
+<li>S. Deterding, D. Dixon, R. Khaled and L. Nacke, &quot;From game design elements to gamefulness: defining gamification,&quot; in <em>Proc. 15th International Academic MindTrek Conference</em>, 2011, pp. 9–15.</li>
+<li>N. Provos and D. Mazières, &quot;A future-adaptable password scheme,&quot; in <em>Proc. USENIX Annual Technical Conference</em>, 1999.</li>
+<li>M. Jones, J. Bradley and N. Sakimura, &quot;JSON Web Token (JWT),&quot; RFC 7519, IETF, 2015. <a href="https://www.rfc-editor.org/rfc/rfc7519">https://www.rfc-editor.org/rfc/rfc7519</a></li>
+<li>React documentation. <a href="https://react.dev">https://react.dev</a></li>
+<li>NestJS documentation. <a href="https://docs.nestjs.com">https://docs.nestjs.com</a></li>
+<li>PostgreSQL documentation. <a href="https://www.postgresql.org/docs/">https://www.postgresql.org/docs/</a></li>
+<li>Supabase documentation: Row Level Security. <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">https://supabase.com/docs/guides/database/postgres/row-level-security</a></li>
+<li>Anthropic. Claude API documentation. <a href="https://docs.anthropic.com">https://docs.anthropic.com</a></li>
+<li>GitHub Actions documentation. <a href="https://docs.github.com/actions">https://docs.github.com/actions</a></li>
+</ol>
+<header class="opener" id="h78" data-sec="appendices"><div class="eyebrow">Section 25</div><h2>Appendices</h2><div class="split"></div><div class="ghost">25</div></header>
+<h3 id="h79"><span class="n">Appendix A</span>Running the project</h3>
+<div class="code"><span class="lang">Shell</span><pre><code class="hljs"><span class="hljs-comment"># API</span>
+<span class="hljs-built_in">cd</span> backend &amp;&amp; <span class="hljs-built_in">cp</span> .env.example .<span class="hljs-built_in">env</span> &amp;&amp; npm ci &amp;&amp; npm run db:reset &amp;&amp; npm run start:dev
+<span class="hljs-comment"># Web app (second terminal)</span>
+<span class="hljs-built_in">cd</span> frontend &amp;&amp; <span class="hljs-built_in">cp</span> .env.example .<span class="hljs-built_in">env</span> &amp;&amp; npm ci &amp;&amp; npm run dev</code></pre></div>
+<p>API at <code>http://localhost:3000/api</code> (Swagger at <code>/api/docs</code>), web app at <code>http://localhost:5173</code>. <code>npm run db:reset</code> creates the 22 tables and seeds 39 users, 60 courses, 1,915 lessons, 5,380 quiz questions, 168 enrollments, 3,118 quiz attempts, 74 reviews and 55 certificates.</p>
+<table>
+<thead>
+<tr>
+<th>Demo role</th>
+<th>Account</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Student</td>
+<td><code>student@cipherhall.dev</code></td>
+</tr>
+<tr>
+<td>Instructor</td>
+<td><code>instructor@cipherhall.dev</code></td>
+</tr>
+<tr>
+<td>Admin</td>
+<td><code>admin@cipherhall.dev</code></td>
+</tr>
+</tbody></table>
+<p>The demo passwords are in the repository README.</p>
+<h3 id="h80"><span class="n">Appendix B</span>Postman and Newman evidence</h3>
+<div class="slot"><div class="slot-t">Screenshots to insert</div><div>the Postman Collection Runner summary (63 requests, 110 assertions passed), one success request (Sign in as student) and one failure request (Sign in with a wrong password, 401).</div></div>
+
+<h3 id="h81"><span class="n">Appendix C</span>GitHub evidence</h3>
+<div class="slot"><div class="slot-t">Screenshots to insert</div><div>the commit history, the project board, the four milestones and a green GitHub Actions run.</div></div>
+
+<h3 id="h82"><span class="n">Appendix D</span>Repository structure</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>frontend/</code></td>
+<td>React app: <code>src/pages</code>, <code>src/components</code>, <code>src/context</code>, <code>src/lib</code>, <code>vercel.json</code></td>
+</tr>
+<tr>
+<td><code>backend/</code></td>
+<td>NestJS API: one folder per module under <code>src/</code>, <code>test/</code> for end-to-end tests, <code>src/database/seed.ts</code></td>
+</tr>
+<tr>
+<td><code>database/</code></td>
+<td><code>schema.sql</code> and the migrated course data in <code>seed-data/courses.json</code></td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Requirements, diagrams, database, API, AI, testing, setup, Agile and viva notes; Postman collection; report figures</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Legacy course migration and GitHub issue setup</td>
+</tr>
+<tr>
+<td><code>.github/workflows/</code></td>
+<td><code>ci.yml</code> pipeline</td>
+</tr>
+<tr>
+<td><code>render.yaml</code></td>
+<td>Render blueprint for the API</td>
+</tr>
+</tbody></table>
+<h3 id="h83"><span class="n">Appendix E</span>List of figures</h3>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Title</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>System architecture</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Use case diagram</td>
+<td>8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>DFD level 0 (context)</td>
+<td>9.1</td>
+</tr>
+<tr>
+<td>4a, 4b</td>
+<td>DFD level 1, parts A and B</td>
+<td>9.1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Entity relationship diagram (5a to 5d)</td>
+<td>9.2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Database schema diagram</td>
+<td>9.3</td>
+</tr>
+<tr>
+<td>7 to 19</td>
+<td>User interface screens</td>
+<td>10.2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Frontend navigation</td>
+<td>11</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Frontend component tree</td>
+<td>11</td>
+</tr>
+<tr>
+<td>22</td>
+<td>API request flow</td>
+<td>13.1</td>
+</tr>
+<tr>
+<td>23</td>
+<td>403 page for a non-owner</td>
+<td>14.2</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Recommender flow</td>
+<td>15.5</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Tutor flow</td>
+<td>15.5</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Recommender evaluation screen</td>
+<td>15.7</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Deployment and CI/CD</td>
+<td>18</td>
+</tr>
+</tbody></table>
+<p>All diagrams are generated from the Mermaid sources in <code>docs/DIAGRAMS.md</code>; PNG and SVG copies are in <code>docs/report/figures/</code>.</p>
+<h3 id="h84" class="brk"><span class="n">Appendix F</span>Use case specifications UC-03 to UC-20</h3>
+<p>UC-01 and UC-02 are in Section 8.1. Each table gives the actor, preconditions, main flow, alternative flows and postconditions.</p>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-03</span></th>
+<th>Verify a certificate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Visitor (for example an employer)</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Has a code such as <code>CH-1A2B-3C4D</code>.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens <code>/verify/&lt;code&gt;</code> or enters the code on the home page. 2. System looks it up. 3. Shows the holder, course, instructor and issue date, with print or save as PDF.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Unknown or malformed code: &quot;No certificate matches this code&quot;.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-04</span></th>
+<th>View the leaderboard</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Visitor (any user)</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>None.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens Leaderboard. 2. System lists top learners by XP with level, rank and streak; the signed-in user&#39;s row is highlighted.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Signed-out visitor: the same list without a highlighted row.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-05</span></th>
+<th>Enroll in a course</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in as Student; the course is published.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Student clicks Enroll on a course page. 2. System creates the enrollment. 3. The page switches to Continue and opens the first lesson.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. Not signed in: redirected to sign in, then back to the course. 2a. Already enrolled: 409.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Enrollment exists; the course appears on the dashboard.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-06</span></th>
+<th>Study a lesson</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Enrolled in the course.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Student opens a lesson. 2. System returns sections, objectives and the course outline (shown as a mission map). 3. Student reads and clicks Mark complete. 4. System records completion and awards XP (includes UC-11).</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Not enrolled: 403 with an Enroll button. 4a. Already completed: no extra XP.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Progress and streak updated.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-07</span></th>
+<th>Take a quiz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Enrolled; the lesson has a quiz.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Student answers the questions one at a time (mouse or keys 1 to 9) and submits. 2. System grades on the server against the stored key. 3. Shows the score, pass or fail, and an explanation per question. 4. Awards XP for a first pass (includes UC-11).</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. A question can be skipped; questions left blank count as wrong. 3a. Failed: the student can retry; XP is given only for the first pass.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Attempt and answers stored; weak-area data updated for the recommender.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-08</span></th>
+<th>Ask the AI tutor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student; Claude API as secondary actor</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Can access the lesson (enrolled, owner or admin).</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens the tutor drawer in a lesson. 2. Types a question. 3. System sends the lesson text and recent conversation to Claude. 4. Shows the answer, labelled &quot;Answered by Claude&quot;.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>3a. No API key, an error, a timeout or a refusal: the system answers from the lesson with TF-IDF retrieval and labels the source. 3b. More than 20 questions a minute: 429.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Question and answer saved in <code>tutor_messages</code>.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-09</span></th>
+<th>Get AI recommendations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Student opens the dashboard. 2. System builds the learner&#39;s profile from enrollments, ratings and quiz scores. 3. Scores courses the learner has not taken and returns the top results with reasons.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. No history: a cold-start list of popular beginner courses.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-10</span></th>
+<th>Review a course</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Enrolled in the course.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Picks 1 to 5 stars and writes an optional comment. 2. System saves or updates the review. 3. The instructor is notified; the student gets XP once.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. Not enrolled: 403. 2a. Already reviewed: the review is updated, no extra XP.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Course rating updated.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-11</span></th>
+<th>Earn certificate, XP and badges</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student (included by UC-06 and UC-07)</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>A lesson completion or a first quiz pass.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. System writes an XP event and updates the cached total and streak in one transaction. 2. Checks badge rules and level thresholds. 3. If every lesson is complete, marks the enrollment complete and issues a certificate with a unique code. 4. Sends notifications; the interface shows an XP chip, badge cards and a level-up screen.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>3a. Lessons remain: no certificate yet; progress shows how many are left. 1a. Any step fails: the whole transaction rolls back, so XP, badges and certificate never disagree.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>XP, level, badges and certificate are consistent.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-12</span></th>
+<th>Manage profile</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Student, Instructor, Admin</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Edits name and bio, uploads an avatar, or changes the password. 2. System validates and saves.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Wrong current password: 400. 2b. Avatar is not an image or is over 2 MB: 400.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Profile updated.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-13</span></th>
+<th>Create and edit a course</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Instructor (also Admin)</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in as Instructor or Admin.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens Studio, then New course. 2. Enters title, description, track, level and tags. 3. System creates a DRAFT with a unique slug. 4. Instructor uploads a cover and edits details.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Missing fields: inline errors. 4a. Not the owner: 403 page.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>A draft course exists, visible only to its owner and admins.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-14</span></th>
+<th>Author lessons and quizzes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Instructor</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Owns the course.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Adds a lesson with objectives and text or code sections. 2. Reorders, edits or deletes sections and lessons. 3. Builds a quiz: questions with 2 to 6 options, the correct option and an explanation.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. Unsafe HTML: stripped by the server. 3a. No correct option chosen: form error.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Lessons and quiz saved, each in one transaction.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-15</span></th>
+<th>Submit a course for review</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Instructor</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Course is DRAFT or REJECTED and has at least one lesson.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Clicks Submit for review. 2. Status becomes PENDING_REVIEW. 3. Admins are notified.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. No lessons: the button is disabled and the API returns 400.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Course is in the review queue.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-16</span></th>
+<th>View course analytics</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Instructor</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in as Instructor.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens Studio, then Analytics. 2. Sees enrollments over time, completion rate per course and the lessons with the lowest quiz scores.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. A student opens <code>/studio</code>: 403 page.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-17</span></th>
+<th>Approve or reject a course</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Course is PENDING_REVIEW.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens Admin, then Review queue. 2. Previews the course. 3. Approves: status PUBLISHED, <code>published_at</code> set, instructor notified.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>3a. Requests changes with a required note: status REJECTED, and the note is shown to the instructor.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Course published or returned to the instructor.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-18</span></th>
+<th>Manage users and roles</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in as Admin.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Searches or filters users. 2. Changes a role or suspends an account. 3. The user is notified; a suspended user&#39;s token stops working at once.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Admin tries to change their own account: 400.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>Role or status updated.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-19</span></th>
+<th>View platform analytics</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in as Admin.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens Admin, then Overview. 2. Sees KPIs, enrollments and completions per day, tracks, top courses, users by role and tutor usage. Each chart has a table view.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>1a. A non-admin opens <code>/admin</code>: 403 page; the API also returns 403.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None.</td>
+</tr>
+</tbody></table>
+<table class="uc">
+<thead>
+<tr>
+<th><span class="ucid">UC-20</span></th>
+<th>Evaluate the recommender</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actor</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Preconditions</td>
+<td>Signed in as Admin.</td>
+</tr>
+<tr>
+<td>Main flow</td>
+<td>1. Opens Admin, then AI evaluation, and picks k (3, 5 or 10). 2. System runs a leave-one-out evaluation on the enrollment history. 3. Shows HitRate@k, Precision@k, MRR and coverage for the model against a popularity baseline.</td>
+</tr>
+<tr>
+<td>Alternative flows</td>
+<td>2a. Students with fewer than 3 enrollments are left out of the evaluation.</td>
+</tr>
+<tr>
+<td>Postconditions</td>
+<td>None.</td>
+</tr>
+</tbody></table>
+<h3 id="h85" class="brk"><span class="n">Appendix G</span>Full endpoint reference</h3>
+<p>All 48 endpoints, grouped by module. Section 12.4 summarizes them by access level.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>Parameters or body</th>
+<th>Success</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/health</code></td>
+<td>Public</td>
+<td>none</td>
+<td>200 status, database, uptime</td>
+<td>503</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auth/register</code></td>
+<td>Public</td>
+<td>fullName, email, password, role (STUDENT or INSTRUCTOR)</td>
+<td>201 accessToken, user</td>
+<td>400, 409</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auth/login</code></td>
+<td>Public</td>
+<td>email, password</td>
+<td>200 accessToken, user</td>
+<td>400, 401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/auth/me</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200 user with level and XP</td>
+<td>401</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auth/change-password</code></td>
+<td>Any</td>
+<td>currentPassword, newPassword</td>
+<td>200</td>
+<td>400</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/users/me</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200 profile</td>
+<td>401</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/users/me</code></td>
+<td>Any</td>
+<td>fullName?, bio?</td>
+<td>200 profile</td>
+<td>400</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/users/me/avatar</code></td>
+<td>Any</td>
+<td>multipart file (image, 2 MB max)</td>
+<td>201 profile</td>
+<td>400</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/users</code></td>
+<td>ADMIN</td>
+<td>page, limit, search, role</td>
+<td>200 paged users</td>
+<td>403</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/users/:id</code></td>
+<td>ADMIN</td>
+<td>role?, isActive?</td>
+<td>200 user</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/categories</code></td>
+<td>Public</td>
+<td>none</td>
+<td>200 categories with counts</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/courses</code></td>
+<td>Public</td>
+<td>page, limit, search, category, level, sort</td>
+<td>200 paged courses</td>
+<td>400</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/courses/:slug</code></td>
+<td>Public</td>
+<td>slug or id</td>
+<td>200 course with lessons</td>
+<td>404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/courses/:id/reviews</code></td>
+<td>Public</td>
+<td>id (UUID)</td>
+<td>200 reviews</td>
+<td>400</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/courses/:id/reviews</code></td>
+<td>STUDENT</td>
+<td>rating 1 to 5, comment?</td>
+<td>200</td>
+<td>403</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/instructor/courses</code></td>
+<td>INSTRUCTOR, ADMIN</td>
+<td>none</td>
+<td>200 own courses</td>
+<td>403</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/courses</code></td>
+<td>INSTRUCTOR, ADMIN</td>
+<td>title, description, categoryId, level, tags?</td>
+<td>201 DRAFT course</td>
+<td>400</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/courses/:id</code></td>
+<td>Owner or ADMIN</td>
+<td>any create field</td>
+<td>200</td>
+<td>403, 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/courses/:id</code></td>
+<td>Owner or ADMIN</td>
+<td>none</td>
+<td>204</td>
+<td>403, 404, 409</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/courses/:id/thumbnail</code></td>
+<td>Owner or ADMIN</td>
+<td>multipart file</td>
+<td>201 thumbnailUrl</td>
+<td>400, 403</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/courses/:id/submit</code></td>
+<td>Owner or ADMIN</td>
+<td>none</td>
+<td>200 PENDING_REVIEW</td>
+<td>400</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/courses/pending</code></td>
+<td>ADMIN</td>
+<td>none</td>
+<td>200 review queue</td>
+<td>403</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/courses/:id/review</code></td>
+<td>ADMIN</td>
+<td>decision APPROVE or REJECT, note</td>
+<td>200 status</td>
+<td>400</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/enrollments</code></td>
+<td>STUDENT</td>
+<td>courseId</td>
+<td>201 enrollment</td>
+<td>400, 409</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/enrollments/me</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200 courses with progress</td>
+<td>401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/lessons/:id</code></td>
+<td>Enrolled, owner or ADMIN</td>
+<td>none</td>
+<td>200 lesson, outline</td>
+<td>403, 404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/lessons/:id/complete</code></td>
+<td>Enrolled STUDENT</td>
+<td>none</td>
+<td>200 progress, XP, badges, certificate</td>
+<td>403</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/lessons/:id/quiz</code></td>
+<td>Enrolled, owner or ADMIN</td>
+<td>none</td>
+<td>200 quiz (no answers for students)</td>
+<td>403, 404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/quizzes/:id/attempts</code></td>
+<td>Enrolled STUDENT</td>
+<td>answers [questionId, optionId]</td>
+<td>201 score, feedback, XP</td>
+<td>400, 403, 404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/courses/:courseId/lessons</code></td>
+<td>Owner or ADMIN</td>
+<td>title, durationMinutes, objectives?, sections</td>
+<td>201 lesson</td>
+<td>400, 403</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/lessons/:id</code></td>
+<td>Owner or ADMIN</td>
+<td>any lesson field</td>
+<td>200</td>
+<td>400, 403, 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/lessons/:id</code></td>
+<td>Owner or ADMIN</td>
+<td>none</td>
+<td>204, remaining lessons renumbered</td>
+<td>403, 404</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/lessons/:id/quiz</code></td>
+<td>Owner or ADMIN</td>
+<td>passingScore, questions (1 to 30)</td>
+<td>200 quiz</td>
+<td>400</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/certificates/me</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200</td>
+<td>401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/certificates/verify/:code</code></td>
+<td>Public</td>
+<td>code</td>
+<td>200 holder, course, date</td>
+<td>404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/leaderboard</code></td>
+<td>Public</td>
+<td>none</td>
+<td>200 ranked learners</td>
+<td>none</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/achievements/me</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200 badges</td>
+<td>401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/notifications</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200 items, unread</td>
+<td>401</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/notifications/:id/read</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200</td>
+<td>404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/notifications/read-all</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200</td>
+<td>401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ai/recommendations</code></td>
+<td>Any</td>
+<td>limit</td>
+<td>200 items with reasons and scores</td>
+<td>401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ai/similar/:courseId</code></td>
+<td>Public</td>
+<td>limit</td>
+<td>200 similar courses</td>
+<td>400</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/ai/tutor/:lessonId</code></td>
+<td>Enrolled, owner or ADMIN</td>
+<td>question (3 to 1000 characters)</td>
+<td>200 answer, source, latencyMs</td>
+<td>403, 404, 429</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ai/tutor/:lessonId/history</code></td>
+<td>Enrolled, owner or ADMIN</td>
+<td>none</td>
+<td>200 conversation</td>
+<td>403</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ai/evaluation</code></td>
+<td>ADMIN</td>
+<td>k</td>
+<td>200 model and baseline metrics</td>
+<td>403</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/analytics/me</code></td>
+<td>Any</td>
+<td>none</td>
+<td>200 personal statistics</td>
+<td>401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/analytics/instructor</code></td>
+<td>INSTRUCTOR, ADMIN</td>
+<td>none</td>
+<td>200 course analytics</td>
+<td>403</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/analytics/admin</code></td>
+<td>ADMIN</td>
+<td>none</td>
+<td>200 platform analytics</td>
+<td>403</td>
+</tr>
+</tbody></table>
+<h3 id="h86" class="brk"><span class="n">Appendix H</span>Functional test cases TC-01 to TC-45</h3>
+<p>Each case lists the steps, the expected result, the actual result and the status. Section 16.3 maps every requirement to its cases.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Function</th>
+<th>Input</th>
+<th>Expected</th>
+<th>Actual</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td class="id">TC-01</td>
+<td>Register</td>
+<td>Valid student details</td>
+<td>201, signed in, lands on dashboard</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-02</td>
+<td>Register validation</td>
+<td>Missing name, weak password</td>
+<td>400, each rule under its field</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-03</td>
+<td>Duplicate email</td>
+<td>An existing email</td>
+<td>409 &quot;account already exists&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-04</td>
+<td>Register as admin</td>
+<td><code>role: ADMIN</code></td>
+<td>400, role must be STUDENT or INSTRUCTOR</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-05</td>
+<td>Valid login</td>
+<td>Each demo account</td>
+<td>200 and JWT; role&#39;s home page</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-06</td>
+<td>Invalid login</td>
+<td>Wrong password</td>
+<td>401 &quot;Invalid email or password&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-07</td>
+<td>Suspended account</td>
+<td>Admin suspends a user, who then calls the API</td>
+<td>401 on the next request</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-08</td>
+<td>No token</td>
+<td><code>GET /enrollments/me</code></td>
+<td>401</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-09</td>
+<td>Forged token</td>
+<td>Token signed with another secret</td>
+<td>401 &quot;Invalid or expired token&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-10</td>
+<td>Wrong role</td>
+<td>Student calls an admin route</td>
+<td>403</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-11</td>
+<td>Frontend guard</td>
+<td>Student opens <code>/admin</code>; signed-out user opens <code>/dashboard</code></td>
+<td>403 page; redirect to <code>/login?next=</code></td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-12</td>
+<td>Invalid id</td>
+<td><code>GET /courses/not-a-uuid/reviews</code></td>
+<td>400 &quot;uuid is expected&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-13</td>
+<td>Catalog search</td>
+<td>&quot;network&quot; with a level filter</td>
+<td>Matching published courses only</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-14</td>
+<td>Enroll</td>
+<td>Published course</td>
+<td>201; course on dashboard</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-15</td>
+<td>Enroll twice</td>
+<td>Same course again</td>
+<td>409</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-16</td>
+<td>Lesson access</td>
+<td>Lesson of a course not enrolled in</td>
+<td>403 with an Enroll button</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-17</td>
+<td>Complete lesson</td>
+<td>Mark complete</td>
+<td>Progress rises; XP awarded once</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-18</td>
+<td>Quiz grading</td>
+<td>Submit answers</td>
+<td>Server score, feedback per question</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-19</td>
+<td>Answer key hidden</td>
+<td>Student requests a quiz</td>
+<td>No <code>isCorrect</code> or explanations in the response</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-20</td>
+<td>Certificate</td>
+<td>Complete every lesson</td>
+<td>Code issued, notification sent</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-21</td>
+<td>Verify certificate</td>
+<td>A real code, then a fake one</td>
+<td>Details shown; &quot;No certificate matches&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-22</td>
+<td>Create course</td>
+<td>Instructor creates a course</td>
+<td>201 DRAFT, unique slug</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-23</td>
+<td>Not owner</td>
+<td>Instructor edits another&#39;s course</td>
+<td>403</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-24</td>
+<td>Lesson XSS</td>
+<td>Section with <code>&lt;img onerror&gt;</code></td>
+<td>Handler stripped on save</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-25</td>
+<td>Invalid section kind</td>
+<td>Kind <code>IMAGE</code></td>
+<td>400 &quot;must be TEXT, CODE&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-26</td>
+<td>Submit empty course</td>
+<td>No lessons</td>
+<td>400; button disabled</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-27</td>
+<td>Reject without note</td>
+<td>Empty note</td>
+<td>400 note required</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-28</td>
+<td>Approve</td>
+<td>Pending course</td>
+<td>PUBLISHED; instructor notified</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-29</td>
+<td>Delete with students</td>
+<td>Instructor deletes an enrolled course</td>
+<td>409, admin only</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-30</td>
+<td>Admin self-change</td>
+<td>Admin changes own role</td>
+<td>400</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-31</td>
+<td>Avatar upload</td>
+<td>PNG under 2 MB; then a text file named .png</td>
+<td>201; 400 &quot;Only PNG, JPEG, WEBP or GIF&quot;</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-32</td>
+<td>Change password</td>
+<td>Wrong current password, then the right one</td>
+<td>400; then 200 and the new password works</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-33</td>
+<td>Recommendations</td>
+<td>Student opens the dashboard</td>
+<td>Ranked courses with reasons</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-34</td>
+<td>Tutor offline</td>
+<td>No API key; question about the lesson</td>
+<td>Answer from the lesson, labelled offline</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-35</td>
+<td>Tutor summary</td>
+<td>&quot;What is the main idea of this lesson?&quot;</td>
+<td>Overview and objectives</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-36</td>
+<td>Rate limit</td>
+<td>11 logins in a minute (production mode)</td>
+<td>429</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-37</td>
+<td>Notifications</td>
+<td>Click a notification</td>
+<td>Opens a real page, no 404</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-38</td>
+<td>Responsive</td>
+<td>Pages at 375 and 1024 px</td>
+<td>No horizontal scroll; drawer on mobile</td>
+<td>As expected after a fix (Section 20)</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-39</td>
+<td>Command palette</td>
+<td>Ctrl+K, type &quot;xss&quot;, Enter</td>
+<td>Matching courses listed; Enter opens the first</td>
+<td>As expected (Figure 13)</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-40</td>
+<td>Keyboard quiz</td>
+<td>Answer with keys 1 to 4, Enter to move, submit</td>
+<td>Each key selects; score dial shows the server&#39;s score</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-41</td>
+<td>Lesson to lesson</td>
+<td>Click Next lesson</td>
+<td>New lesson cross-fades in; no blank loading screen</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-42</td>
+<td>Sign out</td>
+<td>Sign out on a protected page</td>
+<td>Lands on the home page</td>
+<td>As expected after a fix (Section 20)</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-43</td>
+<td>Deep-link sign-in</td>
+<td>Open a course while signed out, sign in</td>
+<td>Returns to that course</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-44</td>
+<td>Dialog keyboard</td>
+<td>Open the delete dialog, press Escape</td>
+<td>Dialog closes; nothing deleted</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td class="id">TC-45</td>
+<td>Reward display</td>
+<td>Reward event with XP, a badge and a level change</td>
+<td>XP chip, badge card and level-up screen, in that stacking order</td>
+<td>As expected</td>
+<td>Pass</td>
+</tr>
+</tbody></table>
+</main>
+</body></html>
