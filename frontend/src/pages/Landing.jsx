@@ -278,7 +278,7 @@ export default function Landing() {
               <span className="flex size-6 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-attack),var(--color-defend))]"><Swords className="size-3.5 text-deep" aria-hidden /></span>
               Every lesson teaches the attack and the defense
             </motion.p>
-            <h1 className="mt-7 max-w-[14ch] text-[3.1rem] leading-[0.98] font-bold tracking-[-0.035em] sm:text-7xl xl:text-[5.4rem]">
+            <h1 className="mt-7 max-w-[16ch] text-[2.2rem] leading-[1.1] font-bold tracking-[-0.045em] sm:text-5xl xl:text-[3.6rem]">
               <CipherText text="Think like an attacker. Defend like an engineer." />
             </h1>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.6 }} className="mt-7 max-w-lg text-lg text-mute">

@@ -7,11 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "test": "vitest run"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@hookform/resolvers": "^7.0.12",
@@ -23,7 +21,6 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-hot-toast": "^2.6.1",
-    "react-is": "^19.3.1",
     "react-router-dom": "^7.18.7",
     "recharts": "^3.11.3",
     "zod": "^4.6.7"
@@ -35,7 +32,6 @@
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0",
-    "vitest": "^4.1.12"
+    "vite": "^8.4.0"
   }
 }
