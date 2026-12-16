@@ -371,9 +371,9 @@ export function Layout() {
           >
             <motion.div
               key={pageKey(location.pathname)}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE } }}
-              exit={{ opacity: 0, y: -6, transition: { duration: 0.14, ease: 'easeIn' } }}
+              initial={{ opacity: 0, x: 40, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: EASE }, transitionEnd: { filter: 'none' } }}
+              exit={{ opacity: 0, x: -28, filter: 'blur(6px)', transition: { duration: 0.18, ease: 'easeIn' } }}
             >
               <Suspense fallback={<Spinner />}>
                 {location.pathname === '/' || location.pathname.startsWith('/learn/') ? (

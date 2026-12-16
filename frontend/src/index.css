@@ -50,6 +50,7 @@
 }
 
 @keyframes blink { 50% { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 26px; scale: 0.96; } }
 
 @layer base {
   html {
@@ -99,6 +100,13 @@
 }
 
 @layer components {
+  /* Cards arrive one after another. Only opacity, translate and scale, so nothing reflows. */
+  main .panel, main .panel-flat { animation: rise 0.55s var(--ease-out-quint) backwards; }
+  main :nth-child(2 of .panel, .panel-flat) { animation-delay: 0.07s; }
+  main :nth-child(3 of .panel, .panel-flat) { animation-delay: 0.14s; }
+  main :nth-child(4 of .panel, .panel-flat) { animation-delay: 0.21s; }
+  main :nth-child(5 of .panel, .panel-flat) { animation-delay: 0.28s; }
+  main :nth-child(n + 6 of .panel, .panel-flat) { animation-delay: 0.35s; }
   /* Faint scan lines over the whole app, like an old monitor. */
   body::after {
     content: "";
@@ -168,6 +176,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
