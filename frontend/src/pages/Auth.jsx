@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, GraduationCap, PenSquare } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
@@ -147,12 +147,12 @@ export function Register() {
   useDocumentTitle('Create an account')
   const { register: signUp } = useAuth()
   const navigate = useNavigate()
-  const { register, handleSubmit, watch, setValue, formState } = useForm({
+  const { register, handleSubmit, control, setValue, formState } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: { role: 'STUDENT' },
   })
   const { errors, isSubmitting } = formState
-  const role = watch('role')
+  const role = useWatch({ control, name: 'role' })
 
   const onSubmit = async (values) => {
     try {

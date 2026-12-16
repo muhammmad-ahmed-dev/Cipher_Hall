@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Search, SearchX } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CourseCard } from '../components/CourseCard'
 import { Button, EASE, EmptyState, ErrorState, PageHeader, Skeleton, cx } from '../components/ui'
@@ -29,7 +29,11 @@ export default function Catalog() {
   const sort = params.get('sort') ?? 'popular'
   const page = Number(params.get('page') ?? 1)
   const [query, setQuery] = useState(search)
-  useEffect(() => setQuery(search), [search])
+  const [prevSearch, setPrevSearch] = useState(search)
+  if (search !== prevSearch) {
+    setPrevSearch(search)
+    setQuery(search)
+  }
 
   const categories = useApi('/categories')
   const courses = useApi('/courses', {
@@ -39,7 +43,10 @@ export default function Catalog() {
 
   const update = (changes) => {
     const next = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(changes)) v ? next.set(k, v) : next.delete(k)
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) next.set(k, v)
+      else next.delete(k)
+    }
     if (!('page' in changes)) next.delete('page')
     setParams(next)
     if ('page' in changes) window.scrollTo({ top: 0, behavior: 'smooth' })

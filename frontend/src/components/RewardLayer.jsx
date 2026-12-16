@@ -2,7 +2,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, use
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { onReward } from '../lib/rewards'
-import { iconFor } from './brand'
+import { IconFor } from './brand'
 import { EASE } from './ui'
 
 function CountUp({ to }) {
@@ -39,7 +39,6 @@ function XpChip({ item }) {
 }
 
 function AchievementCard({ a }) {
-  const Icon = iconFor(a.icon)
   return (
     <motion.div
       layout
@@ -55,7 +54,7 @@ function AchievementCard({ a }) {
         transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.15 }}
         className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#ffc65c]/40 bg-[#ffc65c]/12"
       >
-        <Icon className="size-5 text-[#ffc65c]" aria-hidden />
+        <IconFor name={a.icon} className="size-5 text-[#ffc65c]" aria-hidden />
       </motion.span>
       <span className="leading-tight">
         <span className="block text-sm text-mute">Achievement unlocked</span>

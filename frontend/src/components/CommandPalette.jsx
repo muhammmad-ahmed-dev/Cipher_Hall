@@ -51,7 +51,7 @@ function Palette({ onClose }) {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [courses, setCourses] = useState([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [active, setActive] = useState(0)
   const input = useRef(null)
   const list = useRef(null)
@@ -65,7 +65,6 @@ function Palette({ onClose }) {
   // Debounced course search; an empty query shows the most popular courses.
   useEffect(() => {
     let live = true
-    setLoading(true)
     const t = setTimeout(() => {
       api
         .get('/courses', { params: { search: q.trim() || undefined, sort: 'popular', limit: 6 } })
@@ -89,7 +88,6 @@ function Palette({ onClose }) {
     ]
   }, [q, courses, user])
 
-  useEffect(() => setActive(0), [q])
   useEffect(() => {
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [active])
@@ -140,7 +138,11 @@ function Palette({ onClose }) {
           <input
             ref={input}
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value)
+              setActive(0)
+              setLoading(true)
+            }}
             onKeyDown={onKeyDown}
             placeholder="Search courses or jump to a page"
             aria-label="Search courses or jump to a page"

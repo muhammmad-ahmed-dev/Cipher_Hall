@@ -51,6 +51,16 @@ export function Logo({ to = '/' }) {
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=<>/?'
 
+/** Character offset of each word in the original space-separated text. */
+function wordStarts(words) {
+  let offset = 0
+  return words.map((word) => {
+    const start = offset
+    offset += word.length + 1
+    return start
+  })
+}
+
 /**
  * Text that decrypts itself once: every character starts as cipher glyphs and resolves
  * to plaintext, roughly left to right. Screen readers get the plain text immediately,
@@ -59,10 +69,12 @@ const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=<>/?'
 export function CipherText({ text, className, duration = 1500, delay = 150 }) {
   const [reduce] = useState(prefersReducedMotion)
   const chars = useMemo(() => [...text], [text])
+  const words = useMemo(() => text.split(' '), [text])
+  const starts = useMemo(() => wordStarts(words), [words])
   const [frame, setFrame] = useState(() => (reduce ? null : chars.map(() => GLYPHS[0])))
 
   useEffect(() => {
-    if (reduce) return setFrame(null)
+    if (reduce) return
     const resolveAt = chars.map((_, i) => delay + (i / chars.length) * duration * 0.6 + Math.random() * duration * 0.4)
     const start = performance.now()
     let raf
@@ -84,15 +96,12 @@ export function CipherText({ text, className, duration = 1500, delay = 150 }) {
 
   // While scrambling, each character keeps its final width (the real glyph is drawn transparent
   // underneath) so the headline never reflows.
-  const words = text.split(' ')
-  let index = 0
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden>
         {words.map((word, w) => {
-          const start = index
-          index += word.length + 1
+          const start = starts[w]
           return (
             <span key={w}>
               <span className="inline-block whitespace-nowrap">
@@ -143,3 +152,9 @@ const ICONS = {
 }
 /** Lucide icon for an icon name stored in the database. */
 export const iconFor = (name) => ICONS[name] ?? ShieldCheck
+
+/** Renders the Lucide icon for an icon name stored in the database. */
+export function IconFor({ name, ...props }) {
+  const Icon = ICONS[name] ?? ShieldCheck
+  return <Icon {...props} />
+}

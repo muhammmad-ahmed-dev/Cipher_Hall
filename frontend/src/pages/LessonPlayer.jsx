@@ -137,11 +137,15 @@ export default function LessonPlayer() {
   const switching = Boolean(lesson) && lesson.id !== lessonId
   const [tutorOpen, setTutorOpen] = useState(false)
   const [outlineOpen, setOutlineOpen] = useState(false)
+  const [prevLessonId, setPrevLessonId] = useState(lessonId)
   const [completing, setCompleting] = useState(false)
   const [celebrate, setCelebrate] = useState(null)
   useDocumentTitle(lesson?.title)
 
-  useEffect(() => setOutlineOpen(false), [lessonId])
+  if (lessonId !== prevLessonId) {
+    setPrevLessonId(lessonId)
+    setOutlineOpen(false)
+  }
   useEffect(() => {
     if (lesson?.id) window.scrollTo({ top: 0 })
   }, [lesson?.id])
