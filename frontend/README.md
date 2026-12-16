@@ -1,16 +1,58 @@
-# React + Vite
+# CipherHall Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React single-page frontend for **CipherHall**, a cybersecurity e-learning platform. Students browse and enroll in courses, read sanitized lessons, take auto-graded quizzes and earn verifiable certificates. Instructors build courses in the studio, and admins review submissions and inspect platform analytics and AI evaluation results.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19** with React Router 7 and lazy-loaded route pages
+- **Vite 8** and **Tailwind CSS 4**
+- **Framer Motion** animations, **Recharts** charts (each with an accessible table view)
+- **React Hook Form + Zod** forms, **Axios** REST client, **DOMPurify** for lesson HTML, **lucide-react** icons
+- **Vitest** unit tests and **oxlint** static analysis
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Requirements: Node.js 20+ (CI and Render use Node 24) and the CipherHall API running at `http://localhost:3000/api`.
 
-## Expanding the Oxlint configuration
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The dev server runs at http://localhost:5173.
+
+### Environment
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:3000/api` | Base URL of the CipherHall REST API, including `/api` |
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite dev server with HMR |
+| `npm run build` | Create the production bundle in `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run oxlint with the React rules in `.oxlintrc.json` |
+| `npm test` | Run the Vitest unit tests once |
+
+## Project structure
+
+```text
+src/
+  main.jsx            Router, lazy page imports and app providers
+  pages/              Landing, catalog, course, lesson player, dashboards, admin, auth, verify
+  components/         Layout, guards, CourseCard, CommandPalette, TutorDrawer, QuizPanel, charts, UI kit
+  context/            AuthContext (JWT user, login/register/logout, session refresh)
+  lib/                api client (axios interceptors), hooks, formatters, reward event bus
+  index.css           Tailwind import and theme tokens
+```
+
+## Notes
+
+- **Auth:** the JWT is stored in `localStorage` and attached by the axios request interceptor. A 401 on a protected endpoint clears the token and redirects to `/login?next=...`; the same `next` path is preserved through sign-in.
+- **Route guards:** `ProtectedRoute` and `GuestOnly` in `src/components/guards.jsx` enforce signed-in and role-based access in the UI, while the API enforces the same rules on every endpoint.
+- **Lesson HTML:** rendered through DOMPurify as a second layer of defence after server-side sanitization.
+- **Tests:** `src/lib/*.test.js` run with Vitest in the Node environment and cover formatters, the reward event bus and the API client helpers.
