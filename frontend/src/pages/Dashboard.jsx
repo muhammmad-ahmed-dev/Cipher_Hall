@@ -212,7 +212,7 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <ClearanceCard user={user} />
         {enrollments.data ? <ContinueLearning enrollments={enrollments.data} /> : <Skeleton className="h-80" />}
       </div>
