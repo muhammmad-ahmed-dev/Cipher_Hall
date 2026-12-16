@@ -1,0 +1,12 @@
+{
+  "name": "cipherhall-legacy-migration",
+  "private": true,
+  "type": "module",
+  "description": "One-off script that converts CipherHall v1 course pages into v2 seed JSON",
+  "scripts": {
+    "extract": "node extract-courses.mjs"
+  },
+  "dependencies": {
+    "acorn": "^8.14.0"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_help": "Fill these in, then run `npm run build` in this folder. Empty values print as highlighted placeholders.",
+  "groupNumber": "3",
+  "instructor": "Sir Abdullah",
+  "semester": "5th",
+  "submissionDate": "10 December 2026",
+  "members": [
+    {
+      "name": "Muhammad Ahmed",
+      "regNo": "242727",
+      "role": "Scrum master, backend lead"
+    },
+    {
+      "name": "Abdul Hanan Muzaffar",
+      "regNo": "242709",
+      "role": "Frontend lead"
+    },
+    {
+      "name": "Siraj Ali",
+      "regNo": "242814",
+      "role": "Data and AI lead"
+    }
+  ],
+  "repositoryUrl": "https://github.com/muhammmad-ahmed-dev/Cipher_Hall",
+  "webUrl": "",
+  "apiUrl": "",
+  "appendixB": [],
+  "appendixC": []
+}

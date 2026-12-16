@@ -1,0 +1,15 @@
+{
+  "name": "cipherhall-report-build",
+  "private": true,
+  "type": "module",
+  "description": "Builds the designed PDF of the CipherHall project report from report.md",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "katex": "^0.16.47",
+    "marked": "^15.0.12",
+    "puppeteer-core": "^24.43.1"
+  }
+}
