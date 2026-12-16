@@ -13,7 +13,7 @@ export const EASE = [0.22, 1, 0.36, 1]
 
 const BUTTON = {
   primary:
-    'bg-defend text-deep font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_24px_-10px_var(--color-defend)] hover:bg-defend-hi hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_30px_-8px_var(--color-defend)]',
+    'bg-defend-deep text-white font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_24px_-10px_var(--color-defend)] hover:bg-defend hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_30px_-8px_var(--color-defend)]',
   attack: 'bg-attack text-deep font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_24px_-10px_var(--color-attack)] hover:bg-attack-hi',
   secondary: 'border border-line bg-raised/60 text-paper hover:border-faint hover:bg-raised',
   ghost: 'text-mute hover:text-paper hover:bg-raised/70',
