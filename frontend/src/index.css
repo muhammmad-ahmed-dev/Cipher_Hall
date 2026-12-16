@@ -4,33 +4,33 @@
  * CipherHall design tokens: "Red vs Blue".
  * Every lesson teaches both sides of a security problem, so the interface has two team colours:
  *   attack (coral)  = exploits, vulnerable code, wrong answers, things that broke
- *   defend (blue)   = the fix, the primary action, correct answers, your progress
- * Surfaces are a deep indigo graphite (never pure black). Mint is kept for "completed" only.
+ *   defend (green)  = the fix, the primary action, correct answers, your progress
+ * Surfaces are a near-black green, like a terminal. Teal is kept for "completed" only.
  * Type: Bricolage Grotesque for display, Geist for reading, JetBrains Mono for code.
  *
  * Older token names (signal, ice, pass, fail) are kept as aliases so every page uses the new palette.
  */
 @theme {
-  --color-deep: #090b16;
-  --color-ink: #0e1120;
-  --color-panel: #151930;
-  --color-raised: #1d2240;
-  --color-line: #2c3358;
-  --color-line-soft: #20264a;
-  --color-paper: #eceff8;
-  --color-mute: #9198b8;
-  --color-faint: #646c90;
+  --color-deep: #030503;
+  --color-ink: #060a07;
+  --color-panel: #0c130e;
+  --color-raised: #132018;
+  --color-line: #23392a;
+  --color-line-soft: #172a1d;
+  --color-paper: #e4f5e8;
+  --color-mute: #8fae98;
+  --color-faint: #5f7a67;
 
-  --color-defend: #4d8dff;
-  --color-defend-hi: #74a6ff;
-  --color-defend-deep: #2f6eea;
-  --color-attack: #ff5d5d;
-  --color-attack-hi: #ff8080;
+  --color-defend: #2ee66b;
+  --color-defend-hi: #6dff9b;
+  --color-defend-deep: #18b84f;
+  --color-attack: #ff4d5e;
+  --color-attack-hi: #ff7a86;
 
   --color-signal: var(--color-defend);
   --color-signal-deep: var(--color-defend-deep);
-  --color-ice: #a9b6ff;
-  --color-pass: #3ee0a0;
+  --color-ice: #9ff5c0;
+  --color-pass: #2ee6c4;
   --color-fail: var(--color-attack);
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
@@ -166,11 +166,11 @@
   body { background: #fff !important; }
   .no-print { display: none !important; }
   .print-sheet {
-    color: #0e1120 !important;
+    color: #060a07 !important;
     background: #fff !important;
-    border-color: #0e1120 !important;
+    border-color: #060a07 !important;
     box-shadow: none !important;
   }
-  .print-sheet * { color: #0e1120 !important; border-color: #c3c8da !important; }
+  .print-sheet * { color: #060a07 !important; border-color: #c3c8da !important; }
   @page { size: A4 landscape; margin: 12mm; }
 }

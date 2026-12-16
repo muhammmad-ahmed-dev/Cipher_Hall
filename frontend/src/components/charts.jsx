@@ -5,12 +5,12 @@ import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ReferenceLine
 import { EASE, cx } from './ui'
 
 /**
- * Chart palette for the Red vs Blue theme, drawn on the panel surface (#151930).
+ * Chart palette for the Red vs Blue theme, drawn on the panel surface (#0c130e).
  * Blue and coral are the two team colours, so they stay distinguishable for the common
  * red-green colour-vision deficiencies; amber and violet are the third and fourth series.
  * Slots are assigned in this fixed order and follow the entity, never its rank.
  */
-export const SERIES = ['#4d8dff', '#ff6b6b', '#f2b84b', '#b48cff']
+export const SERIES = ['#2ee66b', '#ff6b6b', '#f2b84b', '#b48cff']
 const GRID = '#20264a'
 const AXIS = '#9198b8'
 const TICK = { fill: AXIS, fontSize: 12 }
@@ -90,7 +90,7 @@ export function TrendChart({ data, xKey, series, height = 220, yDomain, yTicks, 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2c3358' }} tickFormatter={xFormatter} minTickGap={24} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#23392a' }} tickFormatter={xFormatter} minTickGap={24} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} allowDecimals={false} />
           {reference && (
             <ReferenceLine y={reference.y} stroke={AXIS} strokeDasharray="4 4" label={{ value: reference.label, position: 'insideTopRight', fill: AXIS, fontSize: 12 }} />
@@ -104,8 +104,8 @@ export function TrendChart({ data, xKey, series, height = 220, yDomain, yTicks, 
               name={s.label}
               stroke={s.color ?? SERIES[i]}
               strokeWidth={2}
-              dot={s.dots ? { r: 4, strokeWidth: 2, stroke: '#151930', fill: s.color ?? SERIES[i] } : false}
-              activeDot={{ r: 5, strokeWidth: 2, stroke: '#151930' }}
+              dot={s.dots ? { r: 4, strokeWidth: 2, stroke: '#0c130e', fill: s.color ?? SERIES[i] } : false}
+              activeDot={{ r: 5, strokeWidth: 2, stroke: '#0c130e' }}
               isAnimationActive={false}
             />
           ))}
@@ -122,7 +122,7 @@ export function GroupedBars({ data, xKey, series, height = 260, yDomain, yTicks,
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: -18 }} barGap={2} barCategoryGap="28%">
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2c3358' }} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#23392a' }} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} tickFormatter={valueFormatter} width={56} />
           <Tooltip content={<ChartTooltip valueFormatter={valueFormatter} />} cursor={{ fill: 'rgba(147,169,189,0.08)' }} />
           {series.map((s, i) => (
@@ -160,7 +160,7 @@ export function BarList({ rows, max, format = (v) => v, color = SERIES[0], marke
 /** Calendar strip of daily activity: one hue, more lessons = stronger fill. */
 export function ActivityStrip({ days }) {
   const level = (n) => (n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : 3)
-  const fills = ['var(--color-deep)', 'rgba(77,141,255,0.3)', 'rgba(77,141,255,0.6)', '#4d8dff']
+  const fills = ['var(--color-deep)', 'rgba(46,230,107,0.3)', 'rgba(46,230,107,0.6)', '#2ee66b']
   return (
     <div>
       <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 md:grid-cols-[repeat(30,minmax(0,1fr))]">
