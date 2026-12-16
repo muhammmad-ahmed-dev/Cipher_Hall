@@ -1,8 +1,9 @@
 export const formatNumber = (n) => new Intl.NumberFormat('en').format(n ?? 0)
 
 export function formatHours(minutes) {
-  const h = (minutes ?? 0) / 60
-  if (h < 1) return `${minutes} min`
+  const total = minutes ?? 0
+  const h = total / 60
+  if (h < 1) return `${total} min`
   return `${h < 10 ? h.toFixed(1).replace(/\.0$/, '') : Math.round(h)} h`
 }
 
