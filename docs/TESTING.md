@@ -113,7 +113,7 @@ Measured on 10 Dec 2026 against the API and PostgreSQL on the same laptop, via `
 | Catalog page (12 courses, aggregates) | 16 ms | 16 ms |
 | Full recommender evaluation (33 learners) | 97 ms | 127 ms |
 
-Frontend build (Vite 8): main chunk 577.9 kB (191.6 kB gzip), charts 453.1 kB (127.9 kB gzip), lesson player 70.6 kB, every other page under 26 kB. The main chunk is over Vite's 500 kB warning limit; splitting out Framer Motion and the command palette is the next step.
+Frontend build (Vite 8): React is in its own chunk (257.9 kB, 81.9 kB gzip), as are Framer Motion (180.3 kB, 62.8 kB gzip) and the charts (453.2 kB, 127.9 kB gzip). The app’s main chunk is 62.4 kB (19.9 kB gzip) and the lesson player 59.0 kB. No chunk is over Vite’s 500 kB warning limit.
 
 ## Usability
 
