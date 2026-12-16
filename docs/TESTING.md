@@ -6,20 +6,19 @@ Material for report sections 13, 16 and 17.
 
 | Level | Tool | Count | Where | Runs in CI |
 |---|---|---|---|---|
-| Unit (backend) | Vitest | 84 tests, 12 files | `backend/src/**/*.spec.ts` | Yes |
-| Unit (frontend) | Vitest | 27 tests, 3 files | `frontend/src/**/*.test.js` | Yes |
+| Unit | Vitest | 71 tests, 9 files | `backend/src/**/*.spec.ts` | Yes |
 | End-to-end | Vitest + Supertest, real PostgreSQL | 13 tests | `backend/test/app.e2e-spec.ts` | Yes |
 | API | Postman / Newman | 63 requests, 110 assertions | `docs/postman/CipherHall.postman_collection.json` | Yes |
 | Static analysis | oxlint (both apps) | – | `npm run lint` | Yes |
 | Manual UI | Browser, 3 roles, desktop + mobile widths | Table below | – | No |
 
-Commands: `npm test` in both `backend/` and `frontend/` runs the unit suites; `npm run test:e2e` (in `backend/`) runs the end-to-end suite; and with the API running in `NODE_ENV=test`:
+Commands (in `backend/`): `npm test`, `npm run test:e2e`, and with the API running in `NODE_ENV=test`:
 
 ```bash
 npx newman@6 run ../docs/postman/CipherHall.postman_collection.json --env-var baseUrl=http://localhost:3000/api
 ```
 
-## Backend unit tests
+## Unit tests
 
 | File | What it proves |
 |---|---|
@@ -30,19 +29,6 @@ npx newman@6 run ../docs/postman/CipherHall.postman_collection.json --env-var ba
 | `ai/engine/retrieval.spec.ts` | Tutor fallback picks the right passage, admits unknown topics, answers summary questions |
 | `common/html.spec.ts` | Sanitizer removes `<script>`, event handlers and `javascript:` URLs, keeps safe formatting |
 | `common/guards/roles.guard.spec.ts` | Allowed role passes, other roles get 403, routes without `@Roles` open to any signed-in user |
-| `common/guards/jwt-auth.guard.spec.ts` | Protected routes require a valid token, public routes do not, disabled accounts are rejected and roles come from the database |
-| `common/http-exception.filter.spec.ts` | HTTP exceptions keep their status/messages, database error codes map safely (no SQL leaked) and unexpected errors return a generic 500 |
-| `config/env.validation.spec.ts` | Startup refuses missing/non-postgres `DATABASE_URL` or short `JWT_SECRET` and reports every problem at once |
-| `courses/course-queries.spec.ts` | Course card database rows map to the API shape (category, instructor, aggregates, review note) |
-| `common/pagination.dto.spec.ts` | Page/limit defaults, query-string coercion, validation bounds and `paginate()` total pages |
-
-## Frontend unit tests
-
-| File | What it proves |
-|---|---|
-| `lib/format.test.js` | Number, duration (including missing duration → `0 min`), date and relative-time formatting; initials; operator IDs; label maps |
-| `lib/rewards.test.js` | Reward bus normalizes events, ignores empty results, notifies multiple listeners and stops after unsubscribe |
-| `lib/api.test.js` | `errorMessage` fallbacks, `assetUrl` resolution, token storage and axios bearer/401 interceptors |
 
 ## Functional test cases
 

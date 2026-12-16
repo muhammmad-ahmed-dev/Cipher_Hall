@@ -48,7 +48,7 @@ Create the local database first if it does not exist: `createdb cipherhall` (or 
 | Command | What it does |
 |---|---|
 | `npm run db:reset` | Drop and recreate CipherHall's tables, then seed demo data |
-| `npm test` | 59 unit tests |
+| `npm test` | 71 unit tests |
 | `npm run test:e2e` | 13 end-to-end tests against the database in `.env` (reset it afterwards) |
 | `npm run lint` | oxlint |
 | `npm run build` | Compile to `dist/` |

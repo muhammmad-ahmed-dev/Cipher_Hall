@@ -293,7 +293,7 @@ function glance(deliverables) {
     ['22', 'tables in BCNF', 'Row Level Security on every table'],
     ['60', 'courses migrated', '1,915 lessons · 5,380 quiz questions'],
     ['3', 'role interfaces', 'Student · Instructor · Admin'],
-    ['59/59', 'unit tests pass', 'plus 13 end-to-end tests in CI'],
+    ['71/71', 'unit tests pass', 'plus 13 end-to-end tests in CI'],
     ['45/45', 'functional tests pass', '63-request Postman suite'],
     ['64%', 'hit rate at k = 5', 'vs 18% for a popularity baseline'],
     ['< 20 ms', 'median API latency', 'every endpoint except the evaluation'],

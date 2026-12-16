@@ -130,7 +130,7 @@ Bold bracketed fields are to be filled in by the group before submission.
 
 ## 2. Abstract
 
-Self-taught cybersecurity learners rely on scattered videos and blogs that rarely say what to study next, check understanding in a way that cannot be bypassed, or give proof of completion. CipherHall began as a static website of 60 cybersecurity courses whose quiz answers sat in the page source and whose browser wrote its own scores to the database. This project rebuilds it as a secure full-stack platform. A React 19 single-page application serves three roles (student, instructor and admin). A NestJS REST API of 11 modules owns every rule: JWT authentication, role-based access, enrollment, server-side quiz grading, XP, levels, streaks, certificates and an instructor-to-admin course review workflow. A PostgreSQL database of 22 tables in BCNF holds 60 courses, 1,915 lessons and 5,380 quiz questions migrated from the old site. Two intelligent features guide learning. A hybrid recommender combines TF-IDF content similarity with weak-area, level-progression and popularity signals and explains every suggestion. In a leave-one-out evaluation it reached a 64% hit rate at five, against 18% for a popularity baseline. A lesson tutor answers questions with Claude, grounded in the lesson text, and falls back to local TF-IDF retrieval when the model is unavailable. The system is covered by 59 unit tests, 13 end-to-end tests and a 63-request Postman suite, all run by GitHub Actions on every push.
+Self-taught cybersecurity learners rely on scattered videos and blogs that rarely say what to study next, check understanding in a way that cannot be bypassed, or give proof of completion. CipherHall began as a static website of 60 cybersecurity courses whose quiz answers sat in the page source and whose browser wrote its own scores to the database. This project rebuilds it as a secure full-stack platform. A React 19 single-page application serves three roles (student, instructor and admin). A NestJS REST API of 11 modules owns every rule: JWT authentication, role-based access, enrollment, server-side quiz grading, XP, levels, streaks, certificates and an instructor-to-admin course review workflow. A PostgreSQL database of 22 tables in BCNF holds 60 courses, 1,915 lessons and 5,380 quiz questions migrated from the old site. Two intelligent features guide learning. A hybrid recommender combines TF-IDF content similarity with weak-area, level-progression and popularity signals and explains every suggestion. In a leave-one-out evaluation it reached a 64% hit rate at five, against 18% for a popularity baseline. A lesson tutor answers questions with Claude, grounded in the lesson text, and falls back to local TF-IDF retrieval when the model is unavailable. The system is covered by 71 unit tests, 13 end-to-end tests and a 63-request Postman suite, all run by GitHub Actions on every push.
 
 **Keywords:** full-stack web development, React, NestJS, PostgreSQL, JWT, cybersecurity education, gamification, recommender systems, TF-IDF, retrieval-augmented tutoring.
 
@@ -260,7 +260,7 @@ The system has 20 functional requirements across four actors and 13 non-function
 | NFR-05 | Performance | Typical API responses complete in under 300 ms on the seeded data set (about 1,900 lessons). | Indexes, aggregate queries, a cached recommender model; measured in Section 17 |
 | NFR-06 | Usability | Common tasks take few steps, errors say how to fix them, and any page or course can be reached from the keyboard. | Inline form errors, empty states, Ctrl+K command palette |
 | NFR-07 | Reliability | Multi-step writes are atomic, and the tutor keeps working if the AI service fails. | Database transactions; retrieval fallback |
-| NFR-08 | Maintainability | The code is modular, tested and linted on every push. | 11 NestJS modules; 59 unit and 13 e2e tests; Postman suite; CI |
+| NFR-08 | Maintainability | The code is modular, tested and linted on every push. | 11 NestJS modules; 71 unit and 13 e2e tests; Postman suite; CI |
 | NFR-09 | Scalability | The API is stateless, so more instances can be added behind a load balancer. | JWT instead of server sessions; data in PostgreSQL and object storage |
 | NFR-10 | Portability | Configuration comes only from environment variables, so the same build runs locally and in the cloud. | `.env.example`, validated at start-up |
 | NFR-11 | Availability | The deployment reports its own health, and a failed check stops traffic to a broken instance. | `GET /api/health` checks the database; Render health check on that path |
@@ -921,11 +921,11 @@ At k = 5 the model finds the hidden course for 3.5 times as many students as the
 
 ## 16. Testing
 
-Testing runs at four levels, and every automated level runs in GitHub Actions before a deploy. On 10 December 2026 all 59 unit tests passed locally in 4.4 seconds. Functional cases TC-01 to TC-38 were run by the team during the sprints; TC-39 to TC-45, which cover the redesigned interface, were run on 10 December 2026. All 45 passed.
+Testing runs at four levels, and every automated level runs in GitHub Actions before a deploy. On 17 December 2026 all 71 unit tests passed locally in 4.5 seconds. Functional cases TC-01 to TC-38 were run by the team during the sprints; TC-39 to TC-45, which cover the redesigned interface, were run on 10 December 2026. All 45 passed.
 
 | Level | Tool | Size | Runs in CI |
 | --- | --- | --- | --- |
-| Unit | Vitest | 59 tests in 7 files | Yes |
+| Unit | Vitest | 71 tests in 9 files | Yes |
 | End-to-end | Vitest and Supertest against a real PostgreSQL | 13 tests | Yes, against a fresh database container |
 | API | Postman and Newman | 63 requests, 110 assertions | Yes |
 | Static analysis | oxlint on both apps | Whole code base | Yes |
@@ -942,6 +942,8 @@ Testing runs at four levels, and every automated level runs in GitHub Actions be
 | `ai/engine/retrieval.spec.ts` | Tutor fallback picks the right passage, admits unknown topics, answers summary questions |
 | `common/html.spec.ts` | Sanitizer removes `<script>`, event handlers and `javascript:` URLs, keeps safe formatting |
 | `common/guards/roles.guard.spec.ts` | Allowed role passes, other roles get 403, routes without `@Roles` admit any signed-in user |
+| `common/guards/jwt-auth.guard.spec.ts` | Missing, invalid and disabled-account tokens are rejected, public routes pass, the role comes from the database |
+| `common/http-exception.filter.spec.ts` | One error shape, database errors become 4xx without leaking SQL, unknown errors become a plain 500 |
 
 ### 16.2 Functional test cases
 
@@ -998,7 +1000,7 @@ Usability was checked by the team with the three demo roles, against a checklist
 
 ## 17. Performance and evaluation
 
-Every measured endpoint has a median response time under 20 ms, except the full recommender evaluation at 97 ms. All of them are well inside the 300 ms target of NFR-05. The frontend's main bundle is the one weak spot: 578 kB minified (192 kB gzipped), above Vite's 500 kB warning limit.
+Every measured endpoint has a median response time under 20 ms, except the full recommender evaluation at 97 ms. All of them are well inside the 300 ms target of NFR-05. The frontend build is also within budget: no chunk is over Vite's 500 kB warning limit (Section 17.2).
 
 ### 17.1 API response times
 
@@ -1012,16 +1014,18 @@ Each page is its own lazy-loaded chunk, so a visitor downloads only the code for
 
 | Chunk | Minified | Gzipped | Loaded when |
 | --- | --- | --- | --- |
-| `index` (React, router, motion, shell) | 577.9 kB | 191.6 kB | Every visit |
+| `index` (app shell) | 62.4 kB | 19.9 kB | Every visit |
+| `react` (React and router) | 257.9 kB | 81.9 kB | Every visit |
+| `motion` (Framer Motion) | 180.3 kB | 62.8 kB | Every visit |
 | `charts` (Recharts) | 453.1 kB | 127.9 kB | First page with a chart |
 | `schemas` (Zod) | 122.9 kB | 37.2 kB | First page with a form |
-| `LessonPlayer` | 70.6 kB | 25.7 kB | Opening a lesson |
+| `LessonPlayer` | 59.0 kB | 21.1 kB | Opening a lesson |
 | `CourseEditor` | 25.4 kB | 7.9 kB | Opening the editor |
 | `Admin` | 17.0 kB | 5.8 kB | Opening the admin console |
 | `Dashboard` | 12.8 kB | 4.4 kB | Opening the dashboard |
 | Stylesheet | 83.2 kB | 16.4 kB | Every visit |
 
-The build itself takes under 2 seconds. Splitting Framer Motion and the command palette out of the main chunk would bring it under the warning limit (Section 22).
+The build itself takes under 2 seconds. React and Framer Motion are shipped as separate files that the browser can keep cached between releases, so no chunk is over the 500 kB warning limit. This splits the first load into parts; it does not reduce the total downloaded.
 
 ### 17.3 Evaluation against the objectives
 
@@ -1035,7 +1039,7 @@ The build itself takes under 2 seconds. Splitting Framer Motion and the command 
 | O6 Authoring | Create, edit, submit | Pass (TC-22 to TC-26) |
 | O7 Administration | Review, users, analytics | Pass (TC-27 to TC-30) |
 | O8 Security | Unauthorized requests blocked | 16 of 16 API cases as expected (Section 13.3) |
-| O9 CI/CD | Automated tests before deploy | 59 unit, 13 e2e, 63 Postman requests in CI |
+| O9 CI/CD | Automated tests before deploy | 71 unit, 13 e2e, 63 Postman requests in CI |
 
 ## 18. Deployment and CI/CD
 
@@ -1052,7 +1056,7 @@ The web app deploys to Vercel, the API to Render and the database and files to S
 | Repository | **\[Repository URL\]** with `frontend/`, `backend/`, `database/`, `docs/` and `scripts/` |
 | Main branch | `main` holds the submitted code, and GitHub Actions runs the tests on every push to it |
 | Work branches | `feature/<issue>-<topic>`, `fix/<issue>-<topic>`, `docs/<topic>`, short-lived, merged by pull request. This is the workflow for further work: so far every commit went straight to main |
-| Commits | Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`), for further work. The four commits made so far are listed in Appendix C |
+| Commits | Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`), for further work. The commits made so far are listed in Appendix C |
 | Issues | One issue per user story, created with `scripts/github/create-issues.sh`, closed by pull requests that say `Closes #n` |
 
 ### 18.2 Environments and configuration
@@ -1192,7 +1196,6 @@ CipherHall meets all 20 functional and 13 non-functional requirements. The most 
 | JWT kept in `localStorage` with no refresh token | A successful XSS attack could read it; sessions end when the token expires (7 days in production) |
 | No email delivery | Notifications are in-app only; there is no password reset by email |
 | Multiple-choice quizzes only | No practical labs or free-text answers, which matter in security training |
-| Main bundle of 578 kB | Slower first load on slow mobile connections |
 | Tutor quality depends on an external model | Without a key, answers are extracts from the lesson rather than explanations |
 | English only | No localization |
 
@@ -1205,7 +1208,6 @@ CipherHall meets all 20 functional and 13 non-functional requirements. The most 
 | Graded tutor benchmark | A measured accuracy for tutor answers | `tutor_messages` and lesson text |
 | httpOnly refresh-token cookies | Tokens out of reach of scripts; silent session renewal | The current JWT guard |
 | Email verification and password reset | Account recovery | The notifications module |
-| Split the main bundle | Main chunk under 500 kB | Vite manual chunks for Framer Motion and the palette |
 | Discussion threads per lesson | Peer help alongside the tutor | The notifications and roles model |
 | Progressive web app | Offline reading of enrolled lessons | The lazy-loaded lesson player |
 
@@ -1223,7 +1225,7 @@ CipherHall turned a static course site that trusted the browser into a full-stac
 | O6 Authoring | Course, lesson and quiz editors with a submit-for-review workflow |
 | O7 Administration | Review queue, user and role management, platform analytics and recommender evaluation |
 | O8 Security | Global JWT and role guards, ownership checks, validation, sanitization, rate limits and Row Level Security, with blocked attempts recorded in testing |
-| O9 CI/CD | 59 unit tests, 13 end-to-end tests and a 63-request Postman suite run by GitHub Actions before every deploy |
+| O9 CI/CD | 71 unit tests, 13 end-to-end tests and a 63-request Postman suite run by GitHub Actions before every deploy |
 
 The project's main lesson is that the hard parts of a full-stack system are the rules between the layers: who may do what, which writes must succeed together, and what happens when a dependency fails. The next step is to test the platform with real learners, which would turn the recommender's offline score and the team's usability checks into evidence from real use.
 
@@ -1274,7 +1276,7 @@ The demo passwords are in the repository README.
 
 ### Appendix C. GitHub evidence
 
-The repository is https://github.com/muhammmad-ahmed-dev/Cipher_Hall. Its full commit history on `main`, as of 10 December 2026:
+The repository is https://github.com/muhammmad-ahmed-dev/Cipher_Hall. Its full commit history on `main`, as of 17 December 2026, before this report update:
 
 | Commit | Date | Author | Message | Files changed |
 | --- | --- | --- | --- | --- |
@@ -1282,6 +1284,11 @@ The repository is https://github.com/muhammmad-ahmed-dev/Cipher_Hall. Its full c
 | `147d914` | 27 Sep 2025 | Muhammad-Ahmed-CTRL | Add files via upload | 61 |
 | `d87a354` | 10 Dec 2026 | Abdul Hannan | Replace repository contents with CipherHall submission | 341 |
 | `255af47` | 10 Dec 2026 | Muhammad Ahmed | Final submission: team details, designed report, slides and demo video | 16 |
+| `7ae19b7` | 10 Dec 2026 | Muhammad Ahmed | docs: add commit history to report Appendix C | 4 |
+| `6fe821a` | 10 Dec 2026 | Muhammad Ahmed | Final version: leaderboard scene in demo video, updated commit history | 4 |
+| `2ba3fdb` | 17 Dec 2026 | Muhammad Ahmed | test(api): cover the global exception filter | 1 |
+| `33f2166` | 17 Dec 2026 | Muhammad Ahmed | test(api): cover authentication guard rejections and role lookup | 1 |
+| `77d3a7a` | 17 Dec 2026 | Muhammad Ahmed | perf(web): split React and Framer Motion out of the main bundle | 2 |
 
 The first two commits uploaded the earlier version of CipherHall. The sprint work was developed locally and pushed as a whole in `d87a354`, so the four sprints are not visible as separate commits. Their progress is recorded in the sprint backlogs in §19.
 

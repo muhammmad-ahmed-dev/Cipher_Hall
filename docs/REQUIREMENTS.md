@@ -102,7 +102,7 @@ Compared from the public, free-tier experience of each platform type in December
 | NFR-05 | Performance | Typical API responses complete in under 300 ms on the seeded data set (≈ 1,900 lessons). | Indexes, aggregate queries, cached recommender model |
 | NFR-06 | Usability | The UI works from 360 px phones to desktops and is keyboard-accessible with visible focus. | Tailwind responsive layout, skip link, labelled controls |
 | NFR-07 | Reliability | Multi-step writes are atomic; the tutor keeps working if the AI service fails. | Transactions; retrieval fallback |
-| NFR-08 | Maintainability | Modular code with tests, linting and CI on every push. | 11 NestJS modules, 59 unit + 13 e2e tests, Postman suite |
+| NFR-08 | Maintainability | Modular code with tests, linting and CI on every push. | 11 NestJS modules, 71 unit + 13 e2e tests, Postman suite |
 | NFR-09 | Scalability | The API is stateless (JWT), so more instances can be added behind a load balancer. | No server sessions; data in PostgreSQL and object storage |
 | NFR-10 | Portability | Configuration comes only from environment variables, so the same build runs locally and in the cloud. | `.env.example`, validated at start-up |
 | NFR-11 | Availability | The deployment reports its own health, and a failed check stops traffic to a broken instance. | `GET /api/health` checks the database; Render health check on that path |

@@ -44,7 +44,7 @@ One axios instance with `baseURL = VITE_API_URL`. Pages call the `useApi` hook f
 
 ## 8. How did you test it?
 
-59 unit tests (grading, levels, TF-IDF, recommender, retrieval, sanitizer, roles guard), 13 end-to-end tests against real PostgreSQL, 63 Postman requests with 110 assertions covering success and failure cases, and 38 manual test cases. All automated tests run in GitHub Actions on every push before deployment. [TESTING.md](TESTING.md)
+71 unit tests (grading, levels, TF-IDF, recommender, retrieval, sanitizer, roles and auth guards, error filter), 13 end-to-end tests against real PostgreSQL, 63 Postman requests with 110 assertions covering success and failure cases, and 38 manual test cases. All automated tests run in GitHub Actions on every push before deployment. [TESTING.md](TESTING.md)
 
 ## 9. What would you improve?
 

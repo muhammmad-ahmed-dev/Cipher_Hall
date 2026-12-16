@@ -107,7 +107,7 @@ Every requirement in the CS-301L *Lab Projects Guidelines* mapped to where it is
 
 | Item | Where |
 |---|---|
-| Unit tests (84 backend + 27 frontend) | `*.spec.ts` / `*.test.js` beside the code: quiz grading, levels, TF-IDF, recommender + evaluation, retrieval, HTML sanitizer, roles guard, JWT guard, exception filter, env validation, pagination, course mapping, formatters, reward bus, API client |
+| Unit tests (71) | `*.spec.ts` beside the code: quiz grading, levels, TF-IDF, recommender + evaluation, retrieval, HTML sanitizer, roles and auth guards, error filter |
 | End-to-end tests (13) | [test/app.e2e-spec.ts](../backend/test/app.e2e-spec.ts) against a real PostgreSQL |
 | API tests (Postman) | [CipherHall.postman_collection.json](postman/CipherHall.postman_collection.json): 63 requests, 110 assertions, success and failure cases; runs in CI with Newman |
 | Test case table | [TESTING.md](TESTING.md) |
@@ -116,7 +116,7 @@ Every requirement in the CS-301L *Lab Projects Guidelines* mapped to where it is
 
 | Item | Where |
 |---|---|
-| GitHub Actions | [ci.yml](../.github/workflows/ci.yml): lint → unit → build → schema + seed → e2e → Newman, frontend lint + unit + build, then deploy hook on `main` |
+| GitHub Actions | [ci.yml](../.github/workflows/ci.yml): lint → unit → build → schema + seed → e2e → Newman, frontend lint + build, then deploy hook on `main` |
 | Deployment | [render.yaml](../render.yaml) (API), [vercel.json](../frontend/vercel.json) (web), Supabase (database + storage); steps in [SETUP_AND_DEPLOY.md](SETUP_AND_DEPLOY.md) |
 | Environment configuration | [backend/.env.example](../backend/.env.example), [frontend/.env.example](../frontend/.env.example); secrets never committed |
 | Meaningful commits | **To do before submission:** this copy of the project has no `.git` folder. Push it to the group's GitHub repository (or restore the original clone) so `git log` shows the history; follow the Conventional Commits style in [AGILE.md](AGILE.md) |
