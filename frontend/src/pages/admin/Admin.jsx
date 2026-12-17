@@ -1,9 +1,10 @@
-import { BookOpen, BrainCircuit, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Eye, LayoutDashboard, PenSquare, Search, Trash2, Users, XCircle } from 'lucide-react'
+import { BookOpen, BrainCircuit, GraduationCap, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Eye, LayoutDashboard, PenSquare, Search, Trash2, Users, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
 import { BarList, ChartFrame, GroupedBars, Legend, SERIES, TrendChart } from '../../components/charts'
 import { CourseThumb } from '../../components/CourseCard'
+import { CourseStudents, LearnerDetails } from '../../components/Students'
 import { Avatar, Button, EmptyState, ErrorState, Field, Modal, PageHeader, Skeleton, Spinner, StatusBadge, Tabs, cx } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { api, errorMessage } from '../../lib/api'
@@ -209,6 +210,7 @@ function UsersTab() {
   const q = useDebounced(search.trim())
   const users = useApi('/users', { params: { search: q || undefined, role: role || undefined, page, limit: 12 }, keepPrevious: true })
   const [busy, setBusy] = useState(null)
+  const [details, setDetails] = useState(null)
 
   const update = async (u, patch, message) => {
     setBusy(u.id)
@@ -267,7 +269,7 @@ function UsersTab() {
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="hidden px-4 py-3 font-medium xl:table-cell">Level</th>
                 <th className="px-4 py-3 font-medium">Joined</th>
-                <th className="px-4 py-3 font-medium">Access</th>
+                <th className="px-4 py-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -299,6 +301,10 @@ function UsersTab() {
                     <td className="hidden px-4 py-3 text-sm whitespace-nowrap xl:table-cell">{u.level}, {u.rank}</td>
                     <td className="px-4 py-3 text-sm whitespace-nowrap text-mute" title={formatDate(u.createdAt)}>{timeAgo(u.createdAt)}</td>
                     <td className="px-4 py-3">
+                      <span className="flex flex-wrap items-center gap-2">
+                      {u.role === 'STUDENT' && (
+                        <Button size="sm" variant="ghost" icon={GraduationCap} onClick={() => setDetails(u.id)}>Learning</Button>
+                      )}
                       {self ? (
                         <span className="text-sm text-faint">Your account</span>
                       ) : (
@@ -311,6 +317,7 @@ function UsersTab() {
                           {u.isActive ? 'Suspend' : 'Reactivate'}
                         </Button>
                       )}
+                      </span>
                     </td>
                   </tr>
                 )
@@ -322,6 +329,7 @@ function UsersTab() {
           </table>
         </div>
       )}
+      <LearnerDetails userId={details} onClose={() => setDetails(null)} />
       {d && d.totalPages > 1 && (
         <nav className="mt-4 flex items-center justify-between text-sm text-mute" aria-label="Pages">
           <span>{formatNumber(d.total)} users, page {d.page} of {d.totalPages}</span>
@@ -347,6 +355,7 @@ function CoursesTab() {
   const courses = useApi('/admin/courses', { params: { search: q || undefined, status: status || undefined, page, limit: 12 }, keepPrevious: true })
   const [removing, setRemoving] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [studentsOf, setStudentsOf] = useState(null)
 
   const remove = async () => {
     setBusy(true)
@@ -430,6 +439,7 @@ function CoursesTab() {
                   <td className="px-4 py-3 text-right tabular-nums">{formatNumber(c.enrollmentCount)}</td>
                   <td className="px-4 py-3">
                     <span className="flex justify-end gap-1.5">
+                      <Button size="sm" variant="ghost" icon={Users} onClick={() => setStudentsOf(c)} className="px-2.5" title="Enrolled students" aria-label={`Students in ${c.title}`} />
                       <Button size="sm" variant="ghost" icon={Eye} to={`/courses/${c.slug}`} className="px-2.5" title="Open the course page" aria-label={`Open ${c.title}`} />
                       <Button size="sm" variant="secondary" icon={PenSquare} to={`/studio/courses/${c.slug}`} className="px-2.5" title="Edit in the studio" aria-label={`Edit ${c.title}`} />
                       <Button size="sm" variant="danger" icon={Trash2} onClick={() => setRemoving(c)} className="px-2.5" title="Delete the course" aria-label={`Delete ${c.title}`} />
@@ -453,6 +463,8 @@ function CoursesTab() {
           </div>
         </nav>
       )}
+
+      <CourseStudents course={studentsOf} onClose={() => setStudentsOf(null)} onChanged={courses.reload} />
 
       <Modal open={Boolean(removing)} onClose={() => !busy && setRemoving(null)} title="Delete this course?">
         {removing && (

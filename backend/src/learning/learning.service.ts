@@ -6,6 +6,7 @@ import { CourseStatus, Role, SectionKind, type AuthUser } from '../common/enums.
 import { cleanHtml } from '../common/html.js';
 import { CourseAccessService } from '../courses/course-access.service.js';
 import { GamificationService } from '../gamification/gamification.service.js';
+import { levelInfo } from '../gamification/levels.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { LessonDto, SectionDto, SubmitAttemptDto, UpdateLessonDto, UpsertQuizDto } from './learning.dto.js';
 import { gradeQuiz, quizXp, type GradableQuestion } from './quiz-grader.js';
@@ -45,6 +46,11 @@ export class LearningService {
   }
 
   async myLearning(user: AuthUser) {
+    return this.learningOf(user.id);
+  }
+
+  /** A learner's courses with progress, next lesson and certificate, most recent activity first. */
+  private learningOf(userId: string) {
     return this.db.query(
       `SELECT e.id AS "enrollmentId", e.enrolled_at AS "enrolledAt", e.completed_at AS "completedAt",
               c.id, c.slug, c.title, c.level, c.thumbnail_url AS "thumbnailUrl",
@@ -67,8 +73,99 @@ export class LearningService {
          LEFT JOIN certificates cert ON cert.user_id = e.user_id AND cert.course_id = c.id
         WHERE e.user_id = $1
         ORDER BY e.completed_at IS NOT NULL, COALESCE(d.last_activity, e.enrolled_at) DESC`,
-      [user.id],
+      [userId],
     );
+  }
+
+  // ================= student management (admins, course instructors) =================
+
+  /** Everything an administrator needs to see about one learner. */
+  async learnerOverview(userId: string) {
+    const [u] = await this.db.query(
+      `SELECT id, full_name AS "fullName", email, role, avatar_url AS "avatarUrl", is_active AS "isActive",
+              xp, current_streak AS "currentStreak", longest_streak AS "longestStreak", created_at AS "createdAt"
+         FROM users WHERE id = $1`,
+      [userId],
+    );
+    if (!u) throw new NotFoundException('User not found');
+    const [enrollments, certificates, achievements, [quiz]] = await Promise.all([
+      this.learningOf(userId),
+      this.db.query(
+        `SELECT cert.verification_code AS code, cert.issued_at AS "issuedAt", c.title AS "courseTitle", c.slug AS "courseSlug"
+           FROM certificates cert JOIN courses c ON c.id = cert.course_id
+          WHERE cert.user_id = $1 ORDER BY cert.issued_at DESC`,
+        [userId],
+      ),
+      this.gamification.achievementsFor(userId),
+      this.db.query(
+        `SELECT count(*)::int AS attempts, count(*) FILTER (WHERE passed)::int AS passed,
+                round(avg(score))::int AS "avgScore"
+           FROM quiz_attempts WHERE user_id = $1`,
+        [userId],
+      ),
+    ]);
+    return {
+      user: { ...u, ...levelInfo(u.xp) },
+      enrollments,
+      certificates,
+      achievements: achievements.filter((a: { earnedAt: Date | null }) => a.earnedAt),
+      quiz,
+    };
+  }
+
+  /** Learners enrolled in a course, with their progress. For the course instructor and admins. */
+  async courseStudents(user: AuthUser, courseId: string) {
+    const access = await this.access.assertCanEdit(user, courseId);
+    const students = await this.db.query(
+      `SELECT u.id, u.full_name AS "fullName", u.email, u.avatar_url AS "avatarUrl", u.is_active AS "isActive",
+              e.enrolled_at AS "enrolledAt", e.completed_at AS "completedAt",
+              COALESCE(d.done, 0)::int AS "completedLessons", t.total::int AS "totalLessons",
+              CASE WHEN t.total = 0 THEN 0 ELSE round(100.0 * COALESCE(d.done, 0) / t.total)::int END AS progress,
+              d.last_activity AS "lastActivity",
+              q.avg_score AS "avgQuizScore",
+              cert.verification_code AS "certificateCode"
+         FROM enrollments e
+         JOIN users u ON u.id = e.user_id
+         CROSS JOIN LATERAL (SELECT count(*) AS total FROM lessons WHERE course_id = e.course_id) t
+         LEFT JOIN LATERAL (SELECT count(*) AS done, max(p.completed_at) AS last_activity
+                              FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
+                             WHERE p.user_id = e.user_id AND l.course_id = e.course_id) d ON true
+         LEFT JOIN LATERAL (SELECT round(avg(a.score))::int AS avg_score
+                              FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id JOIN lessons l ON l.id = z.lesson_id
+                             WHERE a.user_id = e.user_id AND l.course_id = e.course_id) q ON true
+         LEFT JOIN certificates cert ON cert.user_id = e.user_id AND cert.course_id = e.course_id
+        WHERE e.course_id = $1
+        ORDER BY e.enrolled_at DESC`,
+      [courseId],
+    );
+    return { course: { id: courseId, title: access.title }, students };
+  }
+
+  /**
+   * Removes a learner from a course: the enrollment and their lesson progress in it go, so a later
+   * enrollment starts fresh. Certificates already issued, quiz history and XP are kept as records.
+   */
+  async unenroll(user: AuthUser, courseId: string, studentId: string) {
+    const access = await this.access.assertCanEdit(user, courseId);
+    await this.db.transaction(async (em) => {
+      const [enrollment] = await em.query('SELECT id FROM enrollments WHERE course_id = $1 AND user_id = $2', [courseId, studentId]);
+      if (!enrollment) throw new NotFoundException('This learner is not enrolled in the course');
+      await em.query('DELETE FROM enrollments WHERE id = $1', [enrollment.id]);
+      await em.query(
+        'DELETE FROM lesson_progress WHERE user_id = $1 AND lesson_id IN (SELECT id FROM lessons WHERE course_id = $2)',
+        [studentId, courseId],
+      );
+      await this.notifications.notify(
+        studentId,
+        {
+          type: 'UNENROLLED',
+          title: 'Removed from a course',
+          message: `You were removed from "${access.title}". You can enroll again from the catalog.`,
+          link: '/courses',
+        },
+        em,
+      );
+    });
   }
 
   // ================= lesson content =================

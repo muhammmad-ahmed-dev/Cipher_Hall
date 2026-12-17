@@ -25,6 +25,29 @@ export class LearningController {
     return this.learning.myLearning(user);
   }
 
+  // ----- student management -----
+  @Get('users/:id/learning')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: "A learner's courses, progress, certificates, achievements and quiz record (admin)" })
+  learnerOverview(@Param('id', ParseUUIDPipe) id: string) {
+    return this.learning.learnerOverview(id);
+  }
+
+  @Get('courses/:id/students')
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @ApiOperation({ summary: 'Learners enrolled in a course with their progress (course instructor or admin)' })
+  courseStudents(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.learning.courseStudents(user, id);
+  }
+
+  @Delete('courses/:id/students/:userId')
+  @HttpCode(204)
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @ApiOperation({ summary: 'Remove a learner from a course (course instructor or admin)' })
+  unenroll(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Param('userId', ParseUUIDPipe) userId: string) {
+    return this.learning.unenroll(user, id, userId);
+  }
+
   @Get('lessons/:id')
   @ApiOperation({ summary: 'Full lesson content (enrolled students, the instructor, admins)' })
   lesson(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {

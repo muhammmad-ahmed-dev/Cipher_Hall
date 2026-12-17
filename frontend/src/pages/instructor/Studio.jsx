@@ -1,13 +1,15 @@
 import { BarChart3, BookOpen, Eye, MessageSquareWarning, Pencil, Plus, Users } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BarList, ChartFrame, TrendChart } from '../../components/charts'
 import { CourseThumb } from '../../components/CourseCard'
+import { CourseStudents } from '../../components/Students'
 import { Button, EmptyState, ErrorState, PageHeader, Skeleton, Stars, StatusBadge, Tabs } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { formatHours, formatNumber, formatShortDate, levelLabel } from '../../lib/format'
 import { useApi, useDocumentTitle } from '../../lib/hooks'
 
-function CourseRow({ c }) {
+function CourseRow({ c, onStudents }) {
   return (
     <li className="panel group flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
       <div className="h-28 w-full shrink-0 overflow-hidden rounded-[var(--radius-control)] sm:h-24 sm:w-40">
@@ -32,6 +34,7 @@ function CourseRow({ c }) {
         )}
       </div>
       <div className="flex shrink-0 gap-2">
+        <Button variant="secondary" size="sm" icon={Users} onClick={() => onStudents(c)}>Students</Button>
         <Button variant="secondary" size="sm" icon={Eye} to={`/courses/${c.slug}`}>View</Button>
         <Button size="sm" icon={Pencil} to={`/studio/courses/${c.slug}`}>Edit</Button>
       </div>
@@ -40,6 +43,7 @@ function CourseRow({ c }) {
 }
 
 function MyCourses({ courses }) {
+  const [studentsOf, setStudentsOf] = useState(null)
   if (courses.error) return <ErrorState error={courses.error} onRetry={courses.reload} />
   if (!courses.data) return <div className="space-y-3"><Skeleton className="h-28" /><Skeleton className="h-28" /></div>
   if (!courses.data.length) {
@@ -49,7 +53,12 @@ function MyCourses({ courses }) {
       </EmptyState>
     )
   }
-  return <ul className="space-y-3">{courses.data.map((c) => <CourseRow key={c.id} c={c} />)}</ul>
+  return (
+    <>
+      <ul className="space-y-3">{courses.data.map((c) => <CourseRow key={c.id} c={c} onStudents={setStudentsOf} />)}</ul>
+      <CourseStudents course={studentsOf} onClose={() => setStudentsOf(null)} onChanged={courses.reload} />
+    </>
+  )
 }
 
 function Analytics() {
