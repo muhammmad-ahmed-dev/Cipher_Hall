@@ -20,7 +20,9 @@ import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router
 import { useAuth } from '../context/AuthContext'
 import { api, API_URL } from '../lib/api'
 import { roleLabel, timeAgo } from '../lib/format'
+import { setDotScene } from '../lib/dotScene'
 import { Logo } from './brand'
+import { DotField } from './DotField'
 import { useCommandPalette } from './CommandPalette'
 import { RewardLayer } from './RewardLayer'
 import { Avatar, Badge, Button, EASE, Spinner, cx } from './ui'
@@ -296,6 +298,21 @@ function GuestNav() {
   )
 }
 
+/** Which 3D dot object each page shows, and where. */
+function sceneFor(path) {
+  // App pages keep their object in the top-right corner, partly off screen, so it never sits under text.
+  const corner = { x: 0.8, y: 0.62, scale: 0.62, opacity: 0.5 }
+  if (path.startsWith('/learn/')) return { shape: 'cloud', x: 0.55, y: -0.1, scale: 1.3, opacity: 0.16 }
+  if (path.startsWith('/dashboard')) return { ...corner, shape: 'globe' }
+  if (path.startsWith('/courses/')) return { ...corner, shape: 'chip' }
+  if (path.startsWith('/courses')) return { ...corner, shape: 'helix' }
+  if (path.startsWith('/leaderboard')) return { ...corner, shape: 'shield' }
+  if (path.startsWith('/verify') || path.startsWith('/certificates') || path.startsWith('/profile')) return { ...corner, shape: 'fingerprint' }
+  if (path.startsWith('/studio')) return { ...corner, shape: 'code', scale: 0.5 }
+  if (path.startsWith('/admin')) return { ...corner, shape: 'chip' }
+  return { shape: 'code', x: 0, y: 0.35, scale: 0.7, opacity: 0.6 }
+}
+
 /** The lesson player keeps one key for all lessons so the outline and tutor stay mounted between lessons. */
 const pageKey = (pathname) => (pathname.startsWith('/learn/') ? '/learn' : pathname)
 
@@ -314,6 +331,12 @@ export function Layout() {
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 24))
 
+  // The dots start flying to the next page's object as soon as a link is followed.
+  useEffect(() => {
+    // The landing and sign-in pages place their own objects.
+    if (!['/', '/login', '/register'].includes(location.pathname)) setDotScene(sceneFor(location.pathname))
+  }, [location.pathname])
+
   // Same page key (e.g. one lesson to the next, or a query change): no exit animation, so update the frame now.
   useEffect(() => {
     setDrawer(false)
@@ -328,6 +351,7 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="ambient" aria-hidden />
+      <DotField />
       <a href="#main" className="sr-only z-50 rounded bg-accent px-3 py-2 text-deep focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
@@ -424,7 +448,6 @@ export function Layout() {
           )}
         </AnimatePresence>
         <main id="main" className="relative min-w-0 flex-1 overflow-x-clip">
-          <div key={pageKey(shown)} className="route-sweep" aria-hidden />
           <AnimatePresence
             mode="wait"
             initial={false}

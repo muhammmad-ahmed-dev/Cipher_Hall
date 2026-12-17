@@ -1,14 +1,88 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Award, BookOpen, Bot, Crosshair, Flame, Layers, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Bot, Command, Crosshair, Flame, Layers, ListChecks, Map, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LogoMark, iconFor } from '../components/brand'
-import { SecurityCore } from '../components/SecurityCore'
+import { SectionLabel } from '../components/fx'
 import { Avatar, Button, EASE, Reveal, Skeleton, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { setDotScene } from '../lib/dotScene'
 import { formatNumber } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
 import { sideOf } from '../lib/side'
+
+/*
+ * The 3D dot object changes as the reader scrolls: each section marked data-dots has a stage
+ * (an empty element marked data-stage) where its object sits and scrolls with the page.
+ */
+const SCENES = {
+  hero: { shape: 'shield', scale: 1.02 },
+  tracks: { shape: 'globe', scale: 0.92 },
+  sides: { shape: 'lock-closed', scale: 0.95 },
+  features: { shape: 'chip', scale: 0.8 },
+  how: { shape: 'helix', scale: 0.92 },
+  leaders: { shape: 'code', scale: 0.86 },
+  verify: { shape: 'fingerprint', scale: 0.95 },
+  start: { shape: 'shield', scale: 0.95 },
+}
+const live = { root: null, active: 'hero', extra: {} }
+
+function showScene() {
+  const id = live.active
+  const anchor = live.root?.querySelector(`[data-dots="${id}"] [data-stage]`) ?? null
+  setDotScene({ ...SCENES[id], anchor, ...live.extra[id] })
+}
+
+/** Lets a section change its object while it is on screen (the padlock opens on the attack side). */
+function patchScene(id, extra) {
+  live.extra[id] = extra
+  if (live.active === id && live.root) showScene()
+}
+
+/** The stage nearest the middle of the screen decides which object the dots form, and where. */
+function useDotSections(ref) {
+  useEffect(() => {
+    live.root = ref.current
+    live.active = 'hero'
+    showScene()
+    let frame = 0
+    const pick = () => {
+      frame = 0
+      const mid = window.innerHeight / 2
+      let best = live.active
+      let bestDist = Infinity
+      ref.current?.querySelectorAll('[data-dots]').forEach((section) => {
+        const r = (section.querySelector('[data-stage]') ?? section).getBoundingClientRect()
+        // Distance from the middle of the screen to the nearest part of the stage.
+        const dist = r.top > mid ? r.top - mid : r.bottom < mid ? mid - r.bottom : 0
+        if (dist < bestDist) {
+          bestDist = dist
+          best = section.dataset.dots
+        }
+      })
+      if (best !== live.active) {
+        live.active = best
+        showScene()
+      }
+    }
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(pick)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      live.root = null
+    }
+  }, [ref])
+}
+
+/** An empty place for the 3D object; the dot field draws into it. */
+function Stage({ className, children }) {
+  return <div data-stage className={cx('relative', className)} aria-hidden={!children}>{children}</div>
+}
 
 /** Three real lesson topics, each shown from both sides. */
 const SCENARIOS = [
@@ -146,15 +220,9 @@ function useSides(first, every, onCycle) {
 function Hero() {
   const { user } = useAuth()
   const { side, pick, hold } = useSides('defend', 7000)
-  const root = useRef(null)
-  const reduce = useReducedMotion()
-
-  const onMove = (e) => {
-    if (reduce || e.pointerType !== 'mouse') return
-    const r = root.current.getBoundingClientRect()
-    root.current.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3))
-    root.current.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3))
-  }
+  useEffect(() => {
+    patchScene('hero', { tone: side })
+  }, [side])
 
   const line = (s) => ({
     className: cx('hero-line', s === side ? 'is-lit' : 'is-dim'),
@@ -164,11 +232,8 @@ function Hero() {
   })
 
   return (
-    <section ref={root} className="hero" data-side={side} onPointerMove={onMove}>
-      <img src="/art/valley-defend.webp" alt="" className={cx('hero-sky', side === 'defend' ? 'opacity-100' : 'opacity-0')} fetchPriority="high" />
-      <img src="/art/valley-attack.webp" alt="" className={cx('hero-sky', side === 'attack' ? 'opacity-100' : 'opacity-0')} />
-      <SecurityCore side={side} />
-      <div className="mx-auto w-full max-w-[84rem] px-5 pt-14 pb-16 sm:px-8 lg:px-12 lg:pt-6">
+    <section className="hero" data-side={side} data-dots="hero">
+      <div className="mx-auto grid w-full max-w-[84rem] grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 pt-14 pb-10 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:px-12 lg:pt-6 lg:pb-16">
         <motion.div className="max-w-[46rem]" initial="hide" animate="show" transition={{ staggerChildren: 0.09, delayChildren: 0.1 }}>
           {[
             <p key="tag" className="tag-pill"><span className="signal-dot" />Cybersecurity training</p>,
@@ -185,14 +250,16 @@ function Hero() {
             <motion.div key={item.key} variants={{ hide: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0 } }} transition={{ duration: 0.9, ease: EASE }}>{item}</motion.div>
           ))}
         </motion.div>
-      </div>
-      <div className="hero-switch" role="group" aria-label="Show the core as" {...hold}>
+        <Stage className="hero-stage">
+      <div className="hero-switch" role="group" aria-label="Show the shield as" {...hold}>
         {SIDES.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" aria-pressed={side === id} onClick={() => pick(id)} className={cx('relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors', side === id ? 'text-paper' : 'text-mute hover:text-paper')}>
             {side === id && <motion.span layoutId="hero-side" className="absolute inset-0 -z-10 rounded-full bg-accent/20 ring-1 ring-accent/50 ring-inset" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             <Icon className={cx('size-4', side === id && 'text-accent')} aria-hidden />{label}
           </button>
         ))}
+      </div>
+        </Stage>
       </div>
     </section>
   )
@@ -226,13 +293,15 @@ function Facts({ categories }) {
 /** Every track as one lit row; the offensive one wears crimson. */
 function Tracks({ categories }) {
   return (
-    <section className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12 lg:py-32" aria-labelledby="tracks">
+    <section data-dots="tracks" className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12 lg:py-32" aria-labelledby="tracks">
       <div className="self-start lg:sticky lg:top-28">
         <Reveal>
+          <SectionLabel n={1}>Tracks</SectionLabel>
           <h2 id="tracks" className="silver text-[2.6rem] sm:text-6xl">Explore learning tracks</h2>
           <Link to="/courses" className="group mt-5 inline-flex items-center gap-2 text-accent-hi hover:text-paper">View all courses <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} aria-hidden /></Link>
         </Reveal>
-        <div className="hall-art" aria-hidden />
+        <p className="mt-5 max-w-sm text-lg text-mute">Twelve tracks from networking basics to malware analysis. Pick any one; every course is free.</p>
+        <Stage className="mt-6 h-64 sm:h-80 lg:h-[26rem]" />
       </div>
       <div>
         {categories.error && <Button variant="secondary" onClick={categories.reload}>Retry loading tracks</Button>}
@@ -265,6 +334,9 @@ function TwoSides() {
   const [scenario, setScenario] = useState(0)
   const { side, pick, hold } = useSides('attack', 5200, () => setScenario((n) => (n + 1) % SCENARIOS.length))
   const s = SCENARIOS[scenario]
+  useEffect(() => {
+    patchScene('sides', { shape: side === 'attack' ? 'lock-open' : 'lock-closed', tone: side })
+  }, [side])
 
   return (
     <div {...hold}>
@@ -343,8 +415,15 @@ function HowItWorks() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.55'] })
   const fill = useSpring(scrollYProgress, { stiffness: 90, damping: 24 })
   return (
-    <section className="mx-auto max-w-[84rem] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" aria-labelledby="how">
-      <Reveal><h2 id="how" className="silver max-w-2xl text-[2.6rem] sm:text-6xl">From first lesson to proof of skill</h2></Reveal>
+    <section data-dots="how" className="mx-auto max-w-[84rem] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" aria-labelledby="how">
+      <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <Reveal>
+          <SectionLabel n={4}>How it works</SectionLabel>
+          <h2 id="how" className="silver max-w-2xl text-[2.6rem] sm:text-6xl">From first lesson to proof of skill</h2>
+          <p className="mt-5 max-w-md text-lg text-mute">Four steps, all inside the platform. Your progress is saved after every lesson.</p>
+        </Reveal>
+        <Stage className="h-60 sm:h-72 lg:h-[22rem]" />
+      </div>
       <div ref={ref} className="relative mt-16">
         <span className="absolute top-2 bottom-2 left-6 w-px bg-line-soft md:top-6 md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto" aria-hidden />
         <motion.span className="absolute top-2 bottom-2 left-6 w-px origin-top bg-[linear-gradient(var(--accent-deep),var(--accent))] shadow-[0_0_14px_var(--accent)] md:hidden" style={{ scaleY: fill }} aria-hidden />
@@ -366,11 +445,16 @@ function HowItWorks() {
 function TopLearners() {
   const leaders = useApi('/leaderboard', { params: { limit: 5 } })
   return (
-    <section className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 pb-28 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12">
-      <Reveal className="self-start">
-        <h2 className="silver text-[2.6rem] sm:text-6xl">Top learners</h2>
-        <Link to="/leaderboard" className="group mt-5 inline-flex items-center gap-2 text-accent-hi hover:text-paper">Full leaderboard <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} aria-hidden /></Link>
-      </Reveal>
+    <section data-dots="leaders" className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12 lg:py-32" aria-labelledby="leaders">
+      <div className="self-start lg:sticky lg:top-28">
+        <Reveal>
+          <SectionLabel n={5}>Leaderboard</SectionLabel>
+          <h2 id="leaders" className="silver text-[2.6rem] sm:text-6xl">Top learners</h2>
+          <p className="mt-5 max-w-sm text-lg text-mute">Lessons and quizzes earn XP. The most active learners this term:</p>
+          <Link to="/leaderboard" className="group mt-5 inline-flex items-center gap-2 text-accent-hi hover:text-paper">Full leaderboard <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} aria-hidden /></Link>
+        </Reveal>
+        <Stage className="mt-4 h-56 sm:h-64 lg:h-72" />
+      </div>
       <div>
         {leaders.error && <Button variant="secondary" onClick={leaders.reload}>Retry loading leaderboard</Button>}
         <ol>
@@ -400,10 +484,11 @@ function CheckCertificate() {
   const navigate = useNavigate()
   const [code, setCode] = useState('')
   return (
-    <section className="horizon-cta" aria-labelledby="check">
+    <section data-dots="verify" className="horizon-cta border-t border-line-soft" aria-labelledby="check">
       <Reveal className="mx-auto flex max-w-2xl flex-col items-center px-5 text-center sm:px-6">
-        <ShieldCheck className="size-9 text-accent" strokeWidth={1.4} aria-hidden />
-        <h2 id="check" className="silver mt-5 text-[2.6rem] sm:text-6xl">Check a certificate</h2>
+        <Stage className="h-56 w-full sm:h-72" />
+        <SectionLabel n={6}>Verify</SectionLabel>
+        <h2 id="check" className="silver mt-2 text-[2.6rem] sm:text-6xl">Check a certificate</h2>
         <p className="mt-5 max-w-lg text-lg text-mute">Enter the code printed on a CipherHall certificate to see who earned it and for which course.</p>
         <form
           className="mt-9 flex w-full max-w-lg gap-1.5 rounded-full bg-deep/80 p-1.5 ring-1 ring-line transition-shadow focus-within:shadow-[0_0_50px_-12px_var(--accent)] focus-within:ring-accent"
@@ -421,27 +506,88 @@ function CheckCertificate() {
   )
 }
 
+const FEATURES = [
+  { icon: Bot, title: 'A tutor in every lesson', text: 'Ask about the page you are reading. Answers come from that lesson, so they stay on topic.' },
+  { icon: ListChecks, title: 'Quizzes graded on the server', text: 'Scores cannot be changed in the browser, and every question explains its answer.' },
+  { icon: Map, title: 'A mission map for each course', text: 'Lessons laid out as a path, so you always see what is done and what comes next.' },
+  { icon: Sparkles, title: 'Recommendations that adapt', text: 'Low quiz scores and finished tracks change what your dashboard suggests next.' },
+  { icon: Trophy, title: 'XP, levels and streaks', text: 'Lessons and quizzes earn XP. Keep a daily streak and climb the leaderboard.' },
+  { icon: Command, title: 'Ctrl+K to go anywhere', text: 'Search every course and page from the keyboard, wherever you are.' },
+]
+
+function Features() {
+  return (
+    <section data-dots="features" className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-12 lg:py-32" aria-labelledby="features">
+      <div className="self-start lg:sticky lg:top-28">
+        <Reveal>
+          <SectionLabel n={3}>Platform</SectionLabel>
+          <h2 id="features" className="silver text-[2.6rem] sm:text-6xl">Built to keep you learning</h2>
+          <p className="mt-5 max-w-sm text-lg text-mute">Everything a self-paced course needs, in one place, with no paid tier.</p>
+        </Reveal>
+        <Stage className="mt-4 h-60 sm:h-72 lg:h-[24rem]" />
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {FEATURES.map(({ icon: Icon, title, text }, i) => (
+          <Reveal as="li" key={title} y={22} delay={(i % 2) * 0.08} className="feature-card panel p-6">
+            <span className="icon-disc size-12"><Icon className="size-5" strokeWidth={1.6} aria-hidden /></span>
+            <h3 className="mt-5 text-lg">{title}</h3>
+            <p className="mt-2 text-[15px] text-mute">{text}</p>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function StartNow() {
+  const { user } = useAuth()
+  return (
+    <section data-dots="start" className="border-t border-line-soft" aria-labelledby="start">
+      <div className="mx-auto grid max-w-[84rem] items-center gap-6 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:px-12 lg:py-28">
+        <Reveal>
+          <SectionLabel n={7}>Start</SectionLabel>
+          <h2 id="start" className="silver text-[2.6rem] sm:text-6xl">Your first lesson takes ten minutes.</h2>
+          <p className="mt-5 max-w-md text-lg text-mute">Create a free account, pick a track and start with the attack. The defence comes right after.</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Button size="lg" to={user ? '/dashboard' : '/register'}>{user ? 'Go to your dashboard' : 'Create a free account'} <ArrowRight size={18} aria-hidden /></Button>
+            <Button size="lg" variant="secondary" to="/courses" icon={BookOpen}>Browse courses</Button>
+          </div>
+        </Reveal>
+        <Stage className="h-64 sm:h-80 lg:h-[24rem]" />
+      </div>
+    </section>
+  )
+}
+
 export default function Landing() {
   useDocumentTitle()
   const categories = useApi('/categories')
+  const root = useRef(null)
+  useDotSections(root)
 
   return (
-    <div className="overflow-x-clip">
+    <div ref={root} className="overflow-x-clip">
       <Hero />
       <Facts categories={categories} />
       <Tracks categories={categories} />
-      <section className="relative border-y border-line-soft bg-deep/60 py-24 lg:py-32" aria-labelledby="sides">
+      <section data-dots="sides" className="relative border-y border-line-soft py-24 lg:py-32" aria-labelledby="sides">
         <div className="mx-auto max-w-[84rem] px-5 sm:px-8 lg:px-12">
-          <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-x-16 gap-y-5">
-            <h2 id="sides" className="silver text-[2.6rem] sm:text-6xl">One problem.<br />Two perspectives.</h2>
-            <p className="max-w-sm text-lg text-mute">Choose a topic, then switch between Attack and Defend to see what changes in the code.</p>
-          </Reveal>
+          <div className="mb-6 grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+            <Reveal>
+              <SectionLabel n={2}>Attack and defend</SectionLabel>
+              <h2 id="sides" className="silver text-[2.6rem] sm:text-6xl">One problem.<br />Two perspectives.</h2>
+              <p className="mt-5 max-w-md text-lg text-mute">Choose a topic, then switch between Attack and Defend. Watch the lock: the attack breaks it open, the fix closes it.</p>
+            </Reveal>
+            <Stage className="h-56 sm:h-64 lg:h-[19rem]" />
+          </div>
           <TwoSides />
         </div>
       </section>
+      <Features />
       <HowItWorks />
       <TopLearners />
       <CheckCertificate />
+      <StartNow />
     </div>
   )
 }

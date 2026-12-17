@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, GraduationCap, PenSquare } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -9,6 +9,7 @@ import { landingPath } from '../components/guards'
 import { Button, Field, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../lib/api'
+import { setDotScene } from '../lib/dotScene'
 import { useDocumentTitle } from '../lib/hooks'
 
 const loginSchema = z.object({
@@ -60,6 +61,12 @@ const SIDES = [
  */
 function AuthFrame({ title, subtitle, children, footer }) {
   const [side, setSide] = useState('defend')
+  const stage = useRef(null)
+  // The 3D padlock sits above this column and takes the colour of the side being pointed at.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 1024px)').matches
+    setDotScene(wide ? { shape: 'lock-closed', anchor: stage.current, scale: 1.05, tone: side } : { shape: 'lock-closed', x: 0, y: 0.5, scale: 0.6, opacity: 0.45, tone: side })
+  }, [side])
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:py-4">
       <div className="panel mx-auto w-full max-w-[30rem] overflow-hidden">
@@ -72,10 +79,8 @@ function AuthFrame({ title, subtitle, children, footer }) {
         </div>
       </div>
       <div className="relative hidden lg:block" aria-hidden>
-        <div className="auth-core">
-          {['defend', 'attack'].map((s) => <img key={s} src={`/art/core-${s}.webp`} alt="" className={s === side ? 'opacity-100' : 'opacity-0'} width="1000" height="1000" />)}
-        </div>
-        <div className="relative pt-[19rem] xl:pt-[22rem]">
+        <div ref={stage} className="h-[17rem] xl:h-[20rem]" />
+        <div className="relative">
           <p className="silver font-display text-[2.6rem] leading-[1.04] font-medium tracking-[-0.03em] xl:text-5xl">Two sides to every lesson.</p>
           <ul className="mt-8 grid grid-cols-2 gap-6">
             {SIDES.map((s) => (
