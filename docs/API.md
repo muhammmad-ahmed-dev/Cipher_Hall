@@ -4,7 +4,7 @@
 - **Interactive docs (Swagger / OpenAPI 3):** `/api/docs`; raw JSON at `/api/docs-json`
 - **Postman collection:** [postman/CipherHall.postman_collection.json](postman/CipherHall.postman_collection.json) (63 requests, 110 assertions)
 
-48 endpoints in 9 groups. Every response is JSON; uploads use `multipart/form-data`.
+52 endpoints in 10 groups. Every response is JSON; uploads use `multipart/form-data`.
 
 ## Conventions
 
@@ -81,6 +81,7 @@ Password rule (register, change-password): 8–72 characters with upper and lowe
 | DELETE | `/courses/:id` | owner or ADMIN | – | 204 | 403; 404; 409 has enrolled students (admin only) |
 | POST | `/courses/:id/thumbnail` | owner or ADMIN | multipart `file` | 201 `{ thumbnailUrl }` | 400 file rules; 403 |
 | POST | `/courses/:id/submit` | owner or ADMIN | – | 200 `{ status: PENDING_REVIEW }` | 400 wrong status or no lessons |
+| GET | `/admin/courses` | ADMIN | `search?` (title or instructor), `status?`, `page`, `limit` | 200 every course from every instructor, any status, paginated | 400 bad status; 403 |
 | GET | `/admin/courses/pending` | ADMIN | – | 200 review queue | 403 |
 | PATCH | `/courses/:id/review` | ADMIN | `decision` (`APPROVE`/`REJECT`), `note` (required to reject) | 200 `{ status }` | 400 not pending, missing note |
 
@@ -102,6 +103,16 @@ Course lifecycle: `DRAFT` → submit → `PENDING_REVIEW` → approve → `PUBLI
 | PUT | `/lessons/:id/quiz` | owner or ADMIN | `passingScore` (1–100), `questions` (1–30, each 2–6 options and a `correctIndex`) | 200 quiz (replaces the old one) | 400 `correctIndex` out of range |
 
 Lesson section HTML is sanitized on the server before it is stored (scripts, event handlers and `javascript:` URLs are removed).
+
+### Student management
+
+| Method | Path | Auth | Params / body | Success | Errors |
+|---|---|---|---|---|---|
+| GET | `/courses/:id/students` | owner or ADMIN | – | 200 `{ course, students }`, each with progress, quiz average, last activity and certificate code | 403 another instructor's course or a student; 404 |
+| DELETE | `/courses/:id/students/:userId` | owner or ADMIN | – | 204; the learner is notified | 403; 404 not enrolled |
+| GET | `/users/:id/learning` | ADMIN | – | 200 `{ user, enrollments, certificates, achievements, quiz }` | 403; 404 |
+
+Unenrolling deletes the enrollment and the learner's lesson progress in that course, so a later enrollment starts from the first lesson. Certificates already issued, quiz history and the XP ledger are kept as records. Finishing the course again returns the same certificate and pays no second course bonus.
 
 ### Certificates and gamification
 

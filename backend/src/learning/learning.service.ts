@@ -235,6 +235,7 @@ export class LearningService {
       );
       let certificateCode: string | null = null;
       let courseCompleted = false;
+      let firstCertificate = false;
       if (done >= total) {
         const updated = await em.query(
           'UPDATE enrollments SET completed_at = now() WHERE user_id = $1 AND course_id = $2 AND completed_at IS NULL RETURNING id',
@@ -242,10 +243,11 @@ export class LearningService {
         );
         if (updated.length) {
           courseCompleted = true;
-          certificateCode = await this.issueCertificate(em, user.id, courseId);
+          ({ code: certificateCode, isNew: firstCertificate } = await this.issueCertificate(em, user.id, courseId));
         }
       }
-      const xp = (firstTime ? LESSON_XP : 0) + (courseCompleted ? COURSE_XP : 0);
+      // Finishing a course again after being unenrolled keeps the first certificate and pays no second course bonus.
+      const xp = (firstTime ? LESSON_XP : 0) + (firstCertificate ? COURSE_XP : 0);
       const reward = await this.gamification.reward(user.id, xp, courseCompleted ? 'Course completed' : 'Lesson completed', em);
       return { firstTime, total, done, courseCompleted, certificateCode, reward };
     });
@@ -273,15 +275,16 @@ export class LearningService {
     };
   }
 
-  private async issueCertificate(em: EntityManager, userId: string, courseId: string): Promise<string> {
+  /** Issues the course certificate, or returns the one already issued (isNew tells which). */
+  private async issueCertificate(em: EntityManager, userId: string, courseId: string): Promise<{ code: string; isNew: boolean }> {
     const code = `CH-${randomBytes(2).toString('hex').toUpperCase()}-${randomBytes(2).toString('hex').toUpperCase()}`;
     const [row] = await em.query(
       `INSERT INTO certificates (user_id, course_id, verification_code) VALUES ($1, $2, $3)
        ON CONFLICT (user_id, course_id) DO UPDATE SET user_id = EXCLUDED.user_id
-       RETURNING verification_code`,
+       RETURNING verification_code, (xmax = 0) AS inserted`,
       [userId, courseId, code],
     );
-    return row.verification_code;
+    return { code: row.verification_code, isNew: row.inserted };
   }
 
   // ================= quizzes =================
