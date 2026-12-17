@@ -332,9 +332,12 @@ export function Layout() {
         Skip to content
       </a>
       <header
+        data-theme={landing ? 'light' : undefined}
         className={cx(
-          'no-print sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-500',
-          scrolled || drawer || immersive ? 'border-line-soft bg-ink/80 backdrop-blur-xl' : 'border-transparent bg-transparent',
+          'no-print sticky top-0 z-30 border-b transition-[background-color,border-color] duration-500',
+          landing
+            ? cx('bg-ink', scrolled || drawer ? 'border-line' : 'border-transparent')
+            : scrolled || drawer || immersive ? 'border-line-soft bg-ink/85 backdrop-blur-md' : 'border-transparent bg-transparent',
         )}
       >
         <div className={cx('flex h-16 items-center gap-2 px-3 min-[360px]:px-4 sm:gap-4 sm:px-6', !user && 'mx-auto max-w-[84rem] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-12')}>
@@ -434,9 +437,9 @@ export function Layout() {
           >
             <motion.div
               key={pageKey(location.pathname)}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE }, transitionEnd: { transform: 'none' } }}
-              exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease: 'easeIn' } }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE }, transitionEnd: { transform: 'none' } }}
+              exit={{ opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } }}
             >
               <Suspense fallback={<Spinner />}>
                 {location.pathname === '/' || location.pathname.startsWith('/learn/') ? (
