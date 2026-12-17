@@ -53,7 +53,14 @@ export function AuthProvider({ children }) {
       ready,
       refresh,
       login: (email, password) => start('/auth/login', { email, password }),
-      register: (payload) => start('/auth/register', payload),
+      // With email on, sign-up returns { verificationRequired, email } and no token yet.
+      register: async (payload) => {
+        const { data } = await api.post('/auth/register', payload)
+        if (data.verificationRequired) return data
+        tokenStore.set(data.accessToken)
+        return (await refresh()) ?? data.user
+      },
+      verifyEmail: (email, code) => start('/auth/verify-email', { email, code }),
       logout: () => {
         tokenStore.clear()
         // One transition for both updates, so the page being left never renders "signed out"

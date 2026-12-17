@@ -28,6 +28,10 @@ export class User {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
+  /** False only between signing up and entering the emailed code (when email is configured). */
+  @Column({ name: 'email_verified', type: 'boolean', default: true })
+  emailVerified: boolean;
+
   @Column({ type: 'int', default: 0 })
   xp: number;
 

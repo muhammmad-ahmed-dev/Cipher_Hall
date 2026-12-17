@@ -58,3 +58,25 @@ export class ChangePasswordDto {
   @Matches(STRONG_PASSWORD, { message: PASSWORD_MESSAGE })
   newPassword: string;
 }
+
+export class EmailDto {
+  @ApiProperty({ example: 'ayesha@example.com' })
+  @Transform(lower)
+  @IsEmail({}, { message: 'Enter a valid email address' })
+  @MaxLength(255)
+  email: string;
+}
+
+export class VerifyEmailDto extends EmailDto {
+  @ApiProperty({ example: '482915', description: 'The 6-digit code from the email' })
+  @Transform(trim)
+  @Matches(/^\d{6}$/, { message: 'Enter the 6-digit code from the email' })
+  code: string;
+}
+
+export class ResetPasswordDto extends VerifyEmailDto {
+  @ApiProperty({ example: 'NewSecure@123' })
+  @IsString()
+  @Matches(STRONG_PASSWORD, { message: PASSWORD_MESSAGE })
+  newPassword: string;
+}

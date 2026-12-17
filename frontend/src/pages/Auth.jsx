@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, GraduationCap, PenSquare } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -10,7 +10,7 @@ import { landingPath } from '../components/guards'
 import { Mark, Pill } from '../components/marks'
 import { Button, EASE, Field, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
-import { errorMessage } from '../lib/api'
+import { api, errorMessage } from '../lib/api'
 import { useDocumentTitle } from '../lib/hooks'
 
 const loginSchema = z.object({
@@ -132,6 +132,8 @@ export function Login() {
       navigate(landingPath(user, next), { replace: true })
     } catch (err) {
       toast.error(errorMessage(err, 'Sign-in failed. Try again.'))
+      // 403 here means the email is not confirmed yet; the server just sent a new code.
+      if (err?.response?.status === 403) navigate(`/verify-email?email=${encodeURIComponent(email)}${next ? `&next=${encodeURIComponent(next)}` : ''}`)
     }
   }
 
@@ -149,6 +151,7 @@ export function Login() {
         <Field label="Password" htmlFor="password" error={errors.password?.message}>
           <PasswordInput id="password" autoComplete="current-password" registration={register('password')} invalid={Boolean(errors.password)} />
         </Field>
+        <p className="-mt-2 text-right text-sm"><Link to="/forgot-password" className="text-mute hover:text-paper">Forgot your password?</Link></p>
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Sign in</Button>
       </form>
       <div className="mt-8 border-t border-line-soft pt-5">
@@ -187,6 +190,11 @@ export function Register() {
   const onSubmit = async (values) => {
     try {
       const user = await signUp(values)
+      if (user.verificationRequired) {
+        toast.success('Account created. Check your email for the code.')
+        navigate(`/verify-email?email=${encodeURIComponent(user.email)}`, { replace: true })
+        return
+      }
       toast.success('Account created. Welcome to CipherHall!')
       navigate(user.role === 'INSTRUCTOR' ? '/studio' : '/dashboard', { replace: true })
     } catch (err) {
@@ -239,6 +247,135 @@ export function Register() {
         {role === 'INSTRUCTOR' && <p className="text-sm text-mute">Instructor courses go live after an administrator reviews them.</p>}
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Create account</Button>
       </form>
+    </AuthFrame>
+  )
+}
+
+const codeSchema = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from the email')
+
+/** Sends a new code at most once a minute; the button counts down meanwhile. */
+function ResendButton({ path, email }) {
+  const [wait, setWait] = useState(0)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!wait) return
+    const t = setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
+  const resend = async () => {
+    setBusy(true)
+    try {
+      await api.post(path, { email })
+      toast.success('A new code is on its way')
+      setWait(60)
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Button variant="ghost" size="sm" onClick={resend} disabled={!email || wait > 0} loading={busy}>
+      {wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'}
+    </Button>
+  )
+}
+
+export function VerifyEmail() {
+  useDocumentTitle('Confirm your email')
+  const { verifyEmail } = useAuth()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const email = params.get('email') ?? ''
+  const next = params.get('next')
+  const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(z.object({ code: codeSchema })) })
+  const { errors, isSubmitting } = formState
+
+  const onSubmit = async ({ code }) => {
+    try {
+      const user = await verifyEmail(email, code)
+      toast.success(`Email confirmed. Welcome, ${user.fullName.split(' ')[0]}!`)
+      navigate(landingPath(user, next), { replace: true })
+    } catch (err) {
+      toast.error(errorMessage(err, 'That code did not work. Try again.'))
+    }
+  }
+
+  return (
+    <AuthFrame
+      pill="One more step"
+      title="Confirm your email"
+      subtitle={email ? <>We sent a 6-digit code to <span className="font-medium text-paper">{email}</span>. It works for 15 minutes.</> : 'Sign in again to get a code.'}
+      footer={<>Wrong email? <Link to="/register" className="text-accent-hi hover:text-paper">Create the account again</Link></>}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <Field label="Code" htmlFor="code" error={errors.code?.message} hint="Check your spam folder if it has not arrived in a minute.">
+          <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus aria-invalid={Boolean(errors.code)} className="field text-center font-mono text-2xl tracking-[0.5em]" {...register('code')} />
+        </Field>
+        <Button type="submit" size="lg" className="w-full" loading={isSubmitting} disabled={!email}>Confirm and continue</Button>
+      </form>
+      <div className="mt-4 flex justify-center"><ResendButton path="/auth/resend-code" email={email} /></div>
+    </AuthFrame>
+  )
+}
+
+const resetSchema = z.object({ code: codeSchema, newPassword: registerSchema.shape.password })
+
+export function ForgotPassword() {
+  useDocumentTitle('Reset your password')
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const emailForm = useForm({ resolver: zodResolver(z.object({ email: loginSchema.shape.email })) })
+  const resetForm = useForm({ resolver: zodResolver(resetSchema) })
+
+  const requestCode = async ({ email: address }) => {
+    try {
+      await api.post('/auth/forgot-password', { email: address })
+      setEmail(address.trim().toLowerCase())
+      toast.success('If that email has an account, a code is on its way')
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+
+  const reset = async (values) => {
+    try {
+      const { data } = await api.post('/auth/reset-password', { email, ...values })
+      toast.success(data.message)
+      navigate('/login', { replace: true })
+    } catch (err) {
+      toast.error(errorMessage(err, 'That code did not work. Try again.'))
+    }
+  }
+
+  return (
+    <AuthFrame
+      pill="Account help"
+      title="Reset your password"
+      subtitle={email ? <>Enter the code we sent to <span className="font-medium text-paper">{email}</span> and choose a new password.</> : 'Enter your account email and we will send you a 6-digit code.'}
+      footer={<>Remembered it? <Link to="/login" className="text-accent-hi hover:text-paper">Sign in</Link></>}
+    >
+      {!email ? (
+        <form onSubmit={emailForm.handleSubmit(requestCode)} className="space-y-5" noValidate>
+          <Field label="Email" htmlFor="email" error={emailForm.formState.errors.email?.message}>
+            <input id="email" type="email" autoComplete="email" autoFocus aria-invalid={Boolean(emailForm.formState.errors.email)} className="field" {...emailForm.register('email')} />
+          </Field>
+          <Button type="submit" size="lg" className="w-full" loading={emailForm.formState.isSubmitting}>Send the code</Button>
+        </form>
+      ) : (
+        <>
+          <form onSubmit={resetForm.handleSubmit(reset)} className="space-y-5" noValidate>
+            <Field label="Code" htmlFor="code" error={resetForm.formState.errors.code?.message}>
+              <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus aria-invalid={Boolean(resetForm.formState.errors.code)} className="field text-center font-mono text-2xl tracking-[0.5em]" {...resetForm.register('code')} />
+            </Field>
+            <Field label="New password" htmlFor="newPassword" error={resetForm.formState.errors.newPassword?.message} hint="At least 8 characters with upper and lower case, a number and a symbol.">
+              <PasswordInput id="newPassword" autoComplete="new-password" registration={resetForm.register('newPassword')} invalid={Boolean(resetForm.formState.errors.newPassword)} />
+            </Field>
+            <Button type="submit" size="lg" className="w-full" loading={resetForm.formState.isSubmitting}>Set the new password</Button>
+          </form>
+          <div className="mt-4 flex justify-center"><ResendButton path="/auth/forgot-password" email={email} /></div>
+        </>
+      )}
     </AuthFrame>
   )
 }

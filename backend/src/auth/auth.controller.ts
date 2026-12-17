@@ -4,7 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public } from '../common/decorators.js';
 import type { AuthUser } from '../common/enums.js';
 import { UsersService } from '../users/users.service.js';
-import { ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto.js';
+import { ChangePasswordDto, EmailDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 
 @ApiTags('Auth')
@@ -30,6 +30,42 @@ export class AuthController {
   @ApiOperation({ summary: 'Sign in with email and password and receive a JWT' })
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('verify-email')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Confirm the email with the 6-digit code and receive a JWT' })
+  verifyEmail(@Body() dto: VerifyEmailDto) {
+    return this.auth.verifyEmail(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('resend-code')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Email a new sign-up code (same answer whether or not the account exists)' })
+  async resendCode(@Body() dto: EmailDto) {
+    await this.auth.resendCode(dto.email);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('forgot-password')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Email a password reset code (same answer whether or not the account exists)' })
+  async forgotPassword(@Body() dto: EmailDto) {
+    await this.auth.forgotPassword(dto.email);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('reset-password')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Set a new password with the emailed code' })
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.auth.resetPassword(dto);
   }
 
   @Get('me')

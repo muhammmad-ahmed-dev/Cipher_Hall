@@ -42,6 +42,12 @@ export class LearningService {
       link: '/studio',
     });
     const [first] = await this.db.query('SELECT id FROM lessons WHERE course_id = $1 ORDER BY position LIMIT 1', [courseId]);
+    await this.notifications.notify(user.id, {
+      type: 'ENROLLED',
+      title: 'You are enrolled',
+      message: `You joined "${access.title}". Your progress, quizzes and certificate are tracked from the first lesson.`,
+      link: first ? `/learn/${first.id}` : '/dashboard',
+    });
     return { enrolled: true, firstLessonId: first?.id ?? null };
   }
 

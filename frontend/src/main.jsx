@@ -33,6 +33,8 @@ const pages = {
 }
 const Login = lazy(() => pages.auth().then((m) => ({ default: m.Login })))
 const Register = lazy(() => pages.auth().then((m) => ({ default: m.Register })))
+const VerifyEmail = lazy(() => pages.auth().then((m) => ({ default: m.VerifyEmail })))
+const ForgotPassword = lazy(() => pages.auth().then((m) => ({ default: m.ForgotPassword })))
 const Catalog = lazy(pages.catalog)
 const CourseDetail = lazy(pages.course)
 const LessonPlayer = lazy(pages.lesson)
@@ -67,6 +69,8 @@ createRoot(document.getElementById('root')).render(
               <Route index element={<Landing />} />
               <Route path="login" element={<GuestOnly><Login /></GuestOnly>} />
               <Route path="register" element={<GuestOnly><Register /></GuestOnly>} />
+              <Route path="verify-email" element={<GuestOnly><VerifyEmail /></GuestOnly>} />
+              <Route path="forgot-password" element={<GuestOnly><ForgotPassword /></GuestOnly>} />
               <Route path="courses" element={<Catalog />} />
               <Route path="courses/:slug" element={<CourseDetail />} />
               <Route path="leaderboard" element={<Leaderboard />} />

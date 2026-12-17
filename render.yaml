@@ -34,6 +34,10 @@ services:
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
         value: cipherhall-media
+      - key: BREVO_API_KEY
+        sync: false # Brevo > SMTP & API > API keys. Turns on email codes and notification emails
+      - key: MAIL_FROM
+        sync: false # a sender address verified in Brevo
       - key: ANTHROPIC_API_KEY
         sync: false # optional: without it the tutor answers from lesson text
       - key: AI_TUTOR_MODEL

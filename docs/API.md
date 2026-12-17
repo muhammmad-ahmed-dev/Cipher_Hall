@@ -4,7 +4,7 @@
 - **Interactive docs (Swagger / OpenAPI 3):** `/api/docs`; raw JSON at `/api/docs-json`
 - **Postman collection:** [postman/CipherHall.postman_collection.json](postman/CipherHall.postman_collection.json) (63 requests, 110 assertions)
 
-52 endpoints in 10 groups. Every response is JSON; uploads use `multipart/form-data`.
+56 endpoints in 10 groups. Every response is JSON; uploads use `multipart/form-data`.
 
 ## Conventions
 
@@ -50,7 +50,11 @@ Every error, from any layer (validation, guards, services, database), has the sa
 | Method | Path | Auth | Body | Success | Errors |
 |---|---|---|---|---|---|
 | POST | `/auth/register` | Public | `fullName`, `email`, `password`, `role` (`STUDENT` or `INSTRUCTOR`) | 201 `{ accessToken, user }` | 400 validation or `role: ADMIN`; 409 email taken |
-| POST | `/auth/login` | Public | `email`, `password` | 200 `{ accessToken, user }` | 400 validation; 401 wrong credentials or suspended |
+| POST | `/auth/login` | Public | `email`, `password` | 200 `{ accessToken, user }` | 400 validation; 401 wrong credentials or suspended; 403 email not confirmed (a new code is emailed) |
+| POST | `/auth/verify-email` | Public | `email`, `code` (6 digits) | 200 `{ accessToken, user }` | 400 wrong or expired code (5 tries, 15 minutes) |
+| POST | `/auth/resend-code` | Public | `email` | 204 (same for unknown emails) | 429 |
+| POST | `/auth/forgot-password` | Public | `email` | 204, reset code emailed (same for unknown emails) | 429 |
+| POST | `/auth/reset-password` | Public | `email`, `code`, `newPassword` | 200 | 400 wrong code or weak password |
 | GET | `/auth/me` | Any | – | 200 user with level and XP | 401 |
 | POST | `/auth/change-password` | Any | `currentPassword`, `newPassword` | 200 | 400 wrong current password, same password, weak password |
 
@@ -101,6 +105,8 @@ Course lifecycle: `DRAFT` → submit → `PENDING_REVIEW` → approve → `PUBLI
 | PATCH | `/lessons/:id` | owner or ADMIN | any lesson field; `sections` replaces all | 200 | 400; 403; 404 |
 | DELETE | `/lessons/:id` | owner or ADMIN | – | 204 (remaining lessons renumbered) | 403; 404 |
 | PUT | `/lessons/:id/quiz` | owner or ADMIN | `passingScore` (1–100), `questions` (1–30, each 2–6 options and a `correctIndex`) | 200 quiz (replaces the old one) | 400 `correctIndex` out of range |
+
+With `BREVO_API_KEY` and `MAIL_FROM` set, `POST /auth/register` returns `{ verificationRequired: true, email }` instead of a token, and the account opens after `/auth/verify-email`. Codes are stored as SHA-256 hashes. Every notification except achievements and level-ups is also emailed. Without those variables (local development, CI) registration signs in at once and emails are only logged.
 
 Lesson section HTML is sanitized on the server before it is stored (scripts, event handlers and `javascript:` URLs are removed).
 

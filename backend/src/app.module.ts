@@ -17,6 +17,7 @@ import { ALL_ENTITIES } from './database/entities/index.js';
 import { GamificationModule } from './gamification/gamification.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LearningModule } from './learning/learning.module.js';
+import { MailModule } from './mail/mail.service.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -51,6 +52,7 @@ import { UsersModule } from './users/users.module.js';
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 120 }], skipIf: () => process.env.NODE_ENV === 'test' }),
 
     StorageModule,
+    MailModule,
     NotificationsModule,
     GamificationModule,
     AuthModule,

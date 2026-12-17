@@ -5,7 +5,7 @@
 -- =====================================================================
 
 -- Reset: drop only CipherHall's own objects (safe on a shared Supabase project)
-DROP TABLE IF EXISTS tutor_messages, notifications, xp_events, user_achievements, achievements,
+DROP TABLE IF EXISTS email_codes, tutor_messages, notifications, xp_events, user_achievements, achievements,
   certificates, reviews, attempt_answers, quiz_attempts, lesson_progress, enrollments,
   question_options, questions, quizzes, lesson_sections, lesson_objectives, lessons,
   course_tags, courses, tags, categories, users CASCADE;
@@ -38,6 +38,8 @@ CREATE TABLE users (
   bio              varchar(500),
   avatar_url       text,
   is_active        boolean      NOT NULL DEFAULT true,
+  -- false only between signing up and entering the emailed code (when email is configured)
+  email_verified   boolean      NOT NULL DEFAULT true,
   -- Cached gamification totals (ledger lives in xp_events; see report 9.4)
   xp               integer      NOT NULL DEFAULT 0 CHECK (xp >= 0),
   current_streak   integer      NOT NULL DEFAULT 0 CHECK (current_streak >= 0),
@@ -251,6 +253,18 @@ CREATE INDEX xp_events_user_idx ON xp_events (user_id, created_at DESC);
 -- =====================================================================
 -- NOTIFICATIONS & AI
 -- =====================================================================
+-- One-time 6-digit codes for email verification and password reset (stored hashed)
+CREATE TABLE email_codes (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose    varchar(10) NOT NULL CHECK (purpose IN ('VERIFY', 'RESET')),
+  code_hash  char(64) NOT NULL,
+  attempts   integer NOT NULL DEFAULT 0,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, purpose)
+);
+
 CREATE TABLE notifications (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    uuid         NOT NULL REFERENCES users(id) ON DELETE CASCADE,
