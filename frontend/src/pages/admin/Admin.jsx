@@ -228,7 +228,7 @@ function UsersTab() {
     <div>
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative min-w-[16rem] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-accent" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-accent-hi" aria-hidden />
           <label htmlFor="user-search" className="sr-only">Search users</label>
           <input
             id="user-search"

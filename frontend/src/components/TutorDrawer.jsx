@@ -176,7 +176,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
           placeholder="Ask about this lesson"
           className="field resize-none"
         />
-        <button type="submit" disabled={!question.trim() || asking} className="flex size-11 shrink-0 items-center justify-center self-end rounded-full bg-accent text-deep transition-[background-color,box-shadow] hover:bg-accent-hi hover:shadow-[0_0_24px_-4px_var(--accent)] disabled:opacity-40" aria-label="Send question">
+        <button type="submit" disabled={!question.trim() || asking} className="flex size-11 shrink-0 items-center justify-center self-end rounded-full bg-accent text-on-accent transition-[background-color,box-shadow] hover:bg-accent-hi hover:shadow-[0_0_24px_-4px_var(--accent)] disabled:opacity-40" aria-label="Send question">
           <Send className="size-4" />
         </button>
       </form>

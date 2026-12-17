@@ -44,7 +44,7 @@ function ClearanceCard({ user }) {
       </div>
       <div className="relative mt-6 flex items-center gap-3 rounded-[var(--radius-control)] border border-line-soft bg-deep/70 px-4 py-3">
         <motion.span animate={user.currentStreak ? { scale: [1, 1.15, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>
-          <Flame className={cx('size-6', user.currentStreak ? 'text-accent' : 'text-faint')} aria-hidden />
+          <Flame className={cx('size-6', user.currentStreak ? 'text-accent-hi' : 'text-faint')} aria-hidden />
         </motion.span>
         <div className="text-sm">
           <p className="font-medium">{user.currentStreak ? `${user.currentStreak}-day streak` : 'No active streak'}</p>
@@ -126,7 +126,7 @@ function Recommendations() {
     <section aria-labelledby="recs">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="recs" className="flex items-center gap-3 text-3xl"><Sparkles className="size-6 text-accent" aria-hidden />Recommended for you</h2>
+          <h2 id="recs" className="flex items-center gap-3 text-3xl"><Sparkles className="size-6 text-accent-hi" aria-hidden />Recommended for you</h2>
           <p className="mt-1 max-w-2xl text-[15px] text-mute">
             {d?.strategy === 'cold-start'
               ? 'Popular, beginner-friendly courses to start with. Recommendations become personal after your first enrollment.'
@@ -177,7 +177,7 @@ function Achievements({ list }) {
             <li key={a.code} className={cx('p-4', a.earnedAt ? 'panel' : 'rounded-[var(--radius-panel)] border border-dashed border-line opacity-60')}>
               <div className="flex items-center justify-between">
                 <span className={cx('size-11', a.earnedAt ? 'icon-disc' : 'flex items-center justify-center rounded-full bg-raised/60')}>
-                  <Icon className={cx('size-5', a.earnedAt ? 'text-accent' : 'text-faint')} aria-hidden />
+                  <Icon className={cx('size-5', a.earnedAt ? 'text-accent-hi' : 'text-faint')} aria-hidden />
                 </span>
                 {!a.earnedAt && <Lock className="size-4 text-faint" aria-label="Locked" />}
               </div>
@@ -226,7 +226,7 @@ export default function Dashboard() {
             { icon: Timer, label: 'Average quiz score', value: s.totals.avgQuizScore ?? 0, suffix: '%' },
           ].map(({ icon: Icon, label, value, suffix }) => (
             <div key={label} className="lit px-4 py-6 sm:px-6">
-              <dt className="flex items-center gap-2 text-sm text-mute"><Icon className="size-4 shrink-0 text-accent" aria-hidden />{label}</dt>
+              <dt className="flex items-center gap-2 text-sm text-mute"><Icon className="size-4 shrink-0 text-accent-hi" aria-hidden />{label}</dt>
               <dd className="mt-3 font-display text-[2.3rem] leading-none font-medium">
                 <AnimatedNumber value={value} />
                 {suffix && <span className="text-lg font-medium text-mute">{suffix}</span>}

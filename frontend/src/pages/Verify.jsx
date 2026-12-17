@@ -70,7 +70,7 @@ export default function Verify() {
   return (
     <div>
       <div className="no-print mx-auto max-w-2xl text-center">
-        <ShieldCheck className="mx-auto size-9 text-accent" strokeWidth={1.4} aria-hidden />
+        <ShieldCheck className="mx-auto size-9 text-accent-hi" strokeWidth={1.4} aria-hidden />
         <h1 className="silver mt-4 text-[2.4rem] sm:text-[3.4rem]">Verify a certificate</h1>
         <p className="mt-4 text-[17px] text-mute">Enter the code printed on the certificate, for example CH-1A2B-3C4D.</p>
         <form

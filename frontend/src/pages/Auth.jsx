@@ -7,7 +7,8 @@ import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { landingPath } from '../components/guards'
-import { Button, Field, cx } from '../components/ui'
+import { Mark, Pill } from '../components/marks'
+import { Button, EASE, Field, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../lib/api'
 import { useDocumentTitle } from '../lib/hooks'
@@ -76,42 +77,41 @@ function AuthLock({ side }) {
         <circle cx="60" cy="98" r="9" fill="var(--accent)" />
         <rect x="56" y="100" width="8" height="22" rx="4" fill="var(--accent)" />
       </svg>
-      <p className="mt-4 text-sm font-medium text-accent-hi">{open ? 'Unlocked by the attack' : 'Locked by the fix'}</p>
+      <p className="mt-3 text-sm font-medium text-accent-hi">{open ? 'Unlocked by the attack' : 'Locked by the fix'}</p>
     </div>
   )
 }
 
 /**
- * The form on the left; on wide screens the platform's two-sides promise on the right, where
- * pointing at either side lights the shield in its colour.
+ * The form on the left; on wide screens an ink panel with the platform's two-sides promise on the
+ * right, where pointing at the attack side springs the padlock open.
  */
-function AuthFrame({ title, subtitle, children, footer }) {
+function AuthFrame({ pill, title, subtitle, children, footer }) {
   const [side, setSide] = useState('defend')
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:py-4">
-      <div className="panel mx-auto w-full max-w-[30rem] overflow-hidden">
-        <div className="team-rule" aria-hidden />
-        <div className="p-6 sm:p-9">
-          <h1 className="silver text-[2.2rem] sm:text-[2.5rem]">{title}</h1>
-          <p className="mt-2 text-mute">{subtitle}</p>
-          <div className="mt-8">{children}</div>
-          <p className="mt-8 text-center text-[15px] text-mute">{footer}</p>
-        </div>
-      </div>
-      <div className="relative hidden lg:block" aria-hidden>
+    <div className="auth-grid">
+      <motion.div className="auth-card" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
+        <Pill>{pill}</Pill>
+        <h1 className="auth-title">{title}</h1>
+        <p className="mt-3 text-mute">{subtitle}</p>
+        <div className="mt-8">{children}</div>
+        <p className="mt-8 text-center text-[15px] text-mute">{footer}</p>
+      </motion.div>
+      <motion.div className="auth-side theme-dark" data-side={side} aria-hidden initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.12 }}>
+        <Pill>Two sides to every lesson</Pill>
         <AuthLock side={side} />
-        <div className="relative">
-          <p className="silver font-display text-[2.6rem] leading-[1.04] font-medium tracking-[-0.03em] xl:text-5xl">Two sides to every lesson.</p>
-          <ul className="mt-8 grid grid-cols-2 gap-6">
+        <div>
+          <p className="auth-side-title">See the attack. <Mark delay={0.7}>Write the fix.</Mark></p>
+          <ul className="mt-8 grid grid-cols-2 gap-4">
             {SIDES.map((s) => (
-              <li key={s.tone} data-side={s.tone} onMouseEnter={() => setSide(s.tone)} className="border-t border-accent/60 pt-4">
-                <span className="block font-display text-lg font-medium text-accent-hi">{s.title}</span>
+              <li key={s.tone} data-side={s.tone} onMouseEnter={() => setSide(s.tone)} onMouseLeave={() => setSide('defend')} className="auth-sidecard">
+                <span className="block text-lg font-semibold text-accent-hi">{s.title}</span>
                 <span className="mt-1.5 block text-[15px] text-mute">{s.text}</span>
               </li>
             ))}
           </ul>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }
@@ -137,6 +137,7 @@ export function Login() {
 
   return (
     <AuthFrame
+      pill="Welcome back"
       title="Sign in"
       subtitle="Pick up where you left off."
       footer={<>New to CipherHall? <Link to="/register" className="text-accent-hi hover:text-paper">Create an account</Link></>}
@@ -200,6 +201,7 @@ export function Register() {
 
   return (
     <AuthFrame
+      pill="Free account"
       title="Create your account"
       subtitle="Free, and your progress is saved from the first lesson."
       footer={<>Already have an account? <Link to="/login" className="text-accent-hi hover:text-paper">Sign in</Link></>}

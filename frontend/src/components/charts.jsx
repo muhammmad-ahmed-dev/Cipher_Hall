@@ -5,14 +5,14 @@ import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ReferenceLine
 import { EASE, cx } from './ui'
 
 /**
- * Chart palette on the panel surface (#081220), checked for colour-vision deficiencies, contrast
+ * Chart palette for the panel surface in both themes, checked for colour-vision deficiencies, contrast
  * and chroma. Red is left out on purpose: here it always means "attack" or "wrong".
  * Slots are assigned in this fixed order and follow the entity, never its rank.
  */
 export const SERIES = ['#12a4d9', '#cf8124', '#9a7bf5', '#35b58c']
-const SURFACE = '#081220'
-const GRID = '#1a1733'
-const AXIS = '#7c93ad'
+const SURFACE = 'var(--color-panel)'
+const GRID = 'var(--color-line-soft)'
+const AXIS = 'var(--color-faint)'
 const TICK = { fill: AXIS, fontSize: 12 }
 
 export function Legend({ items }) {
@@ -90,7 +90,7 @@ export function TrendChart({ data, xKey, series, height = 220, yDomain, yTicks, 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2c2650' }} tickFormatter={xFormatter} minTickGap={24} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} tickFormatter={xFormatter} minTickGap={24} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} allowDecimals={false} />
           {reference && (
             <ReferenceLine y={reference.y} stroke={AXIS} strokeDasharray="4 4" label={{ value: reference.label, position: 'insideTopRight', fill: AXIS, fontSize: 12 }} />
@@ -122,12 +122,12 @@ export function GroupedBars({ data, xKey, series, height = 260, yDomain, yTicks,
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: -18 }} barGap={2} barCategoryGap="28%">
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2c2650' }} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} tickFormatter={valueFormatter} width={56} />
           <Tooltip content={<ChartTooltip valueFormatter={valueFormatter} />} cursor={{ fill: 'rgba(112,191,255,0.07)' }} />
           {series.map((s, i) => (
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={SERIES[i]} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false}>
-              <LabelList dataKey={s.key} position="top" fill="#eef4fb" fontSize={12} formatter={valueFormatter} />
+              <LabelList dataKey={s.key} position="top" fill="var(--color-paper)" fontSize={12} formatter={valueFormatter} />
             </Bar>
           ))}
         </BarChart>

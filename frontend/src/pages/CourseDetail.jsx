@@ -37,7 +37,7 @@ function ReviewForm({ courseId, existing, onSaved }) {
       <div className="mt-3 flex gap-1" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setRating(n)} onMouseEnter={() => setHover(n)} className="rounded p-0.5">
-            <Star className={cx('size-7 transition-transform', n <= (hover || rating) ? 'scale-110 fill-accent text-accent' : 'text-line')} />
+            <Star className={cx('size-7 transition-transform', n <= (hover || rating) ? 'scale-110 fill-accent text-accent-hi' : 'text-line')} />
           </button>
         ))}
       </div>
@@ -161,7 +161,7 @@ export default function CourseDetail() {
               <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
                 {c.objectives.slice(0, 8).map((o, i) => (
                   <li key={i} className="flex gap-3 border-t border-line-soft py-3.5 text-[15px] text-paper/90">
-                    <Check className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
+                    <Check className="mt-1 size-4 shrink-0 text-accent-hi" aria-hidden />
                     {o}
                   </li>
                 ))}
@@ -210,7 +210,7 @@ export default function CourseDetail() {
         </div>
 
         <aside className="space-y-4" aria-labelledby="similar">
-          <h2 id="similar" className="flex items-center gap-2 text-xl"><Sparkles className="size-5 text-accent" aria-hidden />Similar courses</h2>
+          <h2 id="similar" className="flex items-center gap-2 text-xl"><Sparkles className="size-5 text-accent-hi" aria-hidden />Similar courses</h2>
           <p className="text-sm text-mute">Picked by comparing course content with TF-IDF similarity.</p>
           {similar.data?.map(({ course: s, similarity }) => (
             <CourseCard key={s.id} course={s}>

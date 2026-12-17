@@ -27,7 +27,7 @@ function XpChip({ item }) {
       transition={{ duration: 0.45, ease: EASE }}
       className="panel flex items-center gap-3 py-2.5 pr-5 pl-2.5"
     >
-      <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-accent px-2 font-display text-base font-bold text-deep">
+      <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-accent px-2 font-display text-base font-bold text-on-accent">
         <CountUp to={item.xp} />
       </span>
       <span className="leading-tight">
@@ -54,7 +54,7 @@ function AchievementCard({ a }) {
         transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.15 }}
         className="icon-disc size-11 shrink-0"
       >
-        <IconFor name={a.icon} className="size-5 text-accent" aria-hidden />
+        <IconFor name={a.icon} className="size-5 text-accent-hi" aria-hidden />
       </motion.span>
       <span className="leading-tight">
         <span className="block text-sm text-mute">Achievement unlocked</span>

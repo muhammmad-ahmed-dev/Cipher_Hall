@@ -158,7 +158,7 @@ export function QuizPanel({ lesson, onRewarded }) {
       <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 id="quiz-title" className="flex items-center gap-2.5 text-2xl"><ListChecks className="size-6 text-accent" aria-hidden />Check your understanding</h2>
+            <h2 id="quiz-title" className="flex items-center gap-2.5 text-2xl"><ListChecks className="size-6 text-accent-hi" aria-hidden />Check your understanding</h2>
             <p className="mt-1.5 text-[15px] text-mute">
               {summary.questionCount} {summary.questionCount === 1 ? 'question' : 'questions'}. You need {summary.passingScore}% to pass.
               {summary.bestScore != null && ` Your best score so far is ${summary.bestScore}%.`}
@@ -250,7 +250,7 @@ export function QuizPanel({ lesson, onRewarded }) {
                           <span
                             className={cx(
                               'flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-medium transition-colors',
-                              isCorrect ? 'border-defend bg-defend text-deep' : isWrongChoice ? 'border-attack bg-attack text-deep' : chosen ? 'border-ice bg-ice text-deep' : 'border-line text-mute group-hover:border-faint',
+                              isCorrect ? 'border-defend bg-defend text-ink' : isWrongChoice ? 'border-attack bg-attack text-ink' : chosen ? 'border-ice bg-ice text-ink' : 'border-line text-mute group-hover:border-faint',
                             )}
                             aria-hidden
                           >

@@ -173,7 +173,7 @@ function Palette({ onClose }) {
                   className={cx('relative flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-left', i === active ? 'text-paper' : 'text-mute')}
                 >
                   {i === active && <motion.span layoutId="palette-active" className="absolute inset-0 rounded-[var(--radius-control)] bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_20%,transparent),color-mix(in_oklab,var(--accent)_4%,transparent))]" transition={{ type: 'spring', stiffness: 600, damping: 45 }} />}
-                  <Icon className={cx('relative size-4 shrink-0', i === active && 'text-accent')} aria-hidden />
+                  <Icon className={cx('relative size-4 shrink-0', i === active && 'text-accent-hi')} aria-hidden />
                   <span className="relative min-w-0 flex-1">
                     <span className="block truncate text-[15px]">{item.label}</span>
                     {item.meta && <span className="block truncate text-xs text-faint">{item.meta}</span>}

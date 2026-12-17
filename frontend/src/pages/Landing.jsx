@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Bot, Check, Crosshair, 
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { iconFor } from '../components/brand'
+import { Mark, Pill, Up } from '../components/marks'
 import { Avatar, Skeleton, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { formatNumber } from '../lib/format'
@@ -32,27 +33,6 @@ function useSmoothScroll() {
       lenis.destroy()
     }
   }, [reduce])
-}
-
-/** Fades and lifts its content into place the first time it scrolls into view. */
-function Up({ as = 'div', delay = 0, y = 36, className, children, ...rest }) {
-  const Tag = motion[as]
-  return (
-    <Tag className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1, ease: EASE, delay }} {...rest}>
-      {children}
-    </Tag>
-  )
-}
-
-/** A yellow highlighter that sweeps across its words once they are on screen. */
-function Mark({ children, delay = 0.25 }) {
-  const ref = useRef(null)
-  const seen = useInView(ref, { once: true, margin: '0px 0px -12% 0px' })
-  return <mark ref={ref} className={cx('lp-mark', seen && 'is-in')} style={{ transitionDelay: `${delay}s` }}>{children}</mark>
-}
-
-function Pill({ children }) {
-  return <span className="lp-pill"><i aria-hidden />{children}</span>
 }
 
 /** A number that counts up the first time it is seen. */
@@ -306,20 +286,46 @@ function HeroDemo() {
   )
 }
 
+/**
+ * An ink section that arrives as a rounded panel inset from the page and opens out to the full
+ * width as it scrolls up. Only the background layer scales, so the content never re-wraps.
+ */
+function InkSection({ under = 'var(--lp-white)', className, children, ...rest }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.2'] })
+  const scaleX = useTransform(scrollYProgress, [0, 1], [0.92, 1])
+  const radius = useTransform(scrollYProgress, [0, 1], [48, 0])
+  return (
+    <section ref={ref} className={cx('lp-section is-ink theme-dark', className)} style={{ background: under }} {...rest}>
+      <motion.div className="lp-ink-sheet" style={reduce ? undefined : { scaleX, borderRadius: radius }} aria-hidden />
+      <div className="relative">{children}</div>
+    </section>
+  )
+}
+
+const list = { initial: 'hide', whileInView: 'show', viewport: { once: true, amount: 0.15 }, transition: { staggerChildren: 0.08, delayChildren: 0.1 } }
+const rise = { hide: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } } }
+
 /* ---- hero -------------------------------------------------------------------------------- */
 
 function Hero() {
   const { user } = useAuth()
-  const rise = { hide: { y: '108%' }, show: { y: '0%' } }
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, 110])
+  const copyFade = useTransform(scrollYProgress, [0, 0.8], [1, 0.15])
+  const artY = useTransform(scrollYProgress, [0, 1], [0, -70])
+  const lift = { hide: { y: '108%' }, show: { y: '0%' } }
   const fade = (delay) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease: EASE, delay } })
   return (
-    <section className="lp-hero" aria-labelledby="hero-title">
+    <section ref={ref} className="lp-hero" aria-labelledby="hero-title">
       <div className="lp-wrap lp-hero-grid">
-        <div>
+        <motion.div style={{ y: copyY, opacity: copyFade }}>
           <motion.div {...fade(0.05)}><Pill>Free, hands-on cybersecurity courses</Pill></motion.div>
           <motion.h1 id="hero-title" className="lp-h1" initial="hide" animate="show" transition={{ staggerChildren: 0.12, delayChildren: 0.15 }}>
-            <span className="word-mask"><motion.span className="block" variants={rise} transition={{ duration: 1, ease: EASE }}>See the attack.</motion.span></span>
-            <span className="word-mask"><motion.span className="block" variants={rise} transition={{ duration: 1, ease: EASE }}><Mark delay={0.9}>Write the fix.</Mark></motion.span></span>
+            <span className="word-mask"><motion.span className="block" variants={lift} transition={{ duration: 1, ease: EASE }}>See the attack.</motion.span></span>
+            <span className="word-mask"><motion.span className="block" variants={lift} transition={{ duration: 1, ease: EASE }}><Mark delay={0.9}>Write the fix.</Mark></motion.span></span>
           </motion.h1>
           <motion.p className="lp-lede mt-7" {...fade(0.4)}>
             CipherHall teaches security by doing it. Each lesson runs a real attack, explains why it works, then walks you through the fix, with an AI tutor beside you the whole way.
@@ -333,7 +339,8 @@ function Hero() {
               <li key={t}><span className="lp-tick"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>{t}</li>
             ))}
           </motion.ul>
-        </div>
+        </motion.div>
+        <motion.div style={{ y: artY }}>
         <motion.div className="lp-hero-art" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.3 }}>
           <div className="lp-hero-panel" aria-hidden />
           <HeroDemo />
@@ -343,6 +350,7 @@ function Hero() {
             <span className="lp-toast-score">9 / 10</span>
           </motion.div>
           <p className="lp-caption">Lesson content from the SQL injection, XSS and authentication courses.</p>
+        </motion.div>
         </motion.div>
       </div>
     </section>
@@ -505,7 +513,7 @@ function HowItWorks() {
   const list = useRef(null)
   const { scrollYProgress } = useScroll({ target: list, offset: ['start 0.65', 'end 0.6'] })
   return (
-    <section id="how" className="lp-section is-ink theme-dark" aria-labelledby="how-title">
+    <InkSection id="how" under="var(--lp-paper)" aria-labelledby="how-title">
       <div className="lp-wrap lp-how">
         <div className="lp-how-head">
           <Up><Pill>How it works</Pill></Up>
@@ -517,7 +525,7 @@ function HowItWorks() {
           {STEPS.map((s, i) => <Step key={s.title} step={s} i={i} />)}
         </ol>
       </div>
-    </section>
+    </InkSection>
   )
 }
 
@@ -653,9 +661,9 @@ function Leaders() {
     <>
       {leaders.error && <button type="button" className="lp-btn is-ghost mt-6" onClick={leaders.reload}>Retry loading the leaderboard</button>}
       {!leaders.error && !leaders.data && <div className="mt-6 space-y-3">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-11" />)}</div>}
-      <ol className="mt-5">
+      <motion.ol className="mt-5" key={leaders.data ? 'rows' : 'wait'} {...list}>
         {(leaders.data ?? []).map((u, i) => (
-          <li key={u.id} className="lp-leader">
+          <motion.li key={u.id} variants={rise} className="lp-leader">
             <span className={cx('w-6 text-lg font-bold tabular-nums', i === 0 ? 'text-accent' : 'text-faint')}>{u.rank}</span>
             <Avatar user={u} size="size-9" />
             <span className="min-w-0 flex-1">
@@ -664,16 +672,16 @@ function Leaders() {
             </span>
             {u.streak > 0 && <span className="hidden items-center gap-1 text-sm text-mute sm:flex"><Flame className="size-4 text-accent" aria-hidden />{u.streak}</span>}
             <span className="w-24 shrink-0 text-right font-semibold tabular-nums"><CountUp value={u.xp} /> <span className="text-sm font-normal text-mute">XP</span></span>
-          </li>
+          </motion.li>
         ))}
-      </ol>
+      </motion.ol>
     </>
   )
 }
 
 function Progress() {
   return (
-    <section className="lp-section is-ink theme-dark" aria-labelledby="progress">
+    <InkSection aria-labelledby="progress">
       <div className="lp-wrap">
         <Up><Pill>Your dashboard</Pill></Up>
         <Up as="h2" id="progress" className="lp-h2 mt-6">See your progress <Mark>at a glance.</Mark></Up>
@@ -704,7 +712,7 @@ function Progress() {
           </Up>
         </div>
       </div>
-    </section>
+    </InkSection>
   )
 }
 
@@ -766,11 +774,11 @@ function Faq() {
           <Up><Pill>Questions</Pill></Up>
           <Up as="h2" id="faq" className="lp-h2 mt-6">Questions learners <Mark>ask us.</Mark></Up>
         </div>
-        <Up as="ul" className="lp-faq" delay={0.1}>
+        <motion.ul className="lp-faq" {...list}>
           {FAQ.map(([q, a], i) => {
             const isOpen = open === i
             return (
-              <li key={q}>
+              <motion.li key={q} variants={rise}>
                 <button type="button" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? -1 : i)} className="lp-faq-q">
                   {q}
                   <span className={cx('lp-round', isOpen && 'is-on')}>{isOpen ? <Minus className="size-4" /> : <Plus className="size-4" />}</span>
@@ -782,10 +790,10 @@ function Faq() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </li>
+              </motion.li>
             )
           })}
-        </Up>
+        </motion.ul>
       </div>
     </section>
   )
@@ -795,7 +803,7 @@ function Final({ courses }) {
   const { user } = useAuth()
   const firsts = (courses.data?.items ?? []).filter((c) => c.level === 'BEGINNER').slice(0, 3)
   return (
-    <section className="lp-section is-ink theme-dark" aria-labelledby="start">
+    <InkSection aria-labelledby="start">
       <div className="lp-wrap grid items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div>
           <Up><Pill>Start today</Pill></Up>
@@ -809,9 +817,9 @@ function Final({ courses }) {
         <Up className="lp-panel" delay={0.1}>
           <h3 className="text-lg font-semibold">Good first courses</h3>
           {!courses.data && !courses.error && <div className="mt-5 space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>}
-          <ul className="mt-3">
+          <motion.ul className="mt-3" key={firsts.length} {...list}>
             {firsts.map((c) => (
-              <li key={c.id}>
+              <motion.li key={c.id} variants={rise}>
                 <Link to={`/courses/${c.slug}`} className="lp-course">
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{c.title}</span>
@@ -819,12 +827,12 @@ function Final({ courses }) {
                   </span>
                   <span className="lp-round"><ArrowRight className="size-4" aria-hidden /></span>
                 </Link>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </Up>
       </div>
-    </section>
+    </InkSection>
   )
 }
 

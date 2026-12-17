@@ -8,9 +8,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   PenSquare,
   Search,
   ShieldCheck,
+  Sun,
   Trophy,
   UserCog,
   X,
@@ -19,6 +21,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api, API_URL } from '../lib/api'
+import { useTheme } from '../lib/theme'
 import { roleLabel, timeAgo } from '../lib/format'
 import { Logo } from './brand'
 import { useCommandPalette } from './CommandPalette'
@@ -72,6 +75,28 @@ function Popover({ open, className, children }) {
   )
 }
 
+/** Light and night mode. The icon turns as it swaps. */
+function ThemeToggle() {
+  const [theme, setTheme] = useTheme()
+  const night = theme === 'dark'
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(night ? 'light' : 'dark')}
+      aria-pressed={night}
+      aria-label="Night mode"
+      title={night ? 'Switch to light mode' : 'Switch to night mode'}
+      className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-mute ring-1 ring-line ring-inset transition-colors hover:bg-raised hover:text-paper"
+    >
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={theme} initial={{ y: 18, rotate: -90, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -18, rotate: 90, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+          {night ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  )
+}
+
 function NotificationBell() {
   const [open, setOpen] = useState(false)
   const [data, setData] = useState({ items: [], unread: 0 })
@@ -116,7 +141,7 @@ function NotificationBell() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-deep ring-2 ring-ink"
+              className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent ring-2 ring-ink"
             >
               {data.unread > 9 ? '9+' : data.unread}
             </motion.span>
@@ -211,7 +236,7 @@ function SearchTrigger({ className }) {
       className={cx('group flex h-11 w-full max-w-md items-center gap-3 rounded-full bg-deep/60 px-4 text-left text-[15px] text-faint ring-1 ring-line-soft transition-[color,box-shadow] ring-inset hover:text-mute hover:ring-accent/45', className)}
       aria-label="Search courses (Ctrl+K)"
     >
-      <Search className="size-4 transition-colors group-hover:text-accent" aria-hidden />
+      <Search className="size-4 transition-colors group-hover:text-accent-hi" aria-hidden />
       <span className="flex-1 truncate">Search courses</span>
       <span className="kbd md:max-lg:hidden">{isMac ? '⌘' : 'Ctrl'}</span>
       <span className="kbd md:max-lg:hidden">K</span>
@@ -238,7 +263,7 @@ function SideNav({ onNavigate, id }) {
                 <span className="absolute inset-y-2.5 left-0 w-[2px] rounded-full bg-accent shadow-[0_0_14px_1px_var(--accent)]" />
               </motion.span>
             )}
-            <Icon className={cx('relative size-[18px] transition-[color,transform] duration-300 group-hover:translate-x-0.5', active ? 'text-accent' : 'group-hover:text-accent-hi')} aria-hidden />
+            <Icon className={cx('relative size-[18px] transition-[color,transform] duration-300 group-hover:translate-x-0.5', active ? 'text-accent-hi' : 'group-hover:text-accent-hi')} aria-hidden />
             <span className="relative">{label}</span>
           </NavLink>
         )
@@ -328,15 +353,14 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="ambient" aria-hidden />
-      <a href="#main" className="sr-only z-50 rounded bg-accent px-3 py-2 text-deep focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <a href="#main" className="sr-only z-50 rounded bg-accent px-3 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
       <header
-        data-theme={landing ? 'light' : undefined}
         className={cx(
           'no-print sticky top-0 z-30 border-b transition-[background-color,border-color] duration-500',
           landing
-            ? cx('bg-ink', scrolled || drawer ? 'border-line' : 'border-transparent')
+            ? cx('bg-[var(--lp-white)]', scrolled || drawer ? 'border-line' : 'border-transparent')
             : scrolled || drawer || immersive ? 'border-line-soft bg-ink/85 backdrop-blur-md' : 'border-transparent bg-transparent',
         )}
       >
@@ -352,6 +376,7 @@ export function Layout() {
               <div className="flex flex-1 justify-center"><SearchTrigger className="hidden md:flex" /></div>
               <div className="flex items-center gap-1.5 sm:gap-2.5">
                 {user.role === 'STUDENT' && <XpChip user={user} />}
+                <ThemeToggle />
                 <NotificationBell />
                 <AccountMenu />
               </div>
@@ -359,7 +384,8 @@ export function Layout() {
           ) : (
             <>
               <GuestNav />
-              <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
+              <div className="ml-auto flex items-center gap-1 sm:gap-2">
+                <ThemeToggle />
                 <Button variant="ghost" to="/login" className="px-3 sm:px-5">Sign in</Button>
                 <Button variant="secondary" to="/register" className="max-sm:hidden">Create account</Button>
                 <button aria-label="Toggle navigation" aria-expanded={drawer} onClick={() => setDrawer(!drawer)} className="flex size-11 items-center justify-center rounded-full text-paper hover:bg-raised/60 lg:hidden">

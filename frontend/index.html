@@ -4,7 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05040d" />
+    <meta name="theme-color" content="#f7f7f5" />
+    <script>
+      // Set the saved theme before the page paints, so night mode never flashes white.
+      try {
+        if (localStorage.getItem('cipherhall-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
     <meta name="description" content="CipherHall: hands-on cybersecurity courses with quizzes, an AI tutor in every lesson, and verifiable certificates." />
     <title>CipherHall: learn cybersecurity</title>
   </head>

@@ -45,7 +45,7 @@ function CodeBlock({ title, code, language }) {
     <div className="lit overflow-hidden rounded-[var(--radius-panel)] border border-line-soft bg-deep shadow-xl shadow-black/20">
       <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-panel/50 px-4 py-2">
         <span className="flex min-w-0 items-center gap-3 text-sm text-mute">
-          <Terminal className="size-4 shrink-0 text-accent" aria-hidden />
+          <Terminal className="size-4 shrink-0 text-accent-hi" aria-hidden />
           <span className="truncate">{title}</span>
           {language && <span className="rounded-md border border-line-soft px-1.5 font-mono text-[11px] text-faint">{language}</span>}
         </span>
@@ -300,7 +300,7 @@ export default function LessonPlayer() {
             exit={{ opacity: 0, y: 16, scale: 0.9 }}
             transition={{ duration: 0.25, ease: EASE }}
             onClick={() => setTutorOpen(true)}
-            className="fixed right-5 bottom-5 z-20 flex items-center gap-2 rounded-full bg-accent py-3 pr-5 pl-4 font-semibold text-deep shadow-[0_12px_40px_-8px_var(--accent)] transition-[background-color,box-shadow] hover:bg-accent-hi hover:shadow-[0_14px_50px_-4px_var(--accent)]"
+            className="fixed right-5 bottom-5 z-20 flex items-center gap-2 rounded-full bg-accent py-3 pr-5 pl-4 font-semibold text-on-accent shadow-[0_12px_40px_-8px_var(--accent)] transition-[background-color,box-shadow] hover:bg-accent-hi hover:shadow-[0_14px_50px_-4px_var(--accent)]"
           >
             <Bot className="size-5" aria-hidden />Ask the tutor
           </motion.button>

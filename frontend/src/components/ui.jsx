@@ -24,8 +24,9 @@ const SIZE = { sm: 'h-9 px-4 text-sm gap-1.5', md: 'h-11 px-5 text-[15px] gap-2'
 /** Button, or a router link styled as one when `to` is given. */
 export function Button({ variant = 'primary', size = 'md', to, href, loading, className, children, icon: Icon, ...props }) {
   const classes = cx(
-    'btn inline-flex shrink-0 items-center justify-center rounded-full whitespace-nowrap disabled:pointer-events-none disabled:opacity-45',
+    'btn inline-flex shrink-0 items-center justify-center rounded-xl whitespace-nowrap disabled:pointer-events-none disabled:opacity-45',
     BUTTON[variant],
+    variant === 'primary' && !Icon && !loading && 'btn-dot',
     SIZE[size],
     className,
   )
@@ -168,7 +169,7 @@ export function Stars({ value, size = 'size-4', className }) {
   return (
     <span className={cx('inline-flex', className)} aria-label={`${v.toFixed(1)} out of 5`} role="img">
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={cx(size, i <= Math.round(v) ? 'fill-accent text-accent' : 'text-line')} aria-hidden />
+        <Star key={i} className={cx(size, i <= Math.round(v) ? 'fill-accent text-accent-hi' : 'text-line')} aria-hidden />
       ))}
     </span>
   )
@@ -328,7 +329,7 @@ export function Tabs({ tabs, value, onChange }) {
             value === t.value ? 'text-paper' : 'text-mute hover:text-paper',
           )}
         >
-          {t.icon && <t.icon className={cx('relative size-4', value === t.value && 'text-accent')} aria-hidden />}
+          {t.icon && <t.icon className={cx('relative size-4', value === t.value && 'text-accent-hi')} aria-hidden />}
           <span className="relative">{t.label}</span>
           {t.count != null && <span className="relative rounded-full bg-raised px-2 text-xs text-mute">{t.count}</span>}
           {value === t.value && (

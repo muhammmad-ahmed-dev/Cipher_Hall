@@ -22,7 +22,7 @@ export function MissionMap({ lessons, currentId, linkable = true, onNavigate, co
               className={cx(
                 'relative flex items-center justify-center rounded-full border-2 font-display font-bold transition-colors',
                 compact ? 'size-6 text-[10px]' : 'size-8 text-xs',
-                l.completed ? 'border-accent bg-accent text-deep' : current ? 'border-accent bg-ink text-accent-hi' : 'border-line bg-ink text-faint',
+                l.completed ? 'border-accent bg-accent text-on-accent' : current ? 'border-accent bg-ink text-accent-hi' : 'border-line bg-ink text-faint',
               )}
             >
               {current && !l.completed && (

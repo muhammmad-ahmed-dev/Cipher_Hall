@@ -70,7 +70,7 @@ export default function Catalog() {
             update({ search: query.trim() })
           }}
         >
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-accent" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-accent-hi" aria-hidden />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by title, topic or tag" aria-label="Search courses" className="field h-12 rounded-full pl-11" />
         </form>
         <div className="flex gap-3">
@@ -93,12 +93,12 @@ export default function Catalog() {
             aria-pressed={category === c.slug}
             className={cx(
               'relative shrink-0 rounded-full px-4 py-2 text-sm whitespace-nowrap ring-1 ring-inset transition-[color,box-shadow]',
-              category === c.slug ? 'text-deep ring-transparent' : 'text-mute ring-line-soft hover:text-paper hover:ring-accent/50',
+              category === c.slug ? 'text-on-accent ring-transparent' : 'text-mute ring-line-soft hover:text-paper hover:ring-accent/50',
             )}
           >
             {category === c.slug && <motion.span layoutId="track-pill" className="absolute inset-0 rounded-full bg-accent shadow-[0_0_26px_-6px_var(--accent)]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
             <span className="relative font-medium">{c.name}</span>
-            {c.courseCount != null && <span className={cx('relative ml-1.5', category === c.slug ? 'text-deep/60' : 'text-faint')}>{c.courseCount}</span>}
+            {c.courseCount != null && <span className={cx('relative ml-1.5', category === c.slug ? 'text-on-accent/60' : 'text-faint')}>{c.courseCount}</span>}
           </button>
         ))}
       </div>

@@ -35,7 +35,7 @@ export function CourseCard({ course, progress, children }) {
     <article data-side={sideOf(course.category?.slug)} className="panel group relative flex flex-col overflow-hidden transition-[translate,box-shadow] duration-500 ease-[var(--ease-out-quint)] hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-28px_var(--accent)]">
       <CourseThumb course={course} className="aspect-[16/8.5]" />
       <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-deep/75 py-1 pr-2.5 pl-2 text-xs font-medium text-paper/90 ring-1 ring-accent/25 backdrop-blur">
-        <Icon className="size-3.5 text-accent" aria-hidden />
+        <Icon className="size-3.5 text-accent-hi" aria-hidden />
         {course.category?.name}
       </span>
       <div className="flex flex-1 flex-col p-5 pt-1">
