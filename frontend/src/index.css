@@ -3,9 +3,9 @@
 /*
  * CipherHall design system
  *
- * Clean, professional, modern: neutral near-black surfaces, white type, one cyan accent used sparingly,
- * and the 3D dot field (components/DotField.jsx) as the only showpiece. --accent is the identity colour:
- * cyan by default (defensive), rose inside data-side="attack" (offensive security). It is a registered colour, so switching
+ * Red team, blue team: near-black surfaces, white type set wide (Mona Sans at 125% width for display),
+ * and the 3D dot field (components/DotField.jsx) as the one showpiece. --accent is the identity colour:
+ * blue team cyan by default (defensive), red team inside data-side="attack" (offensive). It is a registered colour, so switching
  * sides fades the whole interface from one to the other.
  *
  * --color-defend and --color-attack stay fixed: they mean "right / safe" and "wrong / hostile"
@@ -22,16 +22,16 @@
   --accent-deep: #0891b2;
 }
 [data-side="attack"] {
-  --accent: #fb7185;
-  --accent-hi: #fecdd3;
-  --accent-deep: #e11d48;
+  --accent: #ff4d5e;
+  --accent-hi: #ffb3bb;
+  --accent-deep: #d61f3c;
 }
 :root,
 [data-side] { transition: --accent 0.8s ease, --accent-hi 0.8s ease, --accent-deep 0.8s ease; }
 
 @theme {
-  --color-deep: #050506;
-  --color-ink: #09090b;
+  --color-deep: #040507;
+  --color-ink: #07080b;
   --color-panel: #111114;
   --color-raised: #1a1a1f;
   --color-line: #2a2a31;
@@ -42,8 +42,8 @@
 
   --color-defend: #22d3ee;
   --color-defend-hi: #a5f3fc;
-  --color-attack: #fb7185;
-  --color-attack-hi: #fecdd3;
+  --color-attack: #ff4d5e;
+  --color-attack-hi: #ffb3bb;
 
   --color-ice: #93c5fd;
   --color-pass: #34d399;
@@ -98,7 +98,7 @@
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
-  h1 { line-height: 1.04; letter-spacing: -0.032em; }
+  h1 { line-height: 1.04; letter-spacing: -0.032em; font-stretch: 112%; }
   h3, h4 { letter-spacing: -0.012em; line-height: 1.25; }
   p { text-wrap: pretty; }
   ::selection { background: color-mix(in oklab, var(--accent) 38%, transparent); }
@@ -270,38 +270,111 @@
   .lesson-prose td { @apply border-b border-line-soft px-3 py-2 align-top; }
   .lesson-prose img { @apply max-w-full rounded-xl; }
 
-  /* ---- hero: copy on the left, the 3D dot shield on the right ------------------------------ */
-  .hero { position: relative; isolation: isolate; margin-top: -4rem; padding-top: 4rem; min-height: min(100svh, 62rem); display: flex; align-items: center; }
-  /* A soft shade behind the copy only, so the dots stay bright on the right. */
-  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse 55% 65% at 22% 50%, rgb(9 9 11 / 0.7), transparent 72%), linear-gradient(to top, var(--color-ink), transparent 18%); }
-  .hero-stage { height: clamp(19rem, 88vw, 30rem); }
-  @media (min-width: 1024px) { .hero-stage { height: min(42rem, 76svh); } }
-  .hero-line { display: block; cursor: default; color: var(--color-paper); transition: color 0.6s; }
-  .hero-line.is-dim { color: #52525b; }
-  .hero-switch { position: absolute; z-index: 2; isolation: isolate; bottom: 0; left: 50%; translate: -50% 0; display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 99px;
-    background: color-mix(in oklab, var(--color-deep) 78%, transparent); box-shadow: inset 0 0 0 1px var(--color-line); backdrop-filter: blur(10px); }
+  /* ---- landing ---------------------------------------------------------------------------- */
+  /* Display type: Mona Sans at full width, heavy and tight. */
+  .display { font-stretch: 125%; font-weight: 780; letter-spacing: -0.045em; line-height: 0.95; }
 
-  .section-label { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.4rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-mute); }
-  .section-label span { color: var(--accent); }
-  .section-label::after { content: ""; height: 1px; width: 3rem; background: var(--color-line); }
-
-
-  /* Feature cards lift toward the reader and their edge lights up. */
-  .feature-card { transition: translate 0.45s var(--ease-out-quint), box-shadow 0.45s; }
-  @media (hover: hover) {
-    .feature-card:hover { translate: 0 -4px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.12); }
+  /* Hero: the split shield fills the screen; "Break it." sits over its red half, "Fix it." over the blue. */
+  .hero { position: relative; isolation: isolate; margin-top: -4rem; min-height: max(100svh, 40rem); display: grid; place-items: center; overflow: clip; }
+  .hero-stage { position: absolute; inset: 4rem 0 0; }
+  .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; z-index: -1; pointer-events: none; background: linear-gradient(transparent, var(--color-ink)); }
+  .hero-copy { position: relative; width: 100%; max-width: 90rem; padding: 8rem 1.25rem 7rem; text-align: center; }
+  .hero-title { display: grid; grid-template-columns: 1fr; font-size: clamp(3.4rem, 15vw, 5rem); line-height: 0.92; }
+  .hero-line { display: block; cursor: default; transition: opacity 0.5s, color 0.5s, text-shadow 0.5s; text-shadow: 0 4px 40px rgb(0 0 0 / 0.6); }
+  .hero-line.is-lit { color: var(--accent-hi); text-shadow: 0 0 60px color-mix(in oklab, var(--accent) 55%, transparent); }
+  .hero-line.is-dim { opacity: 0.25; }
+  .hero-foot { position: relative; margin-top: clamp(2rem, 4vw, 3rem); }
+  .hero-foot::before { content: ""; position: absolute; inset: -3.5rem -3rem; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(7 8 11 / 0.9) 40%, transparent); }
+  .hero-lede { margin-inline: auto; max-width: 34rem; font-size: 1.125rem; line-height: 1.6; color: color-mix(in oklab, var(--color-paper) 80%, transparent); }
+  .hero-switch { position: absolute; bottom: 1.75rem; left: 50%; translate: -50% 0; isolation: isolate; display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 99px;
+    background: color-mix(in oklab, var(--color-deep) 72%, transparent); box-shadow: inset 0 0 0 1px var(--color-line); backdrop-filter: blur(10px); }
+  @media (min-width: 768px) {
+    .hero-title { grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 5vw, 5rem); font-size: clamp(3.6rem, 7.2vw, 8.5rem); }
+    .hero-title > :first-child { text-align: right; }
+    .hero-title > :last-child { text-align: left; }
   }
 
-  /* ---- landing sections ----------------------------------------------------------------- */
-  .track-row { display: flex; align-items: center; gap: 1.25rem; padding: 1.15rem 1rem; border-top: 1px solid var(--color-line-soft); border-radius: 0; }
-  li:last-child > .track-row { border-bottom: 1px solid var(--color-line-soft); }
-  .track-row::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: linear-gradient(90deg, var(--accent), transparent 80%); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease-out-quint); }
-  .track-row:hover::after, .track-row:focus-visible::after { transform: scaleX(1); }
-  .track-row .icon-disc { transition: box-shadow 0.4s; }
-  .track-row:hover .icon-disc { box-shadow: inset 0 0 0 1px var(--accent), 0 0 26px -4px var(--accent); }
+  /* A lesson, step by step: the object stays pinned while the steps scroll past. */
+  .story { position: relative; }
+  .story-pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; max-width: 84rem; margin-inline: auto; padding: 4.5rem 1.25rem 2rem; }
+  .story-stage { order: -1; min-height: 0; }
+  .story-copy { min-height: 19rem; }
+  .story-rail { display: flex; gap: 0.4rem; margin-block: 0.9rem 1.6rem; }
+  .story-rail li { flex: 1; }
+  .story-step { display: flex; width: 100%; flex-direction: column; gap: 0.55rem; text-align: left; font-size: 0.8125rem; color: var(--color-faint); transition: color 0.3s; }
+  .story-step > span:last-child { display: none; }
+  .story-bar { height: 3px; border-radius: 3px; background: var(--color-line); transition: background-color 0.4s, box-shadow 0.4s; }
+  .story-step.is-done .story-bar { background: color-mix(in oklab, var(--accent) 45%, var(--color-line)); }
+  .story-step.is-on { color: var(--color-paper); }
+  .story-step.is-on .story-bar { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+  .story-step:hover { color: var(--color-paper); }
+  .story-count { font-size: 0.875rem; color: var(--color-faint); font-variant-numeric: tabular-nums; }
+  .story-count span { color: var(--accent-hi); }
+  .story-title { margin-top: 0.6rem; font-size: clamp(2.3rem, 9vw, 3rem); }
+  .story-num { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; font-weight: 600; color: var(--accent-hi); box-shadow: inset 0 0 0 1px var(--color-line); }
+  @media (min-width: 1024px) {
+    .story-pin { grid-template-rows: none; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 3rem; padding: 5rem 3rem 3rem; }
+    .story-stage { order: 0; height: min(46rem, 84svh); }
+    .story-copy { min-height: 0; }
+    .story-rail { margin-block: 1.25rem 3.5rem; }
+    .story-step > span:last-child { display: block; }
+    .story-title { font-size: clamp(3rem, 4.6vw, 4.75rem); }
+  }
 
-  .horizon-cta { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(6rem, 12vw, 10rem); }
+  /* Bento: tiles of different sizes, each showing a working piece of the product. */
+  .bento { display: grid; gap: 1rem; }
+  .bento-tile { position: relative; isolation: isolate; overflow: hidden; border-radius: 22px; padding: 1.75rem; border: 1px solid var(--color-line-soft);
+    background: linear-gradient(rgb(255 255 255 / 0.03), transparent 45%), var(--color-panel); }
+  .bento-palette { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+    background: radial-gradient(40rem 22rem at 85% 110%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%), linear-gradient(rgb(255 255 255 / 0.03), transparent 45%), var(--color-panel); }
+  .palette { border-radius: 16px; background: color-mix(in oklab, var(--color-deep) 88%, transparent); box-shadow: 0 0 0 1px var(--color-line), 0 30px 80px -30px rgb(0 0 0 / 0.9), 0 0 80px -40px var(--accent); }
+  .mission { display: flex; align-items: center; margin-top: 1.75rem; }
+  .mission-node { position: relative; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 50%; font-size: 0.875rem; font-weight: 600; }
+  .mission-node + .mission-node { margin-left: auto; }
+  .mission-node + .mission-node::before { content: ""; position: absolute; right: 100%; top: 50%; width: 200%; height: 2px; background: var(--color-line); z-index: -1; }
+  .mission-node.is-done { color: var(--color-deep); background: var(--accent); }
+  .mission-node.is-done + .mission-node::before { background: var(--accent); }
+  .mission-node.is-now { color: var(--accent-hi); background: var(--color-deep); box-shadow: inset 0 0 0 2px var(--accent), 0 0 24px -4px var(--accent); }
+  .mission-node.is-next { color: var(--color-faint); background: var(--color-raised); }
+  @media (min-width: 768px) {
+    .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .bento-palette { grid-column: span 6; }
+    .bento-tutor, .bento-xp, .bento-quiz, .bento-map { grid-column: span 3; }
+  }
+  @media (min-width: 1024px) {
+    .bento-palette { grid-column: span 4; grid-row: span 2; padding: 2.25rem; }
+    .bento-tutor, .bento-xp { grid-column: span 2; }
+  }
+
+  /* Tracks: one line of large type per track. */
+  .track-index { border-top: 1px solid var(--color-line-soft); }
+  .track-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid var(--color-line-soft); }
+  .track-icon { width: 1.4rem; height: 1.4rem; color: var(--color-faint); transition: color 0.3s; }
+  .track-name { font-family: var(--font-display); font-stretch: 118%; font-weight: 650; font-size: clamp(1.25rem, 4.4vw, 2.25rem); letter-spacing: -0.035em; line-height: 1.1; transition: color 0.3s, translate 0.45s var(--ease-out-quint); }
+  .track-desc { display: none; }
+  .track-count { grid-column: 2; font-size: 0.875rem; color: var(--color-mute); }
+  .track-arrow { grid-row: 1; grid-column: 3; color: var(--color-faint); transition: color 0.3s, translate 0.45s var(--ease-out-quint); }
+  .track-line:hover .track-name, .track-line:focus-visible .track-name { color: var(--accent-hi); translate: 0.5rem 0; }
+  .track-line:hover .track-icon, .track-line:hover .track-arrow { color: var(--accent); }
+  .track-line:hover .track-arrow { translate: 3px -3px; }
+  [data-side="attack"] > .track-line .track-name { color: var(--accent-hi); }
+  @media (min-width: 1024px) {
+    .track-line { grid-template-columns: 2rem minmax(0, 1.15fr) minmax(0, 1fr) 7rem 1.5rem; column-gap: 1.75rem; padding-block: 1.35rem; }
+    .track-desc { display: block; font-size: 0.95rem; color: var(--color-mute); }
+    .track-count { grid-column: auto; text-align: right; }
+    .track-arrow { grid-row: auto; grid-column: auto; }
+  }
+
+  /* Scoreboard rows: XP as a bar measured against the leader. */
+  .score-row { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.85rem; border-top: 1px solid var(--color-line-soft); }
+  .score-bar { display: block; height: 4px; margin-top: 0.45rem; border-radius: 4px; background: var(--color-line-soft); overflow: hidden; }
+  .score-bar > span { display: block; height: 100%; border-radius: inherit; transform-origin: left; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); }
+
+  /* Closing scene: the split shield again, with the two lines over its halves. */
+  .final { position: relative; isolation: isolate; display: grid; place-items: center; min-height: max(92svh, 40rem); padding-block: 6rem; border-top: 1px solid var(--color-line-soft); overflow: clip; }
+  .final-stage { position: absolute; inset: 0; }
+  .final-title { display: grid; font-size: clamp(2.8rem, 11vw, 7.5rem); text-shadow: 0 4px 40px rgb(0 0 0 / 0.6); }
+  .final-title > span { color: var(--accent-hi); }
 
   /* ---- page scenes ---------------------------------------------------------------------- */
   .auth-core { position: absolute; top: -7rem; left: 50%; translate: -50% 0; width: min(40rem, 118%); aspect-ratio: 1; mix-blend-mode: screen; mask-image: linear-gradient(#000 46%, transparent 74%); }
