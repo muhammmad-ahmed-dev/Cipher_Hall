@@ -2,6 +2,8 @@
 
 Cybersecurity e-learning platform: React 19 + NestJS + PostgreSQL (Supabase), with an explainable AI course recommender and a lesson-grounded AI tutor. CS-301L full-stack lab project.
 
+**Live:** https://cipher-hall.vercel.app (API: https://cipherhall-api-vswy.onrender.com/api/docs). The free API server sleeps when idle, so the first request can take up to a minute.
+
 ## Demo accounts
 
 | Role | Email | Password |

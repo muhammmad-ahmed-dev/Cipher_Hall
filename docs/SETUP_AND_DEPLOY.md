@@ -57,6 +57,8 @@ Create the local database first if it does not exist: `createdb cipherhall` (or 
 
 ## 2. Production deployment
 
+**Live:** web app https://cipher-hall.vercel.app, API https://cipherhall-api-vswy.onrender.com/api (Swagger at `/api/docs`, health at `/api/health`). Database and storage are on Supabase.
+
 Do the steps in this order; each one needs a value from the one before.
 
 ### 2.1 Supabase (database and storage)

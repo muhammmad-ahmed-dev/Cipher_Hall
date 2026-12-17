@@ -1,6 +1,6 @@
 # CipherHall REST API
 
-- **Base URL:** `http://localhost:3000/api` locally, `https://<your-render-service>.onrender.com/api` in production
+- **Base URL:** `http://localhost:3000/api` locally, `https://cipherhall-api-vswy.onrender.com/api` in production (web app: https://cipher-hall.vercel.app)
 - **Interactive docs (Swagger / OpenAPI 3):** `/api/docs`; raw JSON at `/api/docs-json`
 - **Postman collection:** [postman/CipherHall.postman_collection.json](postman/CipherHall.postman_collection.json) (63 requests, 110 assertions)
 
