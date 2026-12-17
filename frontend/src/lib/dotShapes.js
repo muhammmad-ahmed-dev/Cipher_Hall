@@ -362,8 +362,9 @@ function fingerprint(out, start, count, r) {
       let x = Math.cos(t) * rad
       let y = Math.sin(t) * rad * 1.28 + 0.06
       if (y < -0.25) {
-        y = -0.25 - (y + 0.25) * 0.6
-        x *= 1.15
+        const below = -0.25 - y
+        y = -0.25 - below * 0.6
+        x *= 1 + below * 0.9
       }
       put(x, y, 0.32 - (x * x + y * y) * 0.32 + (r() - 0.5) * 0.015)
     }],

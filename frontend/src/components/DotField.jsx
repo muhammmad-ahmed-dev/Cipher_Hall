@@ -12,11 +12,12 @@ const VERT = `
 attribute vec3 aFrom;
 attribute vec3 aTo;
 attribute vec4 aRand;
-uniform float uMix, uTime, uAspect, uScale, uPx, uScatter, uFocal, uMouseOn;
+uniform float uMix, uTime, uAspect, uScale, uPx, uScatter, uFocal, uMouseOn, uSeam;
 uniform vec2 uOffset, uMouse;
 uniform mat3 uRot;
 varying float vAlpha;
 varying float vTone;
+varying float vSide;
 
 mat3 tilt(float x, float z) {
   float cx = cos(x), sx = sin(x), cz = cos(z), sz = sin(z);
@@ -56,6 +57,11 @@ void main() {
     }
   }
   float dust = kind > 0.5 && kind < 1.5 ? 1.0 : 0.0;
+  // Split mode: left of the object's centre line is the red team, right is the blue team, and the
+  // dots along the line itself flicker like a front line.
+  float sx = (v.x - uOffset.x) / max(uScale, 0.05);
+  vSide = smoothstep(-0.035, 0.035, sx);
+  float seam = uSeam * (1.0 - dust) * exp(-sx * sx / 0.0025) * (0.55 + 0.45 * sin(uTime * 9.0 + ph * 23.0));
   float w = 4.0 - v.z;
   vec2 ndc = vec2(v.x * uFocal / uAspect, v.y * uFocal) / w;
   vec2 d = ndc - uMouse;
@@ -65,32 +71,37 @@ void main() {
   ndc += (d / max(dist, 0.0001)) * push * vec2(1.0 / uAspect, 1.0);
   gl_Position = vec4(ndc, 0.0, 1.0);
   float depth = clamp((5.2 - w) / 2.4, 0.0, 1.0);
-  gl_PointSize = uPx * aRand.y * (2.3 + 3.4 * depth) * (1.0 - dust * 0.35) * (kind > 1.5 ? 0.6 + 0.5 * glow : 1.0);
-  vAlpha = (0.55 + 1.1 * depth) * (0.75 + 0.25 * sin(uTime * 2.0 + ph * 9.0)) * (1.0 - dust * 0.55) * glow + push * 5.0;
+  // A large object spreads the same dots over more screen, so its dots grow and brighten a little.
+  float big = sqrt(clamp(uScale / 0.7, 1.0, 2.2));
+  gl_PointSize = big * uPx * aRand.y * (2.6 + 4.0 * depth) * (1.0 - dust * 0.35) * (kind > 1.5 ? 0.6 + 0.5 * glow : 1.0);
+  vAlpha = big * (0.75 + 1.35 * depth) * (0.75 + 0.25 * sin(uTime * 2.0 + ph * 9.0)) * (1.0 - dust * 0.55) * glow + push * 5.0 + seam * 1.6;
   vTone = kind > 1.5 ? 0.05 + 0.9 * step(0.6, aRand.z) : aRand.z;
 }`
 
 const FRAG = `
 precision mediump float;
-uniform vec3 uColA, uColB;
+uniform vec3 uColA, uColB, uColC, uColD;
 uniform float uOpacity;
 varying float vAlpha;
 varying float vTone;
+varying float vSide;
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   if (r > 1.0) discard;
   // A bright centre with a soft halo, so dense parts of a shape glow.
   float core = exp(-r * r * 9.0) + 0.35 * exp(-r * r * 2.5) * (1.0 - r);
-  vec3 col = vTone > 0.84 ? uColB : uColA;
+  vec3 col = vTone > 0.84 ? mix(uColB, uColD, vSide) : mix(uColA, uColC, vSide);
   col = mix(col, vec3(1.0), (vTone < 0.1 ? 0.75 : 0.0) + exp(-r * r * 14.0) * 0.45);
   float a = clamp(core * vAlpha * uOpacity, 0.0, 1.0);
   gl_FragColor = vec4(col * a, a);
 }`
 
 const TONES = {
-  defend: { a: [0.45, 0.86, 1], b: [0.86, 0.92, 1] },
-  attack: { a: [1, 0.42, 0.52], b: [1, 0.8, 0.84] },
+  defend: { a: [0.2, 0.78, 1], b: [0.78, 0.93, 1] },
+  attack: { a: [1, 0.26, 0.36], b: [1, 0.74, 0.78] },
 }
+/** Colours for the left and right halves of the object: 'split' is red team on the left, blue team on the right. */
+const halves = (tone) => (tone === 'split' ? [TONES.attack, TONES.defend] : [TONES[tone] ?? TONES.defend, TONES[tone] ?? TONES.defend])
 const MORPH = 1.9
 const FOV = (34 * Math.PI) / 180
 const FOCAL = 1 / Math.tan(FOV / 2)
@@ -128,7 +139,7 @@ export function DotField() {
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     const area = window.innerWidth * window.innerHeight
     const weak = (navigator.hardwareConcurrency ?? 8) <= 4 || navigator.connection?.saveData
-    const N = Math.round(Math.min(16000, Math.max(6000, area / 70)) * (weak ? 0.65 : 1))
+    const N = Math.round(Math.min(30000, Math.max(16000, area / 32)) * (weak ? 0.6 : 1))
     const dustFrom = N - Math.round(N * DUST_SHARE)
 
     // Per-dot constants: morph delay, size, phase/tone, dust flag.
@@ -172,7 +183,7 @@ export function DotField() {
     buffer(rand, 'aRand', 4, gl.STATIC_DRAW)
 
     const u = {}
-    ;['uMix', 'uTime', 'uAspect', 'uScale', 'uPx', 'uScatter', 'uFocal', 'uMouseOn', 'uOffset', 'uMouse', 'uRot', 'uColA', 'uColB', 'uOpacity'].forEach((n) => {
+    ;['uMix', 'uTime', 'uAspect', 'uScale', 'uPx', 'uScatter', 'uFocal', 'uMouseOn', 'uOffset', 'uMouse', 'uRot', 'uColA', 'uColB', 'uColC', 'uColD', 'uOpacity', 'uSeam'].forEach((n) => {
       u[n] = gl.getUniformLocation(program, n)
     })
     gl.uniform1f(u.uFocal, FOCAL)
@@ -183,7 +194,7 @@ export function DotField() {
 
     // Live state, eased toward the target every frame.
     const target = { shape: null, x: 0.42, y: 0, scale: 1, opacity: 1, spin: 'sway', tone: 'defend', anchor: null }
-    const cur = { x: 0.42, y: 0, scale: 0.6, opacity: 0, colA: [...TONES.defend.a], colB: [...TONES.defend.b] }
+    const cur = { x: 0.42, y: 0, scale: 0.6, opacity: 0, seam: 0, colA: [...TONES.defend.a], colB: [...TONES.defend.b], colC: [...TONES.defend.a], colD: [...TONES.defend.b] }
     const mouse = { x: 0, y: 0, on: 0, sx: 0, sy: 0, son: 0 }
     let morphStart = -10
     let anchoredAt = -10
@@ -248,11 +259,15 @@ export function DotField() {
       cur.y += (ty - cur.y) * k
       cur.scale += (ts - cur.scale) * k
       cur.opacity += (target.opacity - cur.opacity) * (still ? 1 : 1 - Math.exp(-dt * 1.8))
-      const tone = TONES[target.tone] ?? TONES.defend
+      const [left, right] = halves(target.tone)
+      const kc = still ? 1 : 1 - Math.exp(-dt * 4)
       for (let c = 0; c < 3; c += 1) {
-        cur.colA[c] += (tone.a[c] - cur.colA[c]) * k
-        cur.colB[c] += (tone.b[c] - cur.colB[c]) * k
+        cur.colA[c] += (left.a[c] - cur.colA[c]) * kc
+        cur.colB[c] += (left.b[c] - cur.colB[c]) * kc
+        cur.colC[c] += (right.a[c] - cur.colC[c]) * kc
+        cur.colD[c] += (right.b[c] - cur.colD[c]) * kc
       }
+      cur.seam += ((target.tone === 'split' ? 1 : 0) - cur.seam) * kc
       const km = 1 - Math.exp(-dt * 5)
       mouse.sx += (mouse.x - mouse.sx) * km
       mouse.sy += (mouse.y - mouse.sy) * km
@@ -290,13 +305,16 @@ export function DotField() {
       gl.uniform1f(u.uMouseOn, mouse.son)
       gl.uniform3fv(u.uColA, cur.colA)
       gl.uniform3fv(u.uColB, cur.colB)
+      gl.uniform3fv(u.uColC, cur.colC)
+      gl.uniform3fv(u.uColD, cur.colD)
+      gl.uniform1f(u.uSeam, cur.seam)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.POINTS, 0, N)
     }
 
     const frame = () => {
       const now = performance.now() / 1000
-      const dt = Math.min(0.05, now - last)
+      const dt = Math.min(0.1, now - last)
       last = now
       draw(now, dt)
       raf = reduce.matches ? 0 : requestAnimationFrame(frame)
@@ -342,6 +360,8 @@ export function DotField() {
       const y = window.scrollY
       if (!reduce.matches) spinVel = Math.max(-2.2, Math.min(2.2, spinVel + (y - lastScroll) * 0.003))
       lastScroll = y
+      // Under reduced motion nothing animates, but the object still has to follow its stage.
+      if (reduce.matches) wake()
     }
     const onLeave = () => {
       mouse.on = 0
