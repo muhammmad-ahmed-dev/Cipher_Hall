@@ -244,7 +244,10 @@ export class CoursesService {
     if (access.status !== CourseStatus.PENDING_REVIEW) throw new BadRequestException('Only courses pending review can be approved or rejected');
     if (dto.decision === 'REJECT' && !dto.note?.trim()) throw new BadRequestException('A note explaining the rejection is required');
 
+    let announce: { slug: string } | undefined;
     if (dto.decision === 'APPROVE') {
+      // Students hear about a course the first time it goes live, not again after later edits.
+      [announce] = await this.db.query(`SELECT slug FROM courses WHERE id = $1 AND published_at IS NULL`, [id]);
       await this.db.query(`UPDATE courses SET status = 'PUBLISHED', published_at = now(), review_note = $2 WHERE id = $1`, [id, dto.note ?? null]);
     } else {
       await this.db.query(`UPDATE courses SET status = 'REJECTED', review_note = $2 WHERE id = $1`, [id, dto.note]);
@@ -258,6 +261,18 @@ export class CoursesService {
           : `"${access.title}" was not approved: ${dto.note}`,
       link: '/studio',
     });
+    if (announce) {
+      const students: { id: string }[] = await this.db.query(`SELECT id FROM users WHERE role = 'STUDENT' AND is_active`);
+      await this.notifications.notifyMany(
+        students.map((u) => u.id),
+        {
+          type: 'NEW_COURSE',
+          title: 'New course: ' + access.title,
+          message: `"${access.title}" is now in the catalog. Enroll to start the first lesson.`,
+          link: `/courses/${announce.slug}`,
+        },
+      );
+    }
     return { status: dto.decision === 'APPROVE' ? CourseStatus.PUBLISHED : CourseStatus.REJECTED };
   }
 

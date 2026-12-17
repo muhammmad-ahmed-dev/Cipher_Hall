@@ -18,6 +18,7 @@ const LINK_LABEL: Record<string, string> = {
   COURSE_REJECTED: 'Edit the course',
   ENROLLMENT: 'Open the studio',
   ENROLLED: 'Start the first lesson',
+  NEW_COURSE: 'See the course',
   NEW_REVIEW: 'Read the review',
   ROLE_CHANGED: 'Open CipherHall',
   CERTIFICATE: 'See your certificate',
@@ -52,7 +53,7 @@ export class NotificationsService {
 
   async notifyMany(userIds: string[], input: NotifyInput) {
     if (!userIds.length) return;
-    await this.repo.insert(userIds.map((userId) => ({ userId, ...input, link: input.link ?? null })));
+    await this.repo.insert(userIds.map((userId) => ({ userId, ...input, title: input.title.slice(0, 120), message: input.message.slice(0, 500), link: input.link ?? null })));
     this.email(userIds, input);
   }
 
