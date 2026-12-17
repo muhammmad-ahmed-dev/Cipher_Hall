@@ -3,56 +3,57 @@
 /*
  * CipherHall design system
  *
- * Two identities, one brand. --accent is the identity colour: electric cyan by default (defensive),
- * crimson inside data-side="attack" (offensive security). It is a registered colour, so switching
+ * Clean, professional, modern: neutral near-black surfaces, white type, one cyan accent used sparingly,
+ * and the 3D dot field (components/DotField.jsx) as the only showpiece. --accent is the identity colour:
+ * cyan by default (defensive), rose inside data-side="attack" (offensive security). It is a registered colour, so switching
  * sides fades the whole interface from one to the other.
  *
  * --color-defend and --color-attack stay fixed: they mean "right / safe" and "wrong / hostile"
  * (quiz answers, form errors, the attack-and-defend demo) whatever the identity of the page is.
  */
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #00d9ff; }
-@property --accent-hi { syntax: "<color>"; inherits: true; initial-value: #8cecff; }
-@property --accent-deep { syntax: "<color>"; inherits: true; initial-value: #0a8fd6; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #22d3ee; }
+@property --accent-hi { syntax: "<color>"; inherits: true; initial-value: #a5f3fc; }
+@property --accent-deep { syntax: "<color>"; inherits: true; initial-value: #0891b2; }
 
 :root,
 [data-side="defend"] {
-  --accent: #00d9ff;
-  --accent-hi: #8cecff;
-  --accent-deep: #0a8fd6;
+  --accent: #22d3ee;
+  --accent-hi: #a5f3fc;
+  --accent-deep: #0891b2;
 }
 [data-side="attack"] {
-  --accent: #ff244f;
-  --accent-hi: #ff8ba0;
-  --accent-deep: #b80f35;
+  --accent: #fb7185;
+  --accent-hi: #fecdd3;
+  --accent-deep: #e11d48;
 }
 :root,
 [data-side] { transition: --accent 0.8s ease, --accent-hi 0.8s ease, --accent-deep 0.8s ease; }
 
 @theme {
-  --color-deep: #02050c;
-  --color-ink: #030712;
-  --color-panel: #06111f;
-  --color-raised: #0f2036;
-  --color-line: #223b59;
-  --color-line-soft: #13253c;
-  --color-paper: #eef4fb;
-  --color-mute: #a5b7cc;
-  --color-faint: #7c93ad;
+  --color-deep: #050506;
+  --color-ink: #09090b;
+  --color-panel: #111114;
+  --color-raised: #1a1a1f;
+  --color-line: #2a2a31;
+  --color-line-soft: #1c1c21;
+  --color-paper: #f4f4f5;
+  --color-mute: #a1a1aa;
+  --color-faint: #71717a;
 
-  --color-defend: #00d9ff;
-  --color-defend-hi: #8cecff;
-  --color-attack: #ff244f;
-  --color-attack-hi: #ff8ba0;
+  --color-defend: #22d3ee;
+  --color-defend-hi: #a5f3fc;
+  --color-attack: #fb7185;
+  --color-attack-hi: #fecdd3;
 
-  --color-ice: #70bfff;
-  --color-pass: #58dcb0;
-  --color-fail: #ff5c7a;
+  --color-ice: #93c5fd;
+  --color-pass: #34d399;
+  --color-fail: #f87171;
 
   --font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;
 
-  --radius-panel: 14px;
+  --radius-panel: 16px;
   --radius-control: 10px;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -92,15 +93,13 @@
   }
   h1, h2, h3, h4 {
     @apply font-display text-paper;
-    font-weight: 560;
+    font-weight: 620;
     line-height: 1.12;
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
   h1 { line-height: 1.04; letter-spacing: -0.032em; }
   h3, h4 { letter-spacing: -0.012em; line-height: 1.25; }
-  /* Headlines and figures use the wide cut of the typeface, running text the normal one. */
-  h1, h2, h3, h4, .font-display { font-stretch: 116%; }
   p { text-wrap: pretty; }
   ::selection { background: color-mix(in oklab, var(--accent) 38%, transparent); }
   :focus-visible {
@@ -119,21 +118,14 @@
 @layer components {
   /* ---- atmosphere ------------------------------------------------------------------- */
   .ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--color-ink); }
+  /* One quiet light from the top of the page; everything else is left to the dots. */
   .ambient::before {
-    content: ""; position: absolute; inset: -12%;
-    background:
-      radial-gradient(38rem 26rem at 84% 4%, color-mix(in oklab, var(--accent-deep) 30%, transparent), transparent 70%),
-      radial-gradient(46rem 30rem at 4% 88%, color-mix(in oklab, var(--accent-deep) 14%, transparent), transparent 72%);
-    animation: drift 26s ease-in-out infinite alternate;
-  }
-  .ambient::after {
     content: ""; position: absolute; inset: 0;
-    background-image:
-      linear-gradient(color-mix(in oklab, var(--accent) 5%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklab, var(--accent) 5%, transparent) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(70rem 44rem at 82% 0%, #000, transparent 75%);
+    background: radial-gradient(70rem 32rem at 50% -12rem, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%);
   }
+
+  /* The 3D dot field (components/DotField.jsx) sits between the ambient glow and the page. */
+  .dot-field { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
   /* One light sweep down the page each time a route opens. */
   .route-sweep { position: absolute; inset-inline: 0; top: 0; height: 9rem; z-index: 5; pointer-events: none;
@@ -156,20 +148,20 @@
     border: 1px solid transparent;
   }
   .panel {
-    background:
-      linear-gradient(165deg, color-mix(in oklab, var(--accent) 6%, var(--color-panel)), var(--color-panel) 42%, #040b16) padding-box,
-      linear-gradient(140deg, color-mix(in oklab, var(--accent) 62%, var(--color-line)), var(--color-line-soft) 26%, var(--color-line-soft) 72%, color-mix(in oklab, var(--accent) 40%, var(--color-line))) border-box;
-    box-shadow: 0 24px 48px -32px rgb(0 0 0 / 0.9);
+    background: linear-gradient(rgb(255 255 255 / 0.025), transparent 40%) padding-box, var(--color-panel) padding-box,
+      linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.05)) border-box;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -32px rgb(0 0 0 / 0.8);
+    transition: box-shadow 0.4s, translate 0.4s var(--ease-out-quint);
   }
   .panel-flat {
     background:
-      linear-gradient(color-mix(in oklab, var(--color-panel) 78%, transparent), color-mix(in oklab, var(--color-panel) 78%, transparent)) padding-box,
+      linear-gradient(color-mix(in oklab, var(--color-panel) 86%, transparent), color-mix(in oklab, var(--color-panel) 86%, transparent)) padding-box,
       linear-gradient(var(--color-line-soft), var(--color-line-soft)) border-box;
   }
   /* Light that follows the cursor: --mx / --my are set by lib/pointer.js. */
   .panel::before, .lit::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
-    background: radial-gradient(24rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--accent) 13%, transparent), transparent 70%);
+    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.045), transparent 70%);
     transition: opacity 0.45s;
   }
   .lit { position: relative; isolation: isolate; }
@@ -182,13 +174,12 @@
   .team-rule::after { content: ""; position: absolute; inset-block: 0; width: 25%; background: linear-gradient(90deg, transparent, #fff, transparent); animation: glint 6s ease-in-out infinite; }
 
   /* ---- type ------------------------------------------------------------------------- */
-  .silver { background: linear-gradient(100deg, #fff 10%, #c9d8ea 55%, #8ea6c2); background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+  .silver { color: var(--color-paper); letter-spacing: -0.035em; }
   .tag-pill {
     display: inline-flex; align-items: center; gap: 0.6rem;
-    border-radius: 99px; padding: 0.3rem 0.95rem 0.3rem 0.7rem;
-    font-size: 0.8125rem; font-weight: 520; color: var(--accent-hi);
-    background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 20%, transparent), color-mix(in oklab, var(--accent) 4%, transparent));
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent);
+    border-radius: 99px; padding: 0.32rem 0.9rem 0.32rem 0.75rem;
+    font-size: 0.8125rem; font-weight: 500; color: var(--color-mute);
+    background: rgb(255 255 255 / 0.03); box-shadow: inset 0 0 0 1px var(--color-line);
   }
   .signal-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .signal-dot::before { content: ""; position: absolute; inset: -3px; border: 1px solid var(--accent); border-radius: 50%; animation: ping-ring 2.4s ease-out infinite; }
@@ -224,13 +215,11 @@
   .btn .lucide-chevron-left, .btn .lucide-arrow-left { transition: transform 0.35s var(--ease-out-quint); }
   .btn:hover .lucide-chevron-left, .btn:hover .lucide-arrow-left { transform: translateX(-4px); }
   /* Filled action: a band of light crosses it on hover. */
-  .btn-solid { color: var(--color-deep); background: linear-gradient(100deg, color-mix(in oklab, var(--fill) 72%, #fff), var(--fill) 60%); box-shadow: 0 0 0 1px color-mix(in oklab, var(--fill) 60%, #fff) inset, 0 10px 34px -12px var(--fill); }
-  .btn-solid::after { content: ""; position: absolute; inset: 0; z-index: -1; width: 45%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.65), transparent); transform: translateX(-130%); }
-  .btn-solid:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--fill) 40%, #fff) inset, 0 12px 44px -8px var(--fill); }
-  .btn-solid:hover::after { transform: translateX(330%); transition: transform 0.8s var(--ease-out-quint); }
+  .btn-solid { color: var(--color-deep); background: var(--fill); box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 8px 24px -14px var(--fill); }
+  .btn-solid:hover { background: color-mix(in oklab, var(--fill) 86%, #000); }
   /* Outlined action: the edge lights up. */
-  .btn-line { box-shadow: inset 0 0 0 1px var(--color-line); background: color-mix(in oklab, var(--color-panel) 60%, transparent); }
-  .btn-line:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 75%, transparent), 0 0 30px -12px var(--accent); background: color-mix(in oklab, var(--accent) 9%, var(--color-panel)); }
+  .btn-line { box-shadow: inset 0 0 0 1px var(--color-line); background: rgb(255 255 255 / 0.02); }
+  .btn-line:hover { box-shadow: inset 0 0 0 1px #3f3f46; background: rgb(255 255 255 / 0.06); }
 
   .icon-disc { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--accent);
     background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--accent) 30%, transparent), color-mix(in oklab, var(--accent) 7%, transparent) 70%);
@@ -238,13 +227,6 @@
 
   /* ---- page headings: type over a planet horizon, no box -------------------------------- */
   .page-heading { position: relative; isolation: isolate; margin-top: -2.5rem; padding-block: clamp(3rem, 6.5vw, 5.5rem) clamp(1.75rem, 3vw, 2.75rem); overflow-wrap: anywhere; }
-  .page-heading::before {
-    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; right: -2.5rem; width: min(52rem, 82%);
-    background: url(/art/horizon-defend.webp) right 22% / cover no-repeat;
-    mask-image: linear-gradient(90deg, transparent, #000 56%, #000 86%, transparent), linear-gradient(to top, transparent 2%, #000 48%, #000 86%, transparent);
-    mask-composite: intersect; opacity: 0.85;
-  }
-  [data-side="attack"] .page-heading::before { background-image: url(/art/horizon-attack.webp); }
   .page-heading::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 65%, transparent), var(--color-line-soft) 45%, transparent); }
 
   /* ---- course imagery: every cover is graded into its identity colour --------------------- */
@@ -260,8 +242,8 @@
   .group:hover .cover-fallback svg { transform: scale(1.1); }
 
   /* Figures in one ruled block: hairlines between cells, light along the top edge. */
-  .stat-grid { display: grid; gap: 1px; overflow: hidden; border-radius: var(--radius-panel); border: 1px solid var(--color-line-soft); border-top-color: color-mix(in oklab, var(--accent) 55%, var(--color-line-soft)); background: var(--color-line-soft); }
-  .stat-grid > div { background: linear-gradient(color-mix(in oklab, var(--accent) 7%, var(--color-panel)), var(--color-panel) 60%); }
+  .stat-grid { display: grid; gap: 1px; overflow: hidden; border-radius: var(--radius-panel); border: 1px solid var(--color-line-soft);  background: var(--color-line-soft); }
+  .stat-grid > div { background: var(--color-panel); }
 
   /* ---- tables ------------------------------------------------------------------------- */
   .data-table tbody tr { transition: background-color 0.2s, box-shadow 0.2s; }
@@ -288,38 +270,30 @@
   .lesson-prose td { @apply border-b border-line-soft px-3 py-2 align-top; }
   .lesson-prose img { @apply max-w-full rounded-xl; }
 
-  /* ---- hero --------------------------------------------------------------------------- */
-  .hero { position: relative; isolation: isolate; overflow: hidden; margin-top: -4rem; padding-top: 4rem; min-height: min(100svh, 60rem); display: flex; align-items: center; }
-  .hero-sky { position: absolute; max-width: none; inset: -3%; z-index: -3; width: 106%; height: 106%; object-fit: cover; object-position: 70% 60%; transition: opacity 1.4s ease; transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -8px), 0); }
-  .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgb(3 7 18 / 0.92) 4%, rgb(3 7 18 / 0.55) 42%, transparent 66%), linear-gradient(to top, var(--color-ink), transparent 24%); }
-  .hero-core { position: absolute; z-index: -1; right: clamp(-6rem, 1vw, 8rem); bottom: 0; width: min(54rem, 56vw); aspect-ratio: 1; mix-blend-mode: screen; transform: translate3d(calc(var(--px, 0) * 16px), calc(var(--py, 0) * 9px), 0); }
-  .hero-core video, .hero-core > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 1.2s ease;
-    mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); }
-  .hero-line { display: block; cursor: default; transition: --accent 0.8s ease, opacity 0.7s, filter 0.7s;
-    background: linear-gradient(100deg, #fff 30%, color-mix(in oklab, var(--accent) 34%, #fff) 70%, color-mix(in oklab, var(--accent) 72%, #fff));
-    background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: 0.12em; margin-bottom: -0.1em; }
-  .hero-line.is-lit { filter: drop-shadow(0 0 34px color-mix(in oklab, var(--accent) 42%, transparent)); }
-  .hero-line.is-dim { opacity: 0.42; }
-  .hero-switch { position: absolute; z-index: 2; isolation: isolate; bottom: 1.75rem; right: min(28vw, 25rem); translate: 50% 0; display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 99px;
+  /* ---- hero: copy on the left, the 3D dot shield on the right ------------------------------ */
+  .hero { position: relative; isolation: isolate; margin-top: -4rem; padding-top: 4rem; min-height: min(100svh, 62rem); display: flex; align-items: center; }
+  /* A soft shade behind the copy only, so the dots stay bright on the right. */
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 55% 65% at 22% 50%, rgb(9 9 11 / 0.7), transparent 72%), linear-gradient(to top, var(--color-ink), transparent 18%); }
+  .hero-stage { height: clamp(19rem, 88vw, 30rem); }
+  @media (min-width: 1024px) { .hero-stage { height: min(42rem, 76svh); } }
+  .hero-line { display: block; cursor: default; color: var(--color-paper); transition: color 0.6s; }
+  .hero-line.is-dim { color: #52525b; }
+  .hero-switch { position: absolute; z-index: 2; isolation: isolate; bottom: 0; left: 50%; translate: -50% 0; display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 99px;
     background: color-mix(in oklab, var(--color-deep) 78%, transparent); box-shadow: inset 0 0 0 1px var(--color-line); backdrop-filter: blur(10px); }
-  .orbit { fill: none; stroke: var(--accent); stroke-width: 1; opacity: 0.6; }
-  .orbit-run { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 95; animation: dash 9s linear infinite; filter: drop-shadow(0 0 6px var(--accent)); }
-  @media (max-width: 1023px) {
-    .hero { align-items: flex-start; min-height: 0; padding-bottom: min(92vw, 38rem); }
-    .hero::before { background: linear-gradient(rgb(3 7 18 / 0.82) 20%, rgb(3 7 18 / 0.2) 70%, var(--color-ink)); }
-    .hero-core { right: 50%; translate: 50% 0; width: min(112vw, 42rem); }
-    .hero-switch { right: 50%; }
-  }
-  @media (max-width: 767px) {
-    .page-heading::before { opacity: 0.5; }
-    .hero::before { background: linear-gradient(rgb(3 7 18 / 0.9) 45%, rgb(3 7 18 / 0.15) 75%, var(--color-ink)); }
+
+  .section-label { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.4rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-mute); }
+  .section-label span { color: var(--accent); }
+  .section-label::after { content: ""; height: 1px; width: 3rem; background: var(--color-line); }
+
+
+  /* Feature cards lift toward the reader and their edge lights up. */
+  .feature-card { transition: translate 0.45s var(--ease-out-quint), box-shadow 0.45s; }
+  @media (hover: hover) {
+    .feature-card:hover { translate: 0 -4px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.12); }
   }
 
   /* ---- landing sections ----------------------------------------------------------------- */
-  .hall-art { display: none; }
-  @media (min-width: 1024px) {
-    .hall-art { display: block; margin: 1rem -4rem 0 -6rem; aspect-ratio: 16 / 10; background: url(/art/hall-defend.webp) center / cover; mix-blend-mode: screen; mask-image: radial-gradient(closest-side, #000 40%, transparent); }
-  }
   .track-row { display: flex; align-items: center; gap: 1.25rem; padding: 1.15rem 1rem; border-top: 1px solid var(--color-line-soft); border-radius: 0; }
   li:last-child > .track-row { border-bottom: 1px solid var(--color-line-soft); }
   .track-row::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: linear-gradient(90deg, var(--accent), transparent 80%); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease-out-quint); }
@@ -327,8 +301,7 @@
   .track-row .icon-disc { transition: box-shadow 0.4s; }
   .track-row:hover .icon-disc { box-shadow: inset 0 0 0 1px var(--accent), 0 0 26px -4px var(--accent); }
 
-  .horizon-cta { position: relative; isolation: isolate; overflow: hidden; padding-block: 6rem clamp(15rem, 27vw, 25rem); }
-  .horizon-cta::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 0; translate: -50% 0; width: max(100%, 62rem); height: clamp(17rem, 38.5vw, 36rem); background: url(/art/horizon-defend.webp) center top / cover no-repeat; mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent 98%); }
+  .horizon-cta { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(6rem, 12vw, 10rem); }
 
   /* ---- page scenes ---------------------------------------------------------------------- */
   .auth-core { position: absolute; top: -7rem; left: 50%; translate: -50% 0; width: min(40rem, 118%); aspect-ratio: 1; mix-blend-mode: screen; mask-image: linear-gradient(#000 46%, transparent 74%); }
@@ -338,7 +311,6 @@
   @media (max-width: 1023px) { .course-hero-art svg.lucide { display: none; } }
   .podium { position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; padding-top: 1rem; border-top: 1px solid var(--accent); background: linear-gradient(color-mix(in oklab, var(--accent) 24%, transparent), transparent); box-shadow: 0 -18px 40px -24px var(--accent); }
   .status-scene { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; padding-block: 4rem; text-align: center; }
-  .status-scene::before { content: ""; position: absolute; z-index: -1; inset: -10% 50% -14%; translate: -50% 0; left: 50%; right: auto; width: min(76rem, 100vw); background: url(/art/hall-defend.webp) center bottom / cover no-repeat; opacity: 0.3; mask-image: radial-gradient(closest-side, #000 30%, transparent); }
   .sheet-art { position: absolute; z-index: -1; inset: 0 0 auto; height: 60%; background: url(/art/horizon-defend.webp) center top / cover no-repeat; opacity: 0.35; transform: scaleY(-1); mask-image: linear-gradient(transparent, #000); }
 
   /* ---- two sides ------------------------------------------------------------------------ */
@@ -399,7 +371,7 @@
 /* Certificates print on white paper with the app chrome removed. */
 @media print {
   body { background: #fff !important; }
-  .no-print, .ambient, .route-sweep { display: none !important; }
+  .no-print, .ambient, .route-sweep, .dot-field { display: none !important; }
   .print-sheet {
     color: #060e13 !important;
     background: #fff !important;

@@ -11,7 +11,7 @@ import { EASE, cx } from './ui'
  */
 export const SERIES = ['#12a4d9', '#cf8124', '#9a7bf5', '#35b58c']
 const SURFACE = '#081220'
-const GRID = '#13253c'
+const GRID = '#1a1733'
 const AXIS = '#7c93ad'
 const TICK = { fill: AXIS, fontSize: 12 }
 
@@ -90,7 +90,7 @@ export function TrendChart({ data, xKey, series, height = 220, yDomain, yTicks, 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#223b59' }} tickFormatter={xFormatter} minTickGap={24} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2c2650' }} tickFormatter={xFormatter} minTickGap={24} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} allowDecimals={false} />
           {reference && (
             <ReferenceLine y={reference.y} stroke={AXIS} strokeDasharray="4 4" label={{ value: reference.label, position: 'insideTopRight', fill: AXIS, fontSize: 12 }} />
@@ -122,7 +122,7 @@ export function GroupedBars({ data, xKey, series, height = 260, yDomain, yTicks,
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 22, right: 8, bottom: 0, left: -18 }} barGap={2} barCategoryGap="28%">
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#223b59' }} />
+          <XAxis dataKey={xKey} tick={TICK} tickLine={false} axisLine={{ stroke: '#2c2650' }} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={yDomain} ticks={yTicks} tickFormatter={valueFormatter} width={56} />
           <Tooltip content={<ChartTooltip valueFormatter={valueFormatter} />} cursor={{ fill: 'rgba(112,191,255,0.07)' }} />
           {series.map((s, i) => (

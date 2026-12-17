@@ -12,7 +12,7 @@ export { cx }
 export const EASE = [0.22, 1, 0.36, 1]
 
 const BUTTON = {
-  primary: 'btn-solid font-semibold [--fill:var(--accent)]',
+  primary: 'btn-solid font-semibold [--fill:var(--color-paper)]',
   attack: 'btn-solid font-semibold [--fill:var(--color-attack)]',
   secondary: 'btn-line font-medium text-paper',
   ghost: 'text-mute hover:bg-raised/60 hover:text-paper',
