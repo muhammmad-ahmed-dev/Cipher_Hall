@@ -18,7 +18,7 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nes
 import { CurrentUser, Public, Roles } from '../common/decorators.js';
 import { Role, type AuthUser } from '../common/enums.js';
 import { MAX_UPLOAD_BYTES, type UploadedImage } from '../storage/storage.module.js';
-import { CourseQueryDto, CreateCourseDto, CreateReviewDto, ReviewDecisionDto, UpdateCourseDto } from './courses.dto.js';
+import { AdminCourseQueryDto, CourseQueryDto, CreateCourseDto, CreateReviewDto, ReviewDecisionDto, UpdateCourseDto } from './courses.dto.js';
 import { CoursesService } from './courses.service.js';
 
 @ApiTags('Courses')
@@ -110,6 +110,14 @@ export class CoursesController {
   }
 
   // ---------- admin moderation ----------
+  @ApiBearerAuth()
+  @Get('admin/courses')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Every course from every instructor, in any status (admin only)' })
+  allCourses(@Query() q: AdminCourseQueryDto) {
+    return this.courses.all(q);
+  }
+
   @ApiBearerAuth()
   @Get('admin/courses/pending')
   @Roles(Role.ADMIN)

@@ -14,7 +14,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { CourseLevel } from '../common/enums.js';
+import { CourseLevel, CourseStatus } from '../common/enums.js';
 import { PaginationQueryDto } from '../common/pagination.dto.js';
 import { Omittable } from '../users/users.dto.js';
 
@@ -44,6 +44,20 @@ export class CourseQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['popular', 'rating', 'newest', 'title'])
   sort: 'popular' | 'rating' | 'newest' | 'title' = 'popular';
+}
+
+/** Admin course list: every course, any status, from any instructor. */
+export class AdminCourseQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Matches the title or the instructor name' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
+  @ApiPropertyOptional({ enum: CourseStatus })
+  @IsOptional()
+  @IsEnum(CourseStatus)
+  status?: CourseStatus;
 }
 
 export class CreateCourseDto {

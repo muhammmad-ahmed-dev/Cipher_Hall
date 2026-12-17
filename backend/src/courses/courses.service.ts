@@ -9,7 +9,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { StorageService, type UploadedImage } from '../storage/storage.module.js';
 import { CourseAccessService } from './course-access.service.js';
 import { COURSE_CARD_SELECT, toCourseCard, type CourseCardRow } from './course-queries.js';
-import { CourseQueryDto, CreateCourseDto, CreateReviewDto, ReviewDecisionDto, UpdateCourseDto } from './courses.dto.js';
+import { AdminCourseQueryDto, CourseQueryDto, CreateCourseDto, CreateReviewDto, ReviewDecisionDto, UpdateCourseDto } from './courses.dto.js';
 
 const SORTS: Record<CourseQueryDto['sort'], string> = {
   popular: 'enrollment_count DESC, avg_rating DESC NULLS LAST',
@@ -209,6 +209,30 @@ export class CoursesService {
   }
 
   // ---------------- admin ----------------
+  /** Every course on the platform for the admin console, newest change first. */
+  async all(q: AdminCourseQueryDto) {
+    const where = ['true'];
+    const params: unknown[] = [];
+    if (q.search) {
+      params.push(`%${q.search}%`);
+      where.push(`(c.title ILIKE $${params.length} OR u.full_name ILIKE $${params.length})`);
+    }
+    if (q.status) {
+      params.push(q.status);
+      where.push(`c.status = $${params.length}`);
+    }
+    const whereSql = where.join(' AND ');
+    const [{ total }] = await this.db.query(
+      `SELECT count(*)::int AS total FROM courses c JOIN users u ON u.id = c.instructor_id WHERE ${whereSql}`,
+      params,
+    );
+    const rows: CourseCardRow[] = await this.db.query(
+      `${COURSE_CARD_SELECT} WHERE ${whereSql} ORDER BY c.updated_at DESC, c.id LIMIT ${q.limit} OFFSET ${(q.page - 1) * q.limit}`,
+      params,
+    );
+    return paginate(rows.map(toCourseCard), total, q.page, q.limit);
+  }
+
   async pending() {
     const rows: CourseCardRow[] = await this.db.query(`${COURSE_CARD_SELECT} WHERE c.status = 'PENDING_REVIEW' ORDER BY c.updated_at`);
     return rows.map(toCourseCard);

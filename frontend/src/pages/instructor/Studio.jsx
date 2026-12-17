@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BarList, ChartFrame, TrendChart } from '../../components/charts'
 import { CourseThumb } from '../../components/CourseCard'
 import { Button, EmptyState, ErrorState, PageHeader, Skeleton, Stars, StatusBadge, Tabs } from '../../components/ui'
+import { useAuth } from '../../context/AuthContext'
 import { formatHours, formatNumber, formatShortDate, levelLabel } from '../../lib/format'
 import { useApi, useDocumentTitle } from '../../lib/hooks'
 
@@ -140,11 +141,23 @@ export default function Studio() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'analytics' ? 'analytics' : 'courses'
   const courses = useApi('/instructor/courses')
+  const { user } = useAuth()
+  const admin = user?.role === 'ADMIN'
 
   return (
     <div>
-      <PageHeader title="Instructor studio" actions={<Button icon={Plus} to="/studio/courses/new">New course</Button>}>
-        Draft courses, send them for review, and see how students are doing.
+      <PageHeader
+        title="Instructor studio"
+        actions={(
+          <>
+            {admin && <Button variant="secondary" icon={BookOpen} to="/admin?tab=courses">Every instructor's courses</Button>}
+            <Button icon={Plus} to="/studio/courses/new">New course</Button>
+          </>
+        )}
+      >
+        {admin
+          ? 'Courses you write yourself appear here. Every instructor’s courses, in any status, are in the admin console, where you can open, edit or delete them.'
+          : 'Draft courses, send them for review, and see how students are doing.'}
       </PageHeader>
       <Tabs
         value={tab}

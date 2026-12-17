@@ -1,13 +1,13 @@
-import { BrainCircuit, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Eye, LayoutDashboard, Search, Users, XCircle } from 'lucide-react'
+import { BookOpen, BrainCircuit, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Eye, LayoutDashboard, PenSquare, Search, Trash2, Users, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
 import { BarList, ChartFrame, GroupedBars, Legend, SERIES, TrendChart } from '../../components/charts'
 import { CourseThumb } from '../../components/CourseCard'
-import { Avatar, Button, EmptyState, ErrorState, Field, Modal, PageHeader, Skeleton, Spinner, Tabs, cx } from '../../components/ui'
+import { Avatar, Button, EmptyState, ErrorState, Field, Modal, PageHeader, Skeleton, Spinner, StatusBadge, Tabs, cx } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { api, errorMessage } from '../../lib/api'
-import { formatDate, formatHours, formatNumber, formatShortDate, levelLabel, roleLabel, timeAgo } from '../../lib/format'
+import { formatDate, formatHours, formatNumber, formatShortDate, levelLabel, roleLabel, statusLabel, timeAgo } from '../../lib/format'
 import { useApi, useDocumentTitle } from '../../lib/hooks'
 
 /* ----------------------------------------------------------------------------
@@ -336,6 +336,143 @@ function UsersTab() {
 }
 
 /* ----------------------------------------------------------------------------
+ * All courses: every instructor's work, in any status, to open, edit or remove
+ * ------------------------------------------------------------------------- */
+
+function CoursesTab() {
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const q = useDebounced(search.trim())
+  const courses = useApi('/admin/courses', { params: { search: q || undefined, status: status || undefined, page, limit: 12 }, keepPrevious: true })
+  const [removing, setRemoving] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const remove = async () => {
+    setBusy(true)
+    try {
+      await api.delete(`/courses/${removing.id}`)
+      toast.success(`Removed “${removing.title}”`)
+      setRemoving(null)
+      courses.reload()
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const d = courses.data
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-3">
+        <div className="relative min-w-[16rem] flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-accent-hi" aria-hidden />
+          <label htmlFor="course-search" className="sr-only">Search courses</label>
+          <input
+            id="course-search"
+            className="field rounded-full pl-11"
+            placeholder="Search by course title or instructor"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+          />
+        </div>
+        <label htmlFor="course-status" className="sr-only">Status</label>
+        <select
+          id="course-status"
+          className="field w-auto rounded-full pl-5"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value)
+            setPage(1)
+          }}
+        >
+          <option value="">Every status</option>
+          {Object.entries(statusLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </div>
+
+      {courses.error && <ErrorState error={courses.error} onRetry={courses.reload} />}
+      {!d && !courses.error && <Spinner label="Loading courses" />}
+      {d && (
+        <div className={cx('panel overflow-x-auto transition-opacity', courses.loading && 'opacity-60')}>
+          <table className="data-table w-full min-w-[46rem] text-[15px]">
+            <thead>
+              <tr className="border-b border-line text-left text-sm text-mute">
+                <th className="px-4 py-3 font-medium">Course</th>
+                <th className="px-4 py-3 font-medium">Instructor</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 text-right font-medium">Lessons</th>
+                <th className="px-4 py-3 text-right font-medium">Learners</th>
+                <th className="px-4 py-3 font-medium"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.items.map((c) => (
+                <tr key={c.id} className="border-b border-line-soft last:border-0">
+                  <td className="max-w-[22rem] px-4 py-3">
+                    <span className="flex items-center gap-3">
+                      <CourseThumb course={c} className="h-10 w-14 shrink-0 rounded-lg" />
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium" title={c.title}>{c.title}</span>
+                        <span className="block truncate text-sm text-mute">{c.category.name}, {levelLabel[c.level]}</span>
+                      </span>
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="flex items-center gap-2 whitespace-nowrap"><Avatar user={c.instructor} size="size-7" />{c.instructor.fullName}</span>
+                  </td>
+                  <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
+                  <td className="px-4 py-3 text-right tabular-nums">{formatNumber(c.lessonCount)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{formatNumber(c.enrollmentCount)}</td>
+                  <td className="px-4 py-3">
+                    <span className="flex justify-end gap-1.5">
+                      <Button size="sm" variant="ghost" icon={Eye} to={`/courses/${c.slug}`} className="px-2.5" title="Open the course page" aria-label={`Open ${c.title}`} />
+                      <Button size="sm" variant="secondary" icon={PenSquare} to={`/studio/courses/${c.slug}`} className="px-2.5" title="Edit in the studio" aria-label={`Edit ${c.title}`} />
+                      <Button size="sm" variant="danger" icon={Trash2} onClick={() => setRemoving(c)} className="px-2.5" title="Delete the course" aria-label={`Delete ${c.title}`} />
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {!d.items.length && (
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-mute">No courses match these filters.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {d && d.totalPages > 1 && (
+        <nav className="mt-4 flex items-center justify-between text-sm text-mute" aria-label="Pages">
+          <span>{formatNumber(d.total)} courses, page {d.page} of {d.totalPages}</span>
+          <div className="flex gap-2">
+            <Button variant="secondary" size="sm" icon={ChevronLeft} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
+            <Button variant="secondary" size="sm" disabled={page >= d.totalPages} onClick={() => setPage((p) => p + 1)}>Next<ChevronRight className="size-4" aria-hidden /></Button>
+          </div>
+        </nav>
+      )}
+
+      <Modal open={Boolean(removing)} onClose={() => !busy && setRemoving(null)} title="Delete this course?">
+        {removing && (
+          <>
+            <p className="text-mute">
+              “{removing.title}” by {removing.instructor.fullName} will be removed with its {formatNumber(removing.lessonCount)} lessons and quizzes
+              {removing.enrollmentCount > 0 ? `, and ${formatNumber(removing.enrollmentCount)} learners will lose their progress in it` : ''}. This cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setRemoving(null)} disabled={busy}>Keep it</Button>
+              <Button variant="danger" icon={Trash2} loading={busy} onClick={remove}>Delete course</Button>
+            </div>
+          </>
+        )}
+      </Modal>
+    </div>
+  )
+}
+
+/* ----------------------------------------------------------------------------
  * AI evaluation
  * ------------------------------------------------------------------------- */
 
@@ -428,7 +565,7 @@ function Evaluation() {
  * Page
  * ------------------------------------------------------------------------- */
 
-const TABS = ['overview', 'reviews', 'users', 'ai']
+const TABS = ['overview', 'courses', 'reviews', 'users', 'ai']
 
 export default function Admin() {
   useDocumentTitle('Admin console')
@@ -438,18 +575,20 @@ export default function Admin() {
 
   return (
     <div>
-      <PageHeader title="Admin console">Platform health, the course review queue, user accounts and the recommender's measured quality.</PageHeader>
+      <PageHeader title="Admin console">Platform health, every course, the review queue, user accounts and the recommender's measured quality.</PageHeader>
       <Tabs
         value={tab}
         onChange={(v) => setParams(v === 'overview' ? {} : { tab: v }, { replace: true })}
         tabs={[
           { value: 'overview', label: 'Overview', icon: LayoutDashboard },
+          { value: 'courses', label: 'All courses', icon: BookOpen },
           { value: 'reviews', label: 'Review queue', icon: ClipboardCheck, count: queue.data?.length },
           { value: 'users', label: 'Users', icon: Users },
           { value: 'ai', label: 'AI evaluation', icon: BrainCircuit },
         ]}
       />
       {tab === 'overview' && <Overview />}
+      {tab === 'courses' && <CoursesTab />}
       {tab === 'reviews' && <ReviewQueue queue={queue} onDecided={queue.reload} />}
       {tab === 'users' && <UsersTab />}
       {tab === 'ai' && <Evaluation />}
