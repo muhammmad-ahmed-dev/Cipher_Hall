@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { motion } from 'framer-motion'
 import { Eye, EyeOff, GraduationCap, PenSquare } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -9,7 +10,6 @@ import { landingPath } from '../components/guards'
 import { Button, Field, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../lib/api'
-import { setDotScene } from '../lib/dotScene'
 import { useDocumentTitle } from '../lib/hooks'
 
 const loginSchema = z.object({
@@ -55,18 +55,38 @@ const SIDES = [
   { tone: 'defend', title: 'Learn the fix that stops it', text: 'Then the defense, with code you can copy, a quiz graded on the server, and a tutor for questions.' },
 ]
 
+/** A padlock that springs open while the attack side is pointed at, and snaps shut for the defence. */
+function AuthLock({ side }) {
+  const open = side === 'attack'
+  return (
+    <div className="auth-lock" data-side={side}>
+      <svg viewBox="0 0 120 150" className="relative h-full overflow-visible">
+        <motion.path
+          d="M32 70 V44 a28 28 0 0 1 56 0 V70"
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="11"
+          strokeLinecap="round"
+          style={{ originX: 0, originY: 1 }}
+          animate={{ y: open ? -16 : 0, rotate: open ? -24 : 0 }}
+          transition={{ type: 'spring', stiffness: 170, damping: 24 }}
+        />
+        <rect x="14" y="66" width="92" height="76" rx="16" fill="var(--color-panel)" stroke="var(--accent)" strokeWidth="3" />
+        <rect x="14" y="66" width="92" height="76" rx="16" fill="var(--accent)" opacity="0.12" />
+        <circle cx="60" cy="98" r="9" fill="var(--accent)" />
+        <rect x="56" y="100" width="8" height="22" rx="4" fill="var(--accent)" />
+      </svg>
+      <p className="mt-4 text-sm font-medium text-accent-hi">{open ? 'Unlocked by the attack' : 'Locked by the fix'}</p>
+    </div>
+  )
+}
+
 /**
  * The form on the left; on wide screens the platform's two-sides promise on the right, where
  * pointing at either side lights the shield in its colour.
  */
 function AuthFrame({ title, subtitle, children, footer }) {
   const [side, setSide] = useState('defend')
-  const stage = useRef(null)
-  // The 3D padlock sits above this column and takes the colour of the side being pointed at.
-  useEffect(() => {
-    const wide = window.matchMedia('(min-width: 1024px)').matches
-    setDotScene(wide ? { shape: 'lock-closed', anchor: stage.current, scale: 1.05, tone: side } : { shape: 'lock-closed', x: 0, y: 0.5, scale: 0.6, opacity: 0.45, tone: side })
-  }, [side])
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:py-4">
       <div className="panel mx-auto w-full max-w-[30rem] overflow-hidden">
@@ -79,7 +99,7 @@ function AuthFrame({ title, subtitle, children, footer }) {
         </div>
       </div>
       <div className="relative hidden lg:block" aria-hidden>
-        <div ref={stage} className="h-[17rem] xl:h-[20rem]" />
+        <AuthLock side={side} />
         <div className="relative">
           <p className="silver font-display text-[2.6rem] leading-[1.04] font-medium tracking-[-0.03em] xl:text-5xl">Two sides to every lesson.</p>
           <ul className="mt-8 grid grid-cols-2 gap-6">
