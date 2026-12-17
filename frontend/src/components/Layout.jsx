@@ -301,8 +301,9 @@ function GuestNav() {
 /** Which 3D dot object each page shows, and where. */
 function sceneFor(path) {
   // App pages keep their object in the top-right corner, partly off screen, so it never sits under text.
-  const corner = { x: 0.8, y: 0.62, scale: 0.62, opacity: 0.5 }
-  if (path.startsWith('/learn/')) return { shape: 'cloud', x: 0.55, y: -0.1, scale: 1.3, opacity: 0.16 }
+  const corner = { x: 0.93, y: 0.7, scale: 0.56, opacity: 0.32 }
+  // Lessons are for reading: the dots step aside completely.
+  if (path.startsWith('/learn/')) return { ...corner, shape: 'cloud', opacity: 0 }
   if (path.startsWith('/dashboard')) return { ...corner, shape: 'globe' }
   if (path.startsWith('/courses/')) return { ...corner, shape: 'chip' }
   if (path.startsWith('/courses')) return { ...corner, shape: 'helix' }
