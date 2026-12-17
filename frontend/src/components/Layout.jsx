@@ -21,17 +21,19 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api, API_URL } from '../lib/api'
+import { homeOf } from '../lib/roles'
 import { useTheme } from '../lib/theme'
 import { roleLabel, timeAgo } from '../lib/format'
 import { Logo } from './brand'
+
 import { useCommandPalette } from './CommandPalette'
 import { RewardLayer } from './RewardLayer'
 import { Avatar, Badge, Button, EASE, Spinner, cx } from './ui'
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['STUDENT'] },
   { to: '/courses', label: 'Courses', icon: BookOpen },
-  { to: '/certificates', label: 'Certificates', icon: Award },
+  { to: '/certificates', label: 'Certificates', icon: Award, roles: ['STUDENT'] },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { to: '/studio', label: 'Instructor studio', icon: PenSquare, roles: ['INSTRUCTOR', 'ADMIN'] },
   { to: '/admin', label: 'Admin console', icon: ShieldCheck, roles: ['ADMIN'] },
@@ -196,9 +198,11 @@ function AccountMenu() {
         <Link to="/profile" onClick={() => setOpen(false)} className={item}>
           <UserCog className="size-4 text-mute" /> Profile and password
         </Link>
-        <Link to="/certificates" onClick={() => setOpen(false)} className={item}>
-          <Award className="size-4 text-mute" /> My certificates
-        </Link>
+        {user.role === 'STUDENT' && (
+          <Link to="/certificates" onClick={() => setOpen(false)} className={item}>
+            <Award className="size-4 text-mute" /> My certificates
+          </Link>
+        )}
         <button onClick={logout} className={item}>
           <LogOut className="size-4 text-mute" /> Sign out
         </button>
@@ -370,7 +374,7 @@ export function Layout() {
               <Menu className="size-5" />
             </button>
           )}
-          <Logo to={user ? '/dashboard' : '/'} />
+          <Logo to={user ? homeOf(user) : '/'} />
           {user ? (
             <>
               <div className="flex flex-1 justify-center"><SearchTrigger className="hidden md:flex" /></div>
@@ -441,7 +445,7 @@ export function Layout() {
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <div className="flex h-16 items-center justify-between border-b border-line-soft px-4">
-                  <Logo to="/dashboard" />
+                  <Logo to={homeOf(user)} />
                   <button onClick={() => setDrawer(false)} className="rounded-lg p-1.5 text-mute hover:text-paper" aria-label="Close menu">
                     <X className="size-5" />
                   </button>

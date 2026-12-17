@@ -7,6 +7,7 @@ import { iconFor } from '../components/brand'
 import { Mark, Pill, Up } from '../components/marks'
 import { Avatar, Skeleton, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { homeOf } from '../lib/roles'
 import { formatNumber } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
 
@@ -331,7 +332,7 @@ function Hero() {
             CipherHall teaches security by doing it. Each lesson runs a real attack, explains why it works, then walks you through the fix, with an AI tutor beside you the whole way.
           </motion.p>
           <motion.div className="mt-9 flex flex-wrap gap-3" {...fade(0.5)}>
-            <Link to={user ? '/dashboard' : '/register'} className="lp-btn">{user ? 'Open your dashboard' : 'Start learning free'}</Link>
+            <Link to={user ? homeOf(user) : '/register'} className="lp-btn">{user ? 'Open your dashboard' : 'Start learning free'}</Link>
             <a href="#how" className="lp-btn is-ghost">See how it works</a>
           </motion.div>
           <motion.ul className="lp-checks" {...fade(0.6)}>
@@ -810,7 +811,7 @@ function Final({ courses }) {
           <Up as="h2" id="start" className="lp-h2 is-xl mt-6">Your first lesson takes <Mark>ten minutes.</Mark></Up>
           <Up as="p" className="lp-lede mt-6" delay={0.1}>Create a free account, pick a track and start with the attack. The fix comes right after.</Up>
           <Up className="mt-9 flex flex-wrap gap-3" delay={0.15}>
-            <Link to={user ? '/dashboard' : '/register'} className="lp-btn is-light">{user ? 'Open your dashboard' : 'Create a free account'}</Link>
+            <Link to={user ? homeOf(user) : '/register'} className="lp-btn is-light">{user ? 'Open your dashboard' : 'Create a free account'}</Link>
             <Link to="/courses" className="lp-btn is-ghost">Browse courses</Link>
           </Up>
         </div>

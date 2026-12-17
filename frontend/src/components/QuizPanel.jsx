@@ -67,7 +67,7 @@ function Track({ questions, index, answers, byQuestion, onJump }) {
  * the whole attempt and returns which answers were right, with explanations, which are then
  * revealed question by question.
  */
-export function QuizPanel({ lesson, onRewarded }) {
+export function QuizPanel({ lesson, onRewarded, preview = false }) {
   const summary = lesson.quiz
   const [quiz, setQuiz] = useState(null)
   const [answers, setAnswers] = useState({})
@@ -279,8 +279,14 @@ export function QuizPanel({ lesson, onRewarded }) {
                 !last && <Button variant="secondary" onClick={() => go(index + 1)}>Next answer <ArrowRight className="size-4" aria-hidden /></Button>
               ) : last ? (
                 <div className="flex flex-wrap items-center justify-end gap-3">
-                  {answered < total && <p className="text-sm text-attack-hi">{total - answered} unanswered will count as wrong</p>}
-                  <Button size="lg" icon={Send} loading={busy} disabled={answered === 0} onClick={submit}>Submit answers</Button>
+                  {preview ? (
+                    <p className="text-sm text-mute">Preview: quizzes are graded for learner accounts.</p>
+                  ) : (
+                    <>
+                      {answered < total && <p className="text-sm text-attack-hi">{total - answered} unanswered will count as wrong</p>}
+                      <Button size="lg" icon={Send} loading={busy} disabled={answered === 0} onClick={submit}>Submit answers</Button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <Button onClick={() => go(index + 1)} variant={answers[q.id] ? 'primary' : 'secondary'}>

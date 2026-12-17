@@ -73,11 +73,15 @@ createRoot(document.getElementById('root')).render(
               <Route path="verify" element={<Verify />} />
               <Route path="verify/:code" element={<Verify />} />
 
-              {/* Any signed-in user */}
-              <Route element={<ProtectedRoute />}>
+              {/* Learners: staff accounts are sent to their own home page */}
+              <Route element={<ProtectedRoute roles={['STUDENT']} sendHome />}>
                 <Route path="dashboard" element={<Dashboard />} />
-                <Route path="learn/:lessonId" element={<LessonPlayer />} />
                 <Route path="certificates" element={<Certificates />} />
+              </Route>
+
+              {/* Any signed-in user (staff open lessons in preview) */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="learn/:lessonId" element={<LessonPlayer />} />
                 <Route path="profile" element={<Profile />} />
               </Route>
 

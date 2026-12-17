@@ -9,9 +9,9 @@ import { iconFor } from './brand'
 import { EASE, cx } from './ui'
 
 const PAGES = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, auth: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['STUDENT'] },
   { to: '/courses', label: 'Browse all courses', icon: BookOpen },
-  { to: '/certificates', label: 'My certificates', icon: Award, auth: true },
+  { to: '/certificates', label: 'My certificates', icon: Award, roles: ['STUDENT'] },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { to: '/verify', label: 'Verify a certificate', icon: ShieldCheck },
   { to: '/profile', label: 'Profile and password', icon: UserCog, auth: true },

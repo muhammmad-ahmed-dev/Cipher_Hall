@@ -1,7 +1,9 @@
 import { Lock, MapPinOff } from 'lucide-react'
 import { Button } from '../components/ui'
+import { useAuth } from '../context/AuthContext'
 import { roleLabel } from '../lib/format'
 import { useDocumentTitle } from '../lib/hooks'
+import { homeOf } from '../lib/roles'
 
 function StatusPage({ code, icon: Icon, title, children, actions }) {
   return (
@@ -36,8 +38,9 @@ export function NotFound() {
 
 export function Forbidden({ roles = [] }) {
   useDocumentTitle('No access')
+  const { user } = useAuth()
   return (
-    <StatusPage code={403} icon={Lock} title="You do not have access to this page" actions={<Button to="/dashboard">Go to your dashboard</Button>}>
+    <StatusPage code={403} icon={Lock} title="You do not have access to this page" actions={<Button to={homeOf(user)}>Go to your home page</Button>}>
       {roles.length ? `This area is for ${roles.map((r) => roleLabel[r].toLowerCase() + 's').join(' and ')} only.` : 'Your account role does not include this area.'}{' '}
       If you think this is wrong, ask an administrator to change your role.
     </StatusPage>

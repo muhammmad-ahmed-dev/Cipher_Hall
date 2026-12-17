@@ -11,6 +11,7 @@ import { Button, EASE, ErrorState, Modal, ProgressBar, Spinner, cx } from '../co
 import { useAuth } from '../context/AuthContext'
 import { api, errorMessage } from '../lib/api'
 import { useApi, useDocumentTitle } from '../lib/hooks'
+import { isLearner } from '../lib/roles'
 import { announceRewards } from '../lib/rewards'
 import { sideOf, useSide } from '../lib/side'
 import { NotFound } from './Status'
@@ -127,7 +128,8 @@ function ReadingProgress() {
 export default function LessonPlayer() {
   const { lessonId } = useParams()
   const navigate = useNavigate()
-  const { refresh } = useAuth()
+  const { user, refresh } = useAuth()
+  const preview = !isLearner(user)
   // Keep the current lesson on screen while the next one loads, so moving between lessons never blanks the page.
   const lessonReq = useApi(`/lessons/${lessonId}`, { keepPrevious: true })
   const lesson = lessonReq.data
@@ -262,6 +264,7 @@ export default function LessonPlayer() {
             {lesson.quiz && (
               <div className="mt-16">
                 <QuizPanel
+                  preview={preview}
                   key={lesson.id}
                   lesson={lesson}
                   onRewarded={(r) => {
@@ -276,7 +279,14 @@ export default function LessonPlayer() {
               {lesson.prevLessonId ? (
                 <Button variant="ghost" to={`/learn/${lesson.prevLessonId}`} icon={ChevronLeft}>Previous lesson</Button>
               ) : <span />}
-              {lesson.completed ? (
+              {preview ? (
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <p className="text-sm text-mute">Preview: progress and quizzes are tracked for learner accounts.</p>
+                  {lesson.nextLessonId
+                    ? <Button to={`/learn/${lesson.nextLessonId}`}>Next lesson <ChevronRight className="size-4" aria-hidden /></Button>
+                    : <Button variant="secondary" to={`/courses/${lesson.courseSlug}`}>Back to the course</Button>}
+                </div>
+              ) : lesson.completed ? (
                 lesson.nextLessonId ? (
                   <Button to={`/learn/${lesson.nextLessonId}`}>Next lesson <ChevronRight className="size-4" aria-hidden /></Button>
                 ) : (

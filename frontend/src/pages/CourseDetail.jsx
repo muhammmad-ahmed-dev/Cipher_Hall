@@ -8,6 +8,7 @@ import { Avatar, Badge, Button, ErrorState, LevelBars, ProgressBar, Spinner, Sta
 import { useAuth } from '../context/AuthContext'
 import { api, errorMessage } from '../lib/api'
 import { formatHours, formatNumber, statusLabel, timeAgo } from '../lib/format'
+import { isLearner } from '../lib/roles'
 import { useApi, useDocumentTitle } from '../lib/hooks'
 import { sideOf, useSide } from '../lib/side'
 import { NotFound } from './Status'
@@ -68,7 +69,7 @@ export default function CourseDetail() {
   const viewer = c.viewer
   const done = new Set(viewer?.completedLessonIds ?? [])
   const nextLesson = c.lessons.find((l) => !done.has(l.id)) ?? c.lessons[0]
-  const canOpenLessons = viewer?.isEnrolled || viewer?.canEdit
+  const canOpenLessons = viewer?.isEnrolled || viewer?.canEdit || (user && !isLearner(user))
   const lessons = showAll ? c.lessons : c.lessons.slice(0, 8)
 
   const enroll = async () => {
@@ -141,12 +142,22 @@ export default function CourseDetail() {
             ) : (
               <>
                 <p className="text-[15px] text-mute">Free course with {c.lessons.filter((l) => l.hasQuiz).length} graded quizzes and a verifiable certificate.</p>
-                {c.status === 'PUBLISHED' && (
+                {user && !isLearner(user) ? (
+                  <>
+                    {viewer?.canEdit && <Button to={`/studio/courses/${c.slug}`} size="lg" icon={PenSquare} className="mt-4 w-full">Edit in studio</Button>}
+                    {c.lessons.length > 0 && <Button to={`/learn/${c.lessons[0].id}`} variant="secondary" className={cx('w-full', viewer?.canEdit ? 'mt-3' : 'mt-4')}>Preview the lessons</Button>}
+                    <p className="mt-3 text-sm text-mute">
+                      {viewer?.canEdit
+                        ? 'You can edit this course. Lessons open in preview: enrolling, progress and certificates are for learner accounts.'
+                        : `Only ${c.instructor.fullName} and administrators can edit this course. You can preview its lessons.`}
+                    </p>
+                  </>
+                ) : c.status === 'PUBLISHED' && (
                   <Button size="lg" className="mt-4 w-full" loading={enrolling} onClick={enroll}>{user ? 'Enroll for free' : 'Sign in to enroll'}</Button>
                 )}
               </>
             )}
-            {viewer?.canEdit && (
+            {viewer?.canEdit && isLearner(user) && (
               <Button to={`/studio/courses/${c.slug}`} variant="secondary" icon={PenSquare} className="mt-3 w-full">Edit in studio</Button>
             )}
           </aside>
