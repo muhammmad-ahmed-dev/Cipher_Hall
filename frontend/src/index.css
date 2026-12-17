@@ -208,7 +208,7 @@
   }
   .panel {
     border-radius: 20px;
-    background: var(--color-panel) padding-box, linear-gradient(var(--color-line), var(--color-line-soft)) border-box;
+    background: linear-gradient(var(--color-panel), var(--color-panel)) padding-box, linear-gradient(var(--color-line), var(--color-line-soft)) border-box;
     box-shadow: var(--shadow-panel);
     transition: box-shadow 0.4s, translate 0.4s var(--ease-out-quint);
   }

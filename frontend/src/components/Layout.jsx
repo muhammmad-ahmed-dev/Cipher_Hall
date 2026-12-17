@@ -68,7 +68,7 @@ function Popover({ open, className, children }) {
           exit={{ opacity: 0, y: -4, scale: 0.98 }}
           transition={{ duration: 0.24, ease: EASE }}
           style={{ transformOrigin: 'top right' }}
-          className={cx('panel absolute right-0 z-40 mt-3 overflow-hidden shadow-[0_30px_80px_-20px_#000]', className)}
+          className={cx('panel absolute right-0 z-40 mt-3 overflow-hidden shadow-[0_30px_80px_-24px_rgb(0_0_0/0.35)]', className)}
         >
           {children}
         </motion.div>
