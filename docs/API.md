@@ -4,7 +4,7 @@
 - **Interactive docs (Swagger / OpenAPI 3):** `/api/docs`; raw JSON at `/api/docs-json`
 - **Postman collection:** [postman/CipherHall.postman_collection.json](postman/CipherHall.postman_collection.json) (63 requests, 110 assertions)
 
-56 endpoints in 10 groups. Every response is JSON; uploads use `multipart/form-data`.
+57 endpoints in 10 groups. Every response is JSON; uploads use `multipart/form-data`.
 
 ## Conventions
 
@@ -51,6 +51,7 @@ Every error, from any layer (validation, guards, services, database), has the sa
 |---|---|---|---|---|---|
 | POST | `/auth/register` | Public | `fullName`, `email`, `password`, `role` (`STUDENT` or `INSTRUCTOR`) | 201 `{ accessToken, user }` | 400 validation or `role: ADMIN`; 409 email taken |
 | POST | `/auth/login` | Public | `email`, `password` | 200 `{ accessToken, user }` | 400 validation; 401 wrong credentials or suspended; 403 email not confirmed (a new code is emailed) |
+| POST | `/auth/google` | Public | `credential` (Google ID token), `role?` for a new account | 200 `{ accessToken, user }` | 400 not set up; 401 token invalid or for another app |
 | POST | `/auth/verify-email` | Public | `email`, `code` (6 digits) | 200 `{ accessToken, user }` | 400 wrong or expired code (5 tries, 15 minutes) |
 | POST | `/auth/resend-code` | Public | `email` | 204 (same for unknown emails) | 429 |
 | POST | `/auth/forgot-password` | Public | `email` | 204, reset code emailed (same for unknown emails) | 429 |

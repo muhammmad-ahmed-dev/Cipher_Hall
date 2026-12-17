@@ -59,6 +59,19 @@ export class ChangePasswordDto {
   newPassword: string;
 }
 
+export class GoogleSignInDto {
+  @ApiProperty({ description: 'The ID token (credential) from Google Identity Services' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(4096)
+  credential: string;
+
+  /** Used only when the Google account has no CipherHall account yet. */
+  @ApiProperty({ enum: [Role.STUDENT, Role.INSTRUCTOR], default: Role.STUDENT })
+  @IsIn([Role.STUDENT, Role.INSTRUCTOR], { message: 'role must be STUDENT or INSTRUCTOR' })
+  role: Role.STUDENT | Role.INSTRUCTOR = Role.STUDENT;
+}
+
 export class EmailDto {
   @ApiProperty({ example: 'ayesha@example.com' })
   @Transform(lower)

@@ -2,14 +2,15 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
-import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { Repository } from 'typeorm';
 import type { AuthUser } from '../common/enums.js';
 import { User } from '../database/entities/index.js';
 import { MailService } from '../mail/mail.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { UsersService } from '../users/users.service.js';
-import { ChangePasswordDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto.js';
+import { ConfigService } from '@nestjs/config';
+import { ChangePasswordDto, GoogleSignInDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto.js';
 
 const BCRYPT_ROUNDS = 12;
 // Compared against when the email is unknown, so a wrong email takes as long
@@ -32,7 +33,50 @@ export class AuthService implements OnModuleInit {
     private readonly usersService: UsersService,
     private readonly notifications: NotificationsService,
     private readonly mail: MailService,
+    private readonly config: ConfigService,
   ) {}
+
+  // ================= Google =================
+
+  /**
+   * Signs in with a Google ID token. Google checks the signature; we check the token was issued
+   * for this app and that Google has verified the email. A new email gets a new account.
+   */
+  async google(dto: GoogleSignInDto) {
+    const clientId = this.config.get<string>('GOOGLE_CLIENT_ID');
+    if (!clientId) throw new BadRequestException('Google sign-in is not set up on this server');
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(dto.credential)}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    const info = res?.ok ? ((await res.json()) as { aud?: string; iss?: string; email?: string; email_verified?: string | boolean; name?: string; picture?: string; exp?: string }) : null;
+    const valid =
+      info &&
+      info.aud === clientId &&
+      ['accounts.google.com', 'https://accounts.google.com'].includes(info.iss ?? '') &&
+      String(info.email_verified) === 'true' &&
+      Number(info.exp) * 1000 > Date.now() &&
+      info.email;
+    if (!valid) throw new UnauthorizedException('Google sign-in failed. Try again.');
+
+    const email = info.email!.toLowerCase();
+    let user = await this.byEmail(email);
+    if (user) {
+      if (!user.isActive) throw new UnauthorizedException('This account has been deactivated. Contact an administrator.');
+      if (!user.emailVerified) await this.users.update(user.id, { emailVerified: true });
+      return this.issueToken(user);
+    }
+    const name = (info.name?.trim() || email.split('@')[0]).slice(0, 100);
+    user = await this.users.save(
+      this.users.create({
+        fullName: name.length >= 2 ? name : 'CipherHall learner',
+        email,
+        // No password: a random one nobody knows. "Forgot your password?" can set one later.
+        passwordHash: await bcrypt.hash(randomBytes(32).toString('hex'), BCRYPT_ROUNDS),
+        role: dto.role,
+        avatarUrl: info.picture ?? null,
+        emailVerified: true,
+      }),
+    );
+    return this.welcome(user);
+  }
 
   /**
    * Brings a database made before email codes existed up to date (same statements as schema.sql).

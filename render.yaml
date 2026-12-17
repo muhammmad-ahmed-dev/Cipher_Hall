@@ -38,6 +38,8 @@ services:
         sync: false # Brevo > SMTP & API > API keys. Turns on email codes and notification emails
       - key: MAIL_FROM
         sync: false # a sender address verified in Brevo
+      - key: GOOGLE_CLIENT_ID
+        sync: false # Google Cloud > Credentials > OAuth client ID (Web). Same value as VITE_GOOGLE_CLIENT_ID
       - key: ANTHROPIC_API_KEY
         sync: false # optional: without it the tutor answers from lesson text
       - key: AI_TUTOR_MODEL

@@ -4,7 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public } from '../common/decorators.js';
 import type { AuthUser } from '../common/enums.js';
 import { UsersService } from '../users/users.service.js';
-import { ChangePasswordDto, EmailDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto.js';
+import { ChangePasswordDto, EmailDto, GoogleSignInDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 
 @ApiTags('Auth')
@@ -30,6 +30,15 @@ export class AuthController {
   @ApiOperation({ summary: 'Sign in with email and password and receive a JWT' })
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('google')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Sign in or sign up with a Google ID token and receive a JWT' })
+  google(@Body() dto: GoogleSignInDto) {
+    return this.auth.google(dto);
   }
 
   @Public()

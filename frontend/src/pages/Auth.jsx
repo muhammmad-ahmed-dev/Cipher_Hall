@@ -6,6 +6,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
+import { GoogleButton } from '../components/GoogleButton'
 import { landingPath } from '../components/guards'
 import { Mark, Pill } from '../components/marks'
 import { Button, EASE, Field, cx } from '../components/ui'
@@ -154,6 +155,7 @@ export function Login() {
         <p className="-mt-2 text-right text-sm"><Link to="/forgot-password" className="text-mute hover:text-paper">Forgot your password?</Link></p>
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Sign in</Button>
       </form>
+      <GoogleButton text="signin_with" />
       <div className="mt-8 border-t border-line-soft pt-5">
         <p className="text-sm text-mute">Demo accounts for the project review. Choose one to fill in the form.</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -247,6 +249,7 @@ export function Register() {
         {role === 'INSTRUCTOR' && <p className="text-sm text-mute">Instructor courses go live after an administrator reviews them.</p>}
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Create account</Button>
       </form>
+      <GoogleButton role={role} text="signup_with" />
     </AuthFrame>
   )
 }

@@ -61,6 +61,7 @@ export function AuthProvider({ children }) {
         return (await refresh()) ?? data.user
       },
       verifyEmail: (email, code) => start('/auth/verify-email', { email, code }),
+      googleSignIn: (credential, role) => start('/auth/google', { credential, role }),
       logout: () => {
         tokenStore.clear()
         // One transition for both updates, so the page being left never renders "signed out"
