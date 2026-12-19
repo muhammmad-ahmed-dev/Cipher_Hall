@@ -14,6 +14,14 @@ const report = (next) => {
   listeners.forEach((fn) => fn(status))
 }
 
+/** Fades out the still from index.html once the film has something to show in its place. */
+function endBoot() {
+  const boot = document.getElementById('boot')
+  if (!boot || boot.className) return
+  boot.className = 'is-done'
+  setTimeout(() => boot.remove(), 700)
+}
+
 const clamp = (n) => Math.min(1, Math.max(0, n))
 
 /** How dark the film is behind a page: vivid on the landing hero, quiet wherever people read or work. */
@@ -119,12 +127,14 @@ export function FrameField({ path }) {
         }
         if (near) {
           draw(near.lo, 1)
+          endBoot()
           if (near.t > 0.02) draw(near.hi, near.t)
         }
       }
       if (pair && sharp > 0) {
         ctx.globalAlpha = sharp
         ctx.drawImage(bitmaps.get(pair.lo), ...box)
+        endBoot()
         // Blend into the next frame, so slow scrolling glides instead of stepping.
         if (pair.hi !== pair.lo) {
           ctx.globalAlpha = sharp * pair.t

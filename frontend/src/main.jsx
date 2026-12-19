@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { CommandPaletteProvider } from './components/CommandPalette'
+import { watchFilm } from './components/FrameField'
 import { Layout } from './components/Layout'
 import { GuestOnly, ProtectedRoute } from './components/guards'
 import { Spinner } from './components/ui'
@@ -48,10 +49,15 @@ const Studio = lazy(pages.studio)
 const CourseEditor = lazy(pages.editor)
 const Admin = lazy(pages.admin)
 
-// Once the first page has rendered, fetch the common page chunks in the background so moving
-// between pages never waits on a download (and never flashes a loading state).
-const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1200))
-idle(() => ['auth', 'catalog', 'course', 'lesson', 'dashboard', 'leaderboard', 'certificates', 'verify', 'profile'].forEach((k) => pages[k]().catch(() => {})))
+// Once the film can play, fetch the common page chunks in the background so moving between pages
+// never waits on a download. Not earlier: on a slow connection they would hold up the first page.
+let fetched = false
+watchFilm(({ loaded, total }) => {
+  if (fetched || loaded < total) return
+  fetched = true
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1200))
+  idle(() => ['auth', 'catalog', 'course', 'lesson', 'dashboard', 'leaderboard', 'certificates', 'verify', 'profile'].forEach((k) => pages[k]().catch(() => {})))
+})
 
 startPointerEffects()
 
