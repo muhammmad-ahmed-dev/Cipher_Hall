@@ -1,9 +1,10 @@
-import { Award, BookOpen, Check, CircleCheck, Clock, PenSquare, Sparkles, Star, Users } from 'lucide-react'
+import { Award, BookOpen, Check, CircleCheck, Clock, PenSquare, Sparkles, Users } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CourseCard, CourseThumb } from '../components/CourseCard'
 import { MissionMap } from '../components/MissionMap'
+import { ReviewForm } from '../components/ReviewForm'
 import { Avatar, Badge, Button, ErrorState, LevelBars, ProgressBar, Spinner, Stars, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { api, errorMessage } from '../lib/api'
@@ -12,42 +13,6 @@ import { isLearner } from '../lib/roles'
 import { useApi, useDocumentTitle } from '../lib/hooks'
 import { sideOf, useSide } from '../lib/side'
 import { NotFound } from './Status'
-
-function ReviewForm({ courseId, existing, onSaved }) {
-  const [rating, setRating] = useState(existing?.rating ?? 0)
-  const [hover, setHover] = useState(0)
-  const [comment, setComment] = useState(existing?.comment ?? '')
-  const [saving, setSaving] = useState(false)
-  const save = async (e) => {
-    e.preventDefault()
-    if (!rating) return toast.error('Choose a rating from 1 to 5 stars')
-    setSaving(true)
-    try {
-      await api.put(`/courses/${courseId}/reviews`, { rating, comment: comment.trim() || undefined })
-      toast.success(existing ? 'Review updated' : 'Review posted. Thank you!')
-      onSaved()
-    } catch (err) {
-      toast.error(errorMessage(err))
-    } finally {
-      setSaving(false)
-    }
-  }
-  return (
-    <form onSubmit={save} className="panel p-5">
-      <h3 className="text-lg">{existing ? 'Update your review' : 'Review this course'}</h3>
-      <div className="mt-3 flex gap-1" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setRating(n)} onMouseEnter={() => setHover(n)} className="rounded p-0.5">
-            <Star className={cx('size-7 transition-transform', n <= (hover || rating) ? 'scale-110 fill-accent text-accent-hi' : 'text-line')} />
-          </button>
-        ))}
-      </div>
-      <label htmlFor="review-comment" className="sr-only">Comment</label>
-      <textarea id="review-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={1000} placeholder="What did you learn? What could be clearer? (optional)" className="field mt-3" />
-      <Button type="submit" className="mt-3" loading={saving}>{existing ? 'Update review' : 'Post review'}</Button>
-    </form>
-  )
-}
 
 export default function CourseDetail() {
   const { slug } = useParams()

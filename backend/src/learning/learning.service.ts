@@ -68,7 +68,8 @@ export class LearningService {
                  WHERE l.course_id = c.id
                    AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = e.user_id)
                  ORDER BY l.position LIMIT 1) AS "nextLessonId",
-              cert.verification_code AS "certificateCode"
+              cert.verification_code AS "certificateCode",
+              r.rating AS "myRating"
          FROM enrollments e
          JOIN courses c ON c.id = e.course_id
          JOIN categories cat ON cat.id = c.category_id
@@ -77,6 +78,7 @@ export class LearningService {
                               FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
                              WHERE p.user_id = e.user_id AND l.course_id = c.id) d ON true
          LEFT JOIN certificates cert ON cert.user_id = e.user_id AND cert.course_id = c.id
+         LEFT JOIN reviews r ON r.user_id = e.user_id AND r.course_id = c.id
         WHERE e.user_id = $1
         ORDER BY e.completed_at IS NOT NULL, COALESCE(d.last_activity, e.enrolled_at) DESC`,
       [userId],

@@ -1,10 +1,12 @@
 import { Award, BookOpen, CircleAlert, Flame, GraduationCap, ListChecks, Lock, Timer } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { iconFor } from '../components/brand'
 import { ActivityStrip, BarList, ChartFrame, Legend, SERIES, TrendChart } from '../components/charts'
 import { CourseThumb } from '../components/CourseCard'
+import { ReviewForm } from '../components/ReviewForm'
 import { motion } from 'framer-motion'
-import { AnimatedNumber, Avatar, Badge, Button, EASE, EmptyState, LevelBars, ProgressBar, Ring, Skeleton, cx } from '../components/ui'
+import { AnimatedNumber, Avatar, Badge, Button, EASE, EmptyState, LevelBars, ProgressBar, Ring, Skeleton, Stars, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { formatDate, formatHours, formatNumber, formatShortDate, operatorId, timeAgo } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
@@ -93,6 +95,68 @@ function ContinueLearning({ enrollments }) {
               </div>
               {e.nextLessonId && <Button to={`/learn/${e.nextLessonId}`} size="sm" variant={i === 0 ? 'primary' : 'secondary'}>Resume</Button>}
             </motion.li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** The review form, opened with what the learner wrote before, so updating the stars keeps the comment. */
+function RateCourse({ course, onSaved }) {
+  const detail = useApi(`/courses/${course.slug}`)
+  if (detail.error) {
+    return (
+      <p className="mt-4 text-sm text-mute">
+        Your review did not load. <button type="button" onClick={detail.reload} className="text-accent-hi hover:text-paper">Try again</button>
+      </p>
+    )
+  }
+  if (!detail.data) return <Skeleton className="mt-4 h-52" />
+  return <ReviewForm courseId={course.id} existing={detail.data.viewer?.myReview} onSaved={onSaved} className="mt-4 border-t border-line-soft pt-4" />
+}
+
+function CompletedCourses({ enrollments, onRated }) {
+  const [open, setOpen] = useState(null)
+  const done = enrollments.filter((e) => e.completedAt).sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))
+  return (
+    <section aria-labelledby="completed">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 id="completed" className="sec-title text-2xl sm:text-3xl">Completed courses</h2>
+        {done.length > 0 && <Link to="/certificates" className="text-sm text-accent-hi hover:text-paper">All certificates</Link>}
+      </div>
+      {done.length === 0 ? (
+        <div className="mt-5">
+          <EmptyState icon={GraduationCap} title="No completed courses yet">Finish every lesson in a course and it appears here, with its certificate and a place to rate it.</EmptyState>
+        </div>
+      ) : (
+        <ul className="mt-5 grid items-start gap-4 md:grid-cols-2">
+          {done.map((e) => (
+            <li key={e.enrollmentId} data-side={sideOf(e.categorySlug)} className="panel p-5">
+              <div className="flex gap-4">
+                <CourseThumb course={e} className="hidden h-20 w-28 shrink-0 rounded-lg sm:block" />
+                <div className="min-w-0 flex-1">
+                  <Link to={`/courses/${e.slug}`} className="block font-medium transition-colors hover:text-accent-hi">{e.title}</Link>
+                  <p className="mt-1 text-sm text-mute">Completed {formatDate(e.completedAt)}, {e.totalLessons} {e.totalLessons === 1 ? 'lesson' : 'lessons'}</p>
+                  {e.myRating > 0 && <p className="mt-2 flex items-center gap-2 text-sm text-mute">Your rating <Stars value={e.myRating} /></p>}
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button size="sm" variant={e.myRating ? 'secondary' : 'primary'} aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>
+                  {open === e.id ? 'Close' : e.myRating ? 'Change rating' : 'Rate course'}
+                </Button>
+                {e.certificateCode && <Button to={`/verify/${e.certificateCode}`} size="sm" variant="secondary" icon={Award}>Certificate</Button>}
+              </div>
+              {open === e.id && (
+                <RateCourse
+                  course={e}
+                  onSaved={(rating) => {
+                    setOpen(null)
+                    onRated(e.id, rating)
+                  }}
+                />
+              )}
+            </li>
           ))}
         </ul>
       )}
@@ -194,7 +258,7 @@ function Achievements({ list }) {
 
 export default function Dashboard() {
   useDocumentTitle('Dashboard')
-  const { user } = useAuth()
+  const { user, refresh } = useAuth()
   const stats = useApi('/analytics/me')
   const enrollments = useApi('/enrollments/me')
   const achievements = useApi('/achievements/me')
@@ -234,6 +298,16 @@ export default function Dashboard() {
             </div>
           ))}
         </dl>
+      )}
+
+      {enrollments.data && (
+        <CompletedCourses
+          enrollments={enrollments.data}
+          onRated={(id, myRating) => {
+            enrollments.setData(enrollments.data.map((e) => (e.id === id ? { ...e, myRating } : e)))
+            refresh() // the first review of a course earns XP
+          }}
+        />
       )}
 
       <Recommendations />
