@@ -343,7 +343,7 @@ function Hud() {
     const done = Math.round((f.loaded / f.total) * 100)
     load.current.textContent = done >= 100 ? '100% ready' : `${done}%`
     frame.current.textContent = pad(f.frame + 1)
-    pct.current.textContent = `${Math.round((f.frame / 167) * 100)}%`
+    pct.current.textContent = `${Math.round((f.frame / 383) * 100)}%`
   }), [])
   return (
     <div className="lp-hud" aria-hidden>
@@ -352,7 +352,7 @@ function Hud() {
       <p className="top-[26%] left-8 text-xl font-semibold text-accent-hi">/01</p>
       <span className="lp-barcode bottom-12 left-8" />
       <div className="lp-coord right-8 bottom-28">
-        Frame: <span ref={frame}>001</span><br />Total: 168<br />Scroll: <span ref={pct}>0%</span>
+        Frame: <span ref={frame}>001</span><br />Total: 384<br />Scroll: <span ref={pct}>0%</span>
       </div>
       <p className="right-8 bottom-10">//scroll to play</p>
     </div>

@@ -52,8 +52,8 @@ const Admin = lazy(pages.admin)
 // Once the film can play, fetch the common page chunks in the background so moving between pages
 // never waits on a download. Not earlier: on a slow connection they would hold up the first page.
 let fetched = false
-watchFilm(({ loaded, total }) => {
-  if (fetched || loaded < total) return
+watchFilm(({ ready }) => {
+  if (fetched || !ready) return
   fetched = true
   // One at a time and only when the browser has nothing else to do, so scrolling never notices.
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 600))

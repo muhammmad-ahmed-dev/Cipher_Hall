@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react'
-import { FRAME_SETS, PREVIEWS, SHEETS, around, nextWanted, positionOf, previewCell } from '../lib/frames'
+import { useEffect, useRef, useState } from 'react'
+import { decoderFor, pictureFilm, videoFilm } from '../lib/film'
+import { FILM, FRAME_SETS, PREVIEWS, around, filmFrame, nearest, positionOf, previewCell } from '../lib/frames'
+import { openScreen } from '../lib/screen'
 
 /** What the film is doing right now, for anything that wants to show it (the landing page's readout). */
 const listeners = new Set()
-let status = { loaded: 0, total: PREVIEWS, frame: 0 }
+let status = { loaded: 0, total: 1, frame: 0, ready: false }
 export function watchFilm(fn) {
   listeners.add(fn)
   fn(status)
@@ -35,24 +37,24 @@ function look(path, y, vw, vh) {
   return { dim: 0.04 + past * 0.42, dx: beside ? 0.215 * (1 - past) : 0, dy: beside ? 0 : -0.1 * (1 - past), zoom: beside ? 1 : 0.8 + 0.2 * past }
 }
 
-/** Decoded full-size frames are large, so only those this close to the scroll position are kept. */
-const KEEP = 12
-/** On a slow connection, only frames this close are downloaded at full size. */
-const SLOW_REACH = 10
 /** Canvas pixels per pixel of film. A device that cannot keep up moves down the list. */
-const QUALITY = [1.1, 0.8, 0.6]
+const QUALITY = [1, 0.8, 0.66]
+/** How far from the exact frame a decoded one may be and still be shown instead of a small picture. */
+const REACH = 10
 
 /**
  * The film behind every page. One canvas lives in the page frame, so the film loads once per
- * visit. Small pictures of the whole film arrive first and always play, whatever the connection;
- * full-size frames are fetched around the scroll position and fade in over them. Decoding happens
- * off the main thread. The drawn position eases towards the scroll, and the loop stops once there.
- * With reduced motion or data saving on, a single still is shown.
+ * visit. Full-size frames are decoded around the scroll position, off the main thread. Small
+ * pictures of the whole film stand in wherever a full-size frame has not arrived yet. The drawn
+ * position eases towards the scroll, and the loop stops once there. With reduced motion or data
+ * saving on, a single still is shown.
  */
 export function FrameField({ path }) {
   const canvasRef = useRef(null)
   const pathRef = useRef(path)
   const kickRef = useRef(() => {})
+  // Counts up when the browser gives back a graphics context it had taken away.
+  const [session, setSession] = useState(0)
 
   useEffect(() => {
     pathRef.current = path
@@ -61,18 +63,13 @@ export function FrameField({ path }) {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const ctx = canvas.getContext('2d', { alpha: false })
+    const screen = openScreen(canvas)
+    // Without WebGL the still from index.html stays.
+    if (!screen) return undefined
     const set = window.innerWidth / window.innerHeight < 0.95 ? FRAME_SETS.tall : FRAME_SETS.wide
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true
-    const last = set.count - 1
     const stop = new AbortController()
-    const sheets = []
-    const files = new Map() // frame → its compressed file
-    const bitmaps = new Map() // frame → decoded picture, near the scroll position only
-    const busy = new Set()
-    let decoding = 0
-    let fetching = 0
-    let wait = /2g|3g/.test(navigator.connection?.effectiveType ?? '') ? 2000 : 0
+    let film = null
     let vw = 0
     let vh = 0
     let maxScroll = 0
@@ -80,14 +77,15 @@ export function FrameField({ path }) {
     let raf = 0
     let alive = true
     let shown = null
-    let target = 0
     let sharp = 0 // how far the full-size frames have faded in
     let pair = null // the full-size frames on screen
     let before = 0
-    let late = 0
-    let busyScrolling = false
     let samples = 0
+    let late = 0
     let quality = 0
+
+    /** Which of the film's own frames belongs to a position. */
+    const frameAt = (pos) => (film.count === FILM.COUNT ? filmFrame(pos) : pos * (film.count - 1))
 
     const goal = () => {
       const l = look(pathRef.current, y, vw, vh)
@@ -96,56 +94,39 @@ export function FrameField({ path }) {
 
     const paint = (ease) => {
       const { width: w, height: h } = canvas
-      // A still is one whole frame: its neighbour is never downloaded to blend with.
-      const at = still ? Math.round(shown.pos * last) : shown.pos * last
       const [cw, ch] = set.cell
       const scale = Math.max(w / cw, (h / ch) * shown.zoom)
       const dw = cw * scale
       const dh = ch * scale
       const box = [(w - dw) / 2 + shown.dx * w, (h - dh) / 2 + shown.dy * h, dw, dh]
 
-      const lo = Math.floor(at)
-      const t = at - lo
-      const hi = t > 0.04 ? lo + 1 : lo
-      const ready = bitmaps.has(lo) && bitmaps.has(hi)
-      if (ready) pair = { lo, hi, t }
-      else if (pair && !(bitmaps.has(pair.lo) && bitmaps.has(pair.hi))) {
-        pair = null
-        sharp = 0
+      let ready = false
+      if (film) {
+        const { has } = screen
+        // A still is one whole frame: its neighbour is never downloaded to blend with.
+        const at = still ? Math.round(frameAt(shown.pos)) : frameAt(shown.pos)
+        const lo = Math.floor(at)
+        if (has(lo) && (at - lo < 0.04 || has(lo + 1))) pair = { lo, hi: at - lo < 0.04 ? lo : lo + 1, t: at - lo }
+        else {
+          const close = nearest(at, REACH, has)
+          if (close >= 0) pair = { lo: close, hi: close, t: 0 }
+          else if (pair && !(has(pair.lo) && has(pair.hi))) pair = null
+        }
+        ready = Boolean(pair) && Math.abs(pair.lo - at) <= REACH + 1
+        if (!pair) sharp = 0
       }
       sharp += ((ready ? 1 : 0) - sharp) * ease
       if (sharp > 0.985 && ready) sharp = 1
       if (sharp < 0.015 && !ready) sharp = 0
 
-      ctx.globalAlpha = 1
-      ctx.fillStyle = '#000'
-      ctx.fillRect(0, 0, w, h)
+      let near = null
       if (sharp < 1) {
-        const near = around(at / set.step, PREVIEWS, (k) => Boolean(sheets[previewCell(k).sheet]))
-        const draw = (k, alpha) => {
-          const c = previewCell(k)
-          ctx.globalAlpha = alpha
-          ctx.drawImage(sheets[c.sheet], c.col * cw, c.row * ch, cw, ch, ...box)
-        }
-        if (near) {
-          draw(near.lo, 1)
-          endBoot()
-          if (near.t > 0.02) draw(near.hi, near.t)
-        }
+        const n = around((shown.pos * (set.count - 1)) / set.step, PREVIEWS, (k) => screen.hasSheet(previewCell(k).sheet))
+        if (n) near = { a: previewCell(n.lo), b: previewCell(n.hi), t: n.t }
       }
-      if (pair && sharp > 0) {
-        ctx.globalAlpha = sharp
-        ctx.drawImage(bitmaps.get(pair.lo), ...box)
-        endBoot()
-        // Blend into the next frame, so slow scrolling glides instead of stepping.
-        if (pair.hi !== pair.lo) {
-          ctx.globalAlpha = sharp * pair.t
-          ctx.drawImage(bitmaps.get(pair.hi), ...box)
-        }
-      }
-      ctx.globalAlpha = shown.dim
-      ctx.fillRect(0, 0, w, h)
-      const frame = Math.round(shown.pos * (FRAME_SETS.wide.count - 1))
+      screen.draw({ box, pair, near, sharp, dim: shown.dim, film: film?.count === FILM.COUNT ? set.film : set.size, detail: quality ? 0 : 0.45, feather: Math.min(1, shown.dx * 8) })
+      if (near || (pair && sharp > 0)) endBoot()
+      const frame = Math.round(filmFrame(shown.pos))
       if (frame !== status.frame) report({ frame, hidden: y > vh })
       return ready ? sharp < 1 : sharp > 0
     }
@@ -156,9 +137,8 @@ export function FrameField({ path }) {
       const dt = before ? Math.min(64, now - before) : 16
       if (before) watchPace(now - before)
       before = now
-      const ease = 1 - Math.exp(-dt / 110)
+      const ease = 1 - Math.exp(-dt / 75)
       const to = goal()
-      target = to.pos * last
       if (!shown || still) shown = to
       let moving = false
       for (const k of ['pos', 'dim', 'dx', 'dy', 'zoom']) {
@@ -168,14 +148,10 @@ export function FrameField({ path }) {
           moving = true
         } else shown[k] = to[k]
       }
-      busyScrolling = Math.abs(to.pos - shown.pos) * last > 0.5
+      if (film) film.focus(frameAt(to.pos), Math.sign(to.pos - shown.pos))
       const fading = paint(still ? 1 : ease)
-      pump()
       if (moving || fading) kick()
-      else {
-        before = 0
-        pump()
-      }
+      else before = 0
     }
     const kick = () => {
       if (alive && !raf) raf = requestAnimationFrame(tick)
@@ -199,7 +175,7 @@ export function FrameField({ path }) {
       vw = canvas.clientWidth
       vh = canvas.clientHeight
       // The film covers the window, so more pixels than it has would add work and no detail.
-      const cover = Math.max(vw / set.size[0], vh / set.size[1])
+      const cover = Math.max(vw / set.film[0], vh / set.film[1])
       const dpr = Math.min(window.devicePixelRatio || 1, QUALITY[quality] / cover)
       const w = Math.round(vw * dpr)
       const h = Math.round(vh * dpr)
@@ -212,84 +188,63 @@ export function FrameField({ path }) {
       kick()
     }
 
-    const get = async (url, priority) => {
-      const res = await fetch(url, { signal: stop.signal, priority })
-      if (!res.ok) throw new Error(`${url} answered ${res.status}`)
-      return res.blob()
+    let filmStop = null
+    const closeFilm = () => {
+      filmStop?.abort()
+      film?.close()
     }
-
-    /** Keeps downloads and decoded pictures centred on where the reader is. */
-    const pump = () => {
-      if (!alive) return
-      const near = (i) => Math.abs(i - target) <= KEEP
-      for (const [i, bmp] of bitmaps) {
-        if (Math.abs(i - target) > KEEP + 6 && i !== pair?.lo && i !== pair?.hi) {
-          bmp.close()
-          bitmaps.delete(i)
-        }
-      }
-      const reach = still ? 0 : KEEP
-      while (decoding < 2) {
-        const i = nextWanted(target, set.count, reach, (n) => files.has(n) && !bitmaps.has(n) && !busy.has(n))
-        if (i < 0) break
-        busy.add(i)
-        decoding += 1
-        createImageBitmap(files.get(i))
-          .then((bmp) => {
-            if (!alive || !near(i)) return bmp.close()
-            bitmaps.set(i, bmp)
-            if (Math.abs(i - (shown?.pos ?? 0) * last) < 2) kick()
-          })
-          .catch(() => files.delete(i))
-          .finally(() => {
-            busy.delete(i)
-            decoding -= 1
-            pump()
-          })
-      }
-      // Until the small pictures are in, they get the connection to themselves.
-      if (!still && sheets.filter(Boolean).length < SHEETS) return
-      // While the page is moving, or on a slow connection, only what is close by is worth fetching.
-      const slow = wait > 900 || busyScrolling
-      while (fetching < (slow ? 2 : 4)) {
-        const i = nextWanted(target, set.count, still ? 0 : slow ? SLOW_REACH : set.count, (n) => !files.has(n) && !busy.has(n))
-        if (i < 0) break
-        busy.add(i)
-        fetching += 1
-        const t0 = performance.now()
-        get(`${set.dir}/${String(i).padStart(3, '0')}.webp`, 'low')
-          .then((file) => {
-            files.set(i, file)
-            const took = performance.now() - t0
-            wait = wait ? wait + (took - wait) * 0.2 : took
-            busy.delete(i)
-          })
-          // A dropped connection: leave this frame for a few seconds, then try again.
-          .catch(() => alive && setTimeout(() => (busy.delete(i), pump()), 4000))
-          .finally(() => {
-            fetching -= 1
-            pump()
-          })
-      }
+    const open = (make, config) => {
+      closeFilm()
+      filmStop = new AbortController()
+      pair = null
+      film = make({
+        set,
+        config,
+        screen,
+        signal: filmStop.signal,
+        only: still,
+        keep: (i) => i === pair?.lo || i === pair?.hi,
+        onFrame: (i) => shown && Math.abs(i - frameAt(shown.pos)) < REACH && kick(),
+        onFile: (loaded, total) => {
+          report({ loaded, total, ready: true })
+          if (film?.slow) loadSheets()
+          kick()
+        },
+        // The decoder gave up, for example after the computer slept: carry on with the pictures.
+        onFail: () => alive && open(pictureFilm),
+      })
+      kick()
     }
 
     const loadSheet = (s) =>
-      get(`${set.preview}${s}.webp`, s ? 'auto' : 'high')
+      fetch(`${set.preview}${s}.webp`, { signal: stop.signal, priority: s ? 'auto' : 'high' })
+        .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(`Preview ${s} answered ${res.status}`))))
         .then((file) => createImageBitmap(file))
-        .then((bmp) => {
-          if (!alive) return bmp.close()
-          sheets[s] = bmp
-          report({ loaded: status.loaded + PREVIEWS / SHEETS })
+        .then((picture) => {
+          if (alive) screen.putSheet(s, picture)
+          picture.close()
+          if (!alive) return
+          report({ ready: true })
           kick()
         })
         .catch(() => alive && new Promise((r) => setTimeout(r, 3000)).then(() => alive && loadSheet(s)))
+    // The first sheet covers the film coarsely. The other two are only worth it on a slow connection.
+    let sheetsAsked = false
+    const loadSheets = () => {
+      if (sheetsAsked) return
+      sheetsAsked = true
+      loadSheet(1)
+      loadSheet(2)
+    }
 
     // Behind a page with text the opening still is as quiet as the film will be.
     if (pathRef.current !== '/') document.getElementById('boot')?.style.setProperty('opacity', '0.35')
-    report({ loaded: 0, total: PREVIEWS })
     measure()
-    if (still) report({ loaded: PREVIEWS })
-    else loadSheet(0).then(() => Promise.all([loadSheet(1), loadSheet(2)]))
+    if (still) open(pictureFilm)
+    else {
+      loadSheet(0)
+      decoderFor(set).then((config) => alive && open(config ? videoFilm : pictureFilm, config))
+    }
 
     // Pages grow when their data arrives, which changes how far there is to scroll.
     const grow = new ResizeObserver(measure)
@@ -301,16 +256,28 @@ export function FrameField({ path }) {
       kick()
     }
     window.addEventListener('scroll', scrolled, { passive: true })
+    document.addEventListener('visibilitychange', kick)
+    const lose = (event) => {
+      event.preventDefault()
+      alive = false
+    }
+    const regain = () => setSession((n) => n + 1)
+    canvas.addEventListener('webglcontextlost', lose)
+    canvas.addEventListener('webglcontextrestored', regain)
     return () => {
       alive = false
+      canvas.removeEventListener('webglcontextlost', lose)
+      canvas.removeEventListener('webglcontextrestored', regain)
       stop.abort()
       cancelAnimationFrame(raf)
       grow.disconnect()
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', scrolled)
-      for (const bmp of [...sheets, ...bitmaps.values()]) bmp?.close()
+      closeFilm()
+      document.removeEventListener('visibilitychange', kick)
+      screen.close()
     }
-  }, [])
+  }, [session])
 
   return (
     <div className="ambient" aria-hidden>

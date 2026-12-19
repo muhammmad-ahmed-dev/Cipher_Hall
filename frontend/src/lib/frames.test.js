@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PREVIEWS, around, bounce, nextWanted, positionOf, previewCell } from './frames'
+import { FILM, PREVIEWS, around, bounce, filmFrame, nearest, positionOf, previewCell, segmentFrames } from './frames'
 
 describe('scroll film', () => {
   it('plays once over the landing page, starting on the first frame', () => {
@@ -31,9 +31,35 @@ describe('scroll film', () => {
     expect(around(10, 84, () => false)).toBeNull()
   })
 
-  it('asks for the closest missing frame first and stays within reach', () => {
-    const have = new Set([50, 51])
-    expect(nextWanted(50, 168, 10, (i) => !have.has(i))).toBe(49)
-    expect(nextWanted(0, 168, 10, (i) => i > 20)).toBe(-1)
+  it('finds the closest decoded frame, but not one from another scene', () => {
+    const have = new Set([40, 52])
+    expect(nearest(50, 8, (i) => have.has(i))).toBe(52)
+    expect(nearest(45, 8, (i) => have.has(i))).toBe(40)
+    expect(nearest(70, 8, (i) => have.has(i))).toBe(-1)
+  })
+
+  it('maps positions onto the whole film without jumping back', () => {
+    expect(filmFrame(0)).toBe(0)
+    expect(filmFrame(1)).toBe(FILM.COUNT - 1)
+    let last = -1
+    for (let p = 0; p <= 1; p += 0.001) {
+      expect(filmFrame(p)).toBeGreaterThan(last)
+      last = filmFrame(p)
+    }
+  })
+
+  it('cuts a downloaded file back into its frames', () => {
+    const file = new Uint8Array(FILM.SEGMENT * 4 + 120)
+    const sizes = new DataView(file.buffer)
+    for (let i = 0; i < FILM.SEGMENT; i++) sizes.setUint32(i * 4, i, true)
+    file[FILM.SEGMENT * 4 + 3] = 77 // the first byte of frame 3, after frames of 0, 1 and 2 bytes
+    const frames = segmentFrames(file.buffer)
+    expect(frames.map((f) => f.length)).toEqual(Array.from({ length: FILM.SEGMENT }, (_, i) => i))
+    expect(frames[3][0]).toBe(77)
+  })
+
+  it('refuses a web page sent in place of a missing file', () => {
+    expect(() => segmentFrames(new TextEncoder().encode('<!doctype html>'.repeat(40)).buffer)).toThrow('not a film segment')
+    expect(() => segmentFrames(new ArrayBuffer(8))).toThrow('not a film segment')
   })
 })

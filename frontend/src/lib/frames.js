@@ -5,8 +5,35 @@
  */
 
 export const FRAME_SETS = {
-  wide: { dir: '/seq/d', count: 168, preview: '/seq/p/d', step: 2, cell: [320, 180], size: [1280, 720] },
-  tall: { dir: '/seq/m', count: 84, preview: '/seq/p/m', step: 1, cell: [192, 240], size: [576, 720] },
+  wide: { dir: '/seq/d', count: 168, preview: '/seq/p/d', step: 2, cell: [320, 180], segments: '/seq/film/d', codec: 'avc1.640028', film: [1920, 1080], size: [1280, 720] },
+  tall: { dir: '/seq/m', count: 84, preview: '/seq/p/m', step: 1, cell: [192, 240], segments: '/seq/film/m', codec: 'avc1.64001f', film: [720, 900], size: [576, 720] },
+}
+
+/** The full film: every frame of both clips, in files of 16, with a self-contained frame every 8. */
+export const FILM = { COUNT: 384, SEGMENT: 16, GOP: 8 }
+
+/** Each file starts with the byte length of its frames, followed by the frames themselves. */
+export function segmentFrames(buffer) {
+  let offset = FILM.SEGMENT * 4
+  const broken = () => new Error('This is not a film segment', { cause: 'content' })
+  if (buffer.byteLength < offset) throw broken()
+  const sizes = new DataView(buffer)
+  const lengths = Array.from({ length: FILM.SEGMENT }, (_, i) => sizes.getUint32(i * 4, true))
+  // A host may answer a missing file with the home page and status 200, so the sizes are checked.
+  if (lengths.reduce((sum, n) => sum + n, offset) !== buffer.byteLength) throw broken()
+  return lengths.map((length) => {
+    offset += length
+    return new Uint8Array(buffer, offset - length, length)
+  })
+}
+
+/** Share of the film's positions that belong to the first clip. Both clips have 192 frames. */
+const FIRST_CLIP = 96 / 168
+
+/** The film frame, with a fraction, at a position from 0 to 1. */
+export function filmFrame(pos) {
+  const half = FILM.COUNT / 2
+  return pos < FIRST_CLIP ? (pos / FIRST_CLIP) * half : Math.min(FILM.COUNT - 1, half + ((pos - FIRST_CLIP) / (1 - FIRST_CLIP)) * (half - 1))
 }
 
 /*
@@ -35,12 +62,12 @@ export function around(at, count, has) {
   return { lo, hi, t: (at - lo) / (hi - lo) }
 }
 
-/** The closest frame to a position that is still needed, looking at most `reach` frames away. */
-export function nextWanted(at, count, reach, wanted) {
+/** The closest picture within `reach` of a position, or -1. */
+export function nearest(at, reach, has) {
   const mid = Math.round(at)
   for (let d = 0; d <= reach; d++) {
-    if (mid + d < count && mid + d >= 0 && wanted(mid + d)) return mid + d
-    if (d && mid - d >= 0 && mid - d < count && wanted(mid - d)) return mid - d
+    if (has(mid - d)) return mid - d
+    if (has(mid + d)) return mid + d
   }
   return -1
 }
