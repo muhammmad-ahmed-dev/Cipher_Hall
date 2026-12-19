@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useScroll } from 'framer-motion'
 import {
   ArrowUpRight,
   Award,
@@ -324,6 +324,17 @@ function GuestNav() {
 /** The lesson player keeps one key for all lessons so the outline and tutor stay mounted between lessons. */
 const pageKey = (pathname) => (pathname.startsWith('/learn/') ? '/learn' : pathname)
 
+/** Black slats with a red edge that close over the old page and open on the new one. */
+function Shutter() {
+  return <div className="shutter no-print" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ animationDelay: `${i * 0.035}s` }} />)}</div>
+}
+
+/** A thin red line along the header that shows how far down the page you are. */
+function ScrollLine() {
+  const { scrollYProgress } = useScroll()
+  return <motion.span className="absolute inset-x-0 -bottom-[2px] h-[3px] origin-left bg-accent" style={{ scaleX: scrollYProgress }} aria-hidden />
+}
+
 /**
  * Page frame: top bar for everyone, a side rail once signed in (hidden in the lesson player and on the landing page).
  * Pages cross-fade: the old page leaves, the window scrolls to the top, then the new page enters. The frame itself
@@ -335,6 +346,10 @@ export function Layout() {
   const outlet = useOutlet()
   const [shown, setShown] = useState(location.pathname)
   const [drawer, setDrawer] = useState(false)
+  // Counts moves between pages, so the shutter plays once for each and never on the first load.
+  const here = pageKey(location.pathname)
+  const [trip, setTrip] = useState({ here, n: 0 })
+  if (trip.here !== here) setTrip({ here, n: trip.n + 1 })
 
   // Same page key (e.g. one lesson to the next, or a query change): no exit animation, so update the frame now.
   useEffect(() => {
@@ -350,11 +365,12 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <FrameField path={shown} />
+      {trip.n > 0 && <Shutter key={trip.n} />}
       <a href="#main" className="sr-only z-50 rounded bg-accent px-3 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
       <header
-        className="no-print sticky top-0 z-30 border-b border-accent/70 bg-ink/92"
+        className="no-print sticky top-0 z-30 border-b border-accent/70 bg-ink"
       >
         <div className="flex h-16 items-center gap-2 px-3 min-[360px]:px-4 sm:gap-5 sm:px-6 lg:px-8">
           {user && !immersive && (
@@ -386,6 +402,7 @@ export function Layout() {
             </>
           )}
         </div>
+        <ScrollLine />
         <AnimatePresence>
           {!user && drawer && (
             <motion.nav
@@ -456,13 +473,13 @@ export function Layout() {
               key={pageKey(location.pathname)}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE }, transitionEnd: { transform: 'none' } }}
-              exit={{ opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } }}
+              exit={{ opacity: 0, transition: { duration: 0.12, delay: 0.26 } }}
             >
               <Suspense fallback={<Spinner />}>
                 {location.pathname === '/' || location.pathname.startsWith('/learn/') ? (
                   outlet
                 ) : (
-                  <div className="mx-auto w-full max-w-[84rem] px-4 pt-10 pb-16 sm:px-8 lg:px-12">{outlet}</div>
+                  <div className="mx-auto w-full max-w-[88rem] px-4 pt-10 pb-16 sm:px-8 lg:px-12">{outlet}</div>
                 )}
               </Suspense>
             </motion.div>

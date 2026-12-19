@@ -222,7 +222,7 @@ export default function LessonPlayer() {
             <p className="text-sm text-mute">
               Lesson <span className="text-paper tabular-nums">{lesson.position}</span> of {lesson.outline.length}
             </p>
-            <h1 className="silver mt-3 text-[2.2rem] sm:text-[3.1rem]">{lesson.title.replace(/^Lesson \d+:\s*/, '')}</h1>
+            <h1 className="silver mt-3 text-[1.9rem] sm:text-[2.7rem]">{lesson.title.replace(/^Lesson \d+:\s*/, '')}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-mute">
               <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden />{lesson.durationMinutes} min</span>
               {lesson.completed && <span className="inline-flex items-center gap-1.5 text-pass"><CircleCheck className="size-4" aria-hidden />Completed</span>}

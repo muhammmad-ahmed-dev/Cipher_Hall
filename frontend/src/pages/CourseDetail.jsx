@@ -100,8 +100,8 @@ export default function CourseDetail() {
         <div className="relative grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <div>
             <Link to={`/courses?category=${c.category.slug}`} className="tag-pill transition-colors hover:text-paper"><span className="signal-dot" />{c.category.name}</Link>
-            <h1 className="silver mt-6 max-w-3xl text-[2.3rem] sm:text-[3.6rem]">{c.title}</h1>
-            <p className="mt-5 max-w-2xl text-lg text-paper/85">{c.description}</p>
+            <h1 className="silver mt-6 max-w-3xl text-[2rem] sm:text-[3.1rem]">{c.title}</h1>
+            <p className="mt-5 max-w-2xl text-base text-paper/85">{c.description}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-mute">
               <LevelBars level={c.level} />
               <span className="inline-flex items-center gap-1.5"><BookOpen className="size-4" aria-hidden />{c.lessonCount} lessons</span>
@@ -168,7 +168,7 @@ export default function CourseDetail() {
         <div className="min-w-0 space-y-14">
           {c.objectives?.length > 0 && (
             <section aria-labelledby="objectives">
-              <h2 id="objectives" className="text-3xl">What you will be able to do</h2>
+              <h2 id="objectives" className="sec-title text-2xl sm:text-3xl">What you will be able to do</h2>
               <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
                 {c.objectives.slice(0, 8).map((o, i) => (
                   <li key={i} className="flex gap-3 border-t border-line-soft py-3.5 text-[15px] text-paper/90">
@@ -182,7 +182,7 @@ export default function CourseDetail() {
 
           <section aria-labelledby="syllabus">
             <div className="flex items-end justify-between">
-              <h2 id="syllabus" className="text-3xl">Syllabus</h2>
+              <h2 id="syllabus" className="sec-title text-2xl sm:text-3xl">Syllabus</h2>
               <p className="text-sm text-mute">{c.lessons.length} lessons, {formatHours(c.totalMinutes)}</p>
             </div>
             <div className="panel mt-5 p-4 sm:p-5">
@@ -200,7 +200,7 @@ export default function CourseDetail() {
           </section>
 
           <section aria-labelledby="reviews">
-            <h2 id="reviews" className="text-3xl">Reviews</h2>
+            <h2 id="reviews" className="sec-title text-2xl sm:text-3xl">Reviews</h2>
             <div className="mt-5 space-y-4">
               {viewer?.isEnrolled && <ReviewForm key={viewer.myReview?.rating ?? 'new'} courseId={c.id} existing={viewer.myReview} onSaved={() => { course.reload(); reviews.reload(); refresh() }} />}
               {reviews.data?.length === 0 && <p className="text-mute">No reviews yet. Learners who enroll can leave the first one.</p>}

@@ -95,6 +95,15 @@
   93% { opacity: 1; clip-path: inset(40% 0 46% 0); transform: translateX(-0.04em); }
 }
 
+/* A red bar crosses the words and leaves them uncovered behind it. */
+@keyframes uncover { from { clip-path: inset(-12% 100% -12% 0); } to { clip-path: inset(-12% 0 -12% 0); } }
+@keyframes uncover-bar { from { left: 0; } 85% { opacity: 1; } to { left: 100%; opacity: 0; } }
+/* Route change: each slat closes from the left, holds, then leaves to the right. */
+@keyframes slat { 0% { transform: scaleX(0); transform-origin: 0 0; } 38% { transform: scaleX(1); transform-origin: 0 0; } 52% { transform: scaleX(1); transform-origin: 100% 0; } 100% { transform: scaleX(0); transform-origin: 100% 0; } }
+@keyframes enter { from { opacity: 0; translate: 0 60px; } }
+@keyframes drift-y { from { translate: 0 -6%; } to { translate: 0 6%; } }
+@keyframes scan-down { from { transform: translateY(-100%); opacity: 1; } 80% { opacity: 1; } to { transform: none; opacity: 0; } }
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -150,6 +159,17 @@
   main :nth-child(4 of .panel, .panel-flat) { animation-delay: 0.18s; }
   main :nth-child(n + 5 of .panel, .panel-flat) { animation-delay: 0.24s; }
 
+  /* Where the browser can tie an animation to the scroll, cards rise as they are scrolled into view
+     and course pictures drift inside their frames. `backwards` only, so a finished card keeps no
+     transform and dialogs inside it stay fixed to the screen. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      main .panel:not([role="dialog"], .absolute), main .panel-flat, main .stat-grid { animation: enter linear backwards; animation-delay: 0s !important; animation-timeline: view(); animation-range: entry 0px entry 170px; }
+      .cover img { scale: 1.13; animation: drift-y linear both; animation-timeline: view(); }
+      .frame::before { animation: scan-down linear both; animation-timeline: view(); animation-range: entry 25% cover 55%; }
+    }
+  }
+
   /* A solid black pane in a thin red frame, with bright ticks in two corners. */
   .panel, .panel-flat { position: relative; isolation: isolate; border: 1px solid var(--color-line); background-color: var(--color-panel); }
   .panel { box-shadow: var(--shadow-panel); transition: box-shadow 0.4s, translate 0.4s var(--ease-out-quint); }
@@ -182,11 +202,24 @@
     background-position: 0 0, 100% 0, 100% 100%, 0 100%; background-size: var(--cut) var(--cut);
     background-repeat: no-repeat; background-origin: border-box;
   }
+  /* A scan line runs down each frame as it scrolls in. */
+  .frame { position: relative; }
+  .frame::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; border-bottom: 2px solid var(--accent); background: linear-gradient(to top, rgb(255 31 31 / 0.22), transparent 130px); }
+
+  .shutter { position: fixed; inset: 4rem 0 0; z-index: 25; display: grid; pointer-events: none; }
+  .shutter i { background: #000; border-inline: 5px solid var(--accent); transform: scaleX(0); animation: slat 0.82s cubic-bezier(0.65, 0, 0.2, 1) both; }
   .team-rule { height: 1px; background: var(--accent); }
   .hazard { height: 14px; background: repeating-linear-gradient(-45deg, var(--accent) 0 9px, transparent 9px 18px); }
 
   /* ---- type ------------------------------------------------------------------------- */
-  .silver { color: var(--color-paper); }
+  .silver { position: relative; color: var(--color-paper); }
+  .silver, .uncover.is-in { animation: uncover 0.85s cubic-bezier(0.65, 0, 0.2, 1) both; }
+  .uncover { position: relative; display: inline-block; font-style: normal; clip-path: inset(0 100% 0 0); }
+  .silver::after, .uncover.is-in::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 0.4em; margin-left: -0.4em; background: var(--accent); opacity: 0; animation: uncover-bar 0.85s cubic-bezier(0.65, 0, 0.2, 1) both; }
+  /* Section titles inside the app are numbered like the landing page's. */
+  main { counter-reset: part; }
+  .sec-title { counter-increment: part; }
+  .sec-title::before { content: "/" counter(part, decimal-leading-zero); margin-right: 0.7em; font-family: var(--font-mono); font-size: 0.6em; font-weight: 600; color: var(--accent-hi); }
   .tag-pill { display: inline-flex; align-items: center; gap: 0.6rem; border: 1px solid var(--color-line); padding: 0.3rem 0.8rem; font-size: 0.8125rem; color: var(--color-mute); background: var(--color-panel); }
   .signal-dot { position: relative; display: inline-block; width: 7px; height: 7px; background: var(--accent); }
   .signal-dot::before { content: ""; position: absolute; inset: -3px; border: 1px solid var(--accent); animation: ping-ring 2.4s ease-out infinite; }
@@ -233,6 +266,8 @@
 
   /* ---- page headings ---------------------------------------------------------------------- */
   .page-heading { position: relative; isolation: isolate; margin-top: -2.5rem; padding-block: clamp(3rem, 6vw, 5rem) clamp(1.75rem, 3vw, 2.5rem); border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .page-path { position: absolute; right: 0; bottom: 0.6rem; font-size: 0.8125rem; color: var(--color-faint); }
+  @media (max-width: 767px) { .page-path { display: none; } }
   .page-heading::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 5rem; height: 3px; background: var(--accent); }
 
   /* ---- course imagery: every cover is graded red ------------------------------------------- */
@@ -293,6 +328,7 @@
   .lp-pad { padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.1rem, 3vw, 2.75rem); }
 
   .lp-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.1rem; font-size: clamp(1.5rem, 3vw, 2.35rem); font-weight: 700; line-height: 1.1; }
+  .lp-title > em { font-style: normal; }
   .lp-title > span { font-family: var(--font-mono); font-size: 0.62em; font-weight: 600; color: var(--accent-hi); }
   .lp-lede { max-width: 40rem; color: var(--color-mute); line-height: 1.75; }
   .lp-link { color: var(--accent-hi); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
@@ -348,7 +384,12 @@
   }
 
   /* An open stretch where the film is the content and one statement fills in over it. */
-  .lp-scene { display: grid; align-items: center; min-height: 115svh; }
+  .lp-scene { position: relative; height: 185svh; }
+  .lp-scene > .lp-wrap { position: sticky; top: 4rem; display: grid; align-items: center; height: calc(100svh - 4rem); }
+  .lp-band { position: relative; overflow: hidden; padding-block: 2.5rem; }
+  .lp-band-row { width: max-content; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 7.5vw, 7rem); line-height: 1.14; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px var(--accent); will-change: transform; }
+  .lp-band-row.is-solid { color: var(--color-paper); -webkit-text-stroke: 0; }
+  .lp-band-row i { margin-inline: 0.35em; font-style: normal; color: var(--accent); -webkit-text-stroke: 0; }
   .lp-statement { max-width: 24ch; font-family: var(--font-display); font-weight: 750; font-size: clamp(1.9rem, 4.6vw, 4rem); line-height: 1.12; text-transform: uppercase; text-shadow: 0 0 22px #000, 0 2px 4px #000; }
 
   .lp-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: center; }
@@ -383,9 +424,16 @@
     .lp-plus { display: block; position: absolute; top: 4rem; bottom: 4rem; width: 11px; color: var(--accent);
       background: repeating-linear-gradient(transparent 0 19px, currentColor 19px 20px, transparent 20px 40px) 0 0 / 11px 100% no-repeat, repeating-linear-gradient(transparent 0 14px, currentColor 14px 25px, transparent 25px 40px) 5px 0 / 1px 100% no-repeat; }
   }
-  .lp-courses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 2rem; }
-  @media (min-width: 640px) { .lp-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1180px) { .lp-courses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .lp-gallery { position: relative; padding-block: clamp(2rem, 5vw, 4rem); }
+  .lp-gallery.is-held { padding-block: 0; }
+  .lp-gallery-view { position: relative; }
+  .is-held .lp-gallery-view { position: sticky; top: 4rem; display: flex; flex-direction: column; justify-content: center; height: calc(100svh - 4rem); }
+  .lp-gallery-lane { margin-top: 2rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .is-held .lp-gallery-lane { overflow: visible; }
+  .lp-courses { display: flex; gap: 1.5rem; width: max-content; padding: 6px max(1rem, calc((100vw - 88rem) / 2 + 3rem)); }
+  .lp-courses > li { width: min(21rem, 78vw); scroll-snap-align: center; }
+  .lp-gallery-bar { height: 3px; margin-top: 2rem; background: var(--color-line); }
+  .lp-gallery-bar > span { display: block; height: 100%; transform-origin: left; background: var(--accent); }
   .lp-course { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--accent); background: #050202; transition: box-shadow 0.3s, translate 0.4s var(--ease-out-quint); }
   .lp-course:hover { translate: 0 -5px; box-shadow: 0 0 34px -8px var(--accent); }
   .lp-course-foot { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem 1.15rem; border-top: 1px solid var(--accent); }
@@ -410,9 +458,10 @@
   .lp-steps { position: relative; display: grid; gap: 1.25rem; padding-left: 2rem; }
   .lp-line { position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: var(--color-line); }
   .lp-line > span { display: block; height: 100%; transform-origin: top; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
-  .lp-step { position: relative; display: grid; gap: 0.4rem; padding: 1.4rem 1.5rem; border: 1px solid var(--color-line); background: rgb(0 0 0 / 0.86); transition: border-color 0.4s; }
-  .lp-step::before { content: ""; position: absolute; left: calc(-2rem - 1px); top: 1.75rem; width: 12px; height: 12px; background: #000; box-shadow: inset 0 0 0 2px var(--color-line); transition: background-color 0.4s, box-shadow 0.4s; }
-  .lp-step.is-on { border-color: var(--accent); }
+  .lp-step { position: relative; }
+  .lp-step-card { display: grid; gap: 0.4rem; padding: 1.4rem 1.5rem; border: 1px solid var(--color-line); background: rgb(0 0 0 / 0.86); transition: border-color 0.4s; }
+  .lp-step::before { content: ""; position: absolute; left: -2rem; top: 1.75rem; width: 12px; height: 12px; background: #000; box-shadow: inset 0 0 0 2px var(--color-line); transition: background-color 0.4s, box-shadow 0.4s; }
+  .lp-step.is-on .lp-step-card { border-color: var(--accent); }
   .lp-step.is-on::before { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
   .lp-step h3 { font-size: 1.25rem; text-transform: uppercase; }
   .lp-step h3 > span { margin-right: 0.75rem; color: var(--accent-hi); }
@@ -514,6 +563,7 @@
     scroll-behavior: auto !important;
   }
   .loader-trace { stroke-dasharray: none; }
+  .shutter { display: none; }
 }
 
 /* Certificates print on white paper with the app chrome removed. */

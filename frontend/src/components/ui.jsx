@@ -1,7 +1,7 @@
 import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
 import { CircleAlert, LoaderCircle, Star, X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { assetUrl } from '../lib/api'
 import { initials, levelLabel, levelRank, statusLabel } from '../lib/format'
 
@@ -284,6 +284,7 @@ export function Modal({ open, onClose, title, children, wide }) {
 
 /** Page title, set large over the scroll film. */
 export function PageHeader({ title, children, actions }) {
+  const { pathname } = useLocation()
   return (
     <div className="page-heading mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div className="min-w-0">
@@ -291,6 +292,7 @@ export function PageHeader({ title, children, actions }) {
         {children && <p className="mt-4 max-w-2xl text-base text-mute">{children}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      <span className="page-path" aria-hidden>~{pathname}</span>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { Award, BookOpen, CircleAlert, Flame, GraduationCap, ListChecks, Lock, Sparkles, Timer } from 'lucide-react'
+import { Award, BookOpen, CircleAlert, Flame, GraduationCap, ListChecks, Lock, Timer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { iconFor } from '../components/brand'
 import { ActivityStrip, BarList, ChartFrame, Legend, SERIES, TrendChart } from '../components/charts'
@@ -60,7 +60,7 @@ function ContinueLearning({ enrollments }) {
   return (
     <section className="panel p-6" aria-labelledby="continue">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="continue" className="text-2xl">Continue learning</h2>
+        <h2 id="continue" className="sec-title text-2xl sm:text-3xl">Continue learning</h2>
         <Link to="/courses" className="text-sm text-accent-hi hover:text-paper">Find a new course</Link>
       </div>
       {active.length === 0 ? (
@@ -126,7 +126,7 @@ function Recommendations() {
     <section aria-labelledby="recs">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="recs" className="flex items-center gap-3 text-3xl"><Sparkles className="size-6 text-accent-hi" aria-hidden />Recommended for you</h2>
+          <h2 id="recs" className="sec-title text-2xl sm:text-3xl">Recommended for you</h2>
           <p className="mt-1 max-w-2xl text-[15px] text-mute">
             {d?.strategy === 'cold-start'
               ? 'Popular, beginner-friendly courses to start with. Recommendations become personal after your first enrollment.'
@@ -167,7 +167,7 @@ function Achievements({ list }) {
   return (
     <section aria-labelledby="achievements">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="achievements" className="text-3xl">Achievements</h2>
+        <h2 id="achievements" className="sec-title text-2xl sm:text-3xl">Achievements</h2>
         <p className="text-sm text-mute">{earned} of {list.length} unlocked</p>
       </div>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -206,7 +206,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-10">
       <div className="page-heading">
-        <h1 className="silver text-[2.4rem] sm:text-[3.4rem]">Welcome back, {first}</h1>
+        <h1 className="silver text-[2rem] sm:text-[3.1rem]">Welcome back, {first}</h1>
         <p className="mt-4 max-w-xl text-[17px] text-mute">
           {s ? `You have completed ${formatNumber(s.totals.lessonsCompleted)} lessons and spent about ${formatHours(s.totals.minutesLearned)} learning.` : 'Loading your progress…'}
         </p>

@@ -71,7 +71,7 @@ export default function Verify() {
     <div>
       <div className="no-print mx-auto max-w-2xl text-center">
         <ShieldCheck className="mx-auto size-9 text-accent-hi" strokeWidth={1.4} aria-hidden />
-        <h1 className="silver mt-4 text-[2.4rem] sm:text-[3.4rem]">Verify a certificate</h1>
+        <h1 className="silver mt-4 text-[2rem] sm:text-[3.1rem]">Verify a certificate</h1>
         <p className="mt-4 text-[17px] text-mute">Enter the code printed on the certificate, for example CH-1A2B-3C4D.</p>
         <form
           className="mx-auto mt-8 flex max-w-lg gap-1.5 rounded-full bg-deep/80 p-1.5 ring-1 ring-line transition-shadow focus-within:shadow-[0_0_50px_-12px_var(--accent)] focus-within:ring-accent"

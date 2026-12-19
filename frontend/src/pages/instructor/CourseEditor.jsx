@@ -690,7 +690,7 @@ function NewCourse() {
       <Link to="/studio" className="mb-4 inline-flex items-center gap-1.5 text-mute hover:text-paper">
         <ArrowLeft className="size-4" aria-hidden />Instructor studio
       </Link>
-      <h1 className="silver text-[2.4rem] sm:text-[3.4rem]">New course</h1>
+      <h1 className="silver text-[2rem] sm:text-[3.1rem]">New course</h1>
       <p className="mt-4 mb-9 max-w-xl text-[17px] text-mute">Start with the basics. You add lessons and quizzes next, then send the course for review.</p>
       <CourseForm />
     </div>

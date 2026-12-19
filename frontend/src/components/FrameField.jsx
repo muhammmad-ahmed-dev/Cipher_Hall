@@ -55,6 +55,7 @@ export function FrameField({ path }) {
     let alive = true
     let loaded = 0
     let shown = null
+    let drawn = -1
 
     const goal = () => {
       const y = window.scrollY
@@ -65,10 +66,10 @@ export function FrameField({ path }) {
     /** The closest frame that has arrived, so a fast scroll never shows a gap. */
     const nearest = (i) => {
       for (let d = 0; d <= last; d++) {
-        if (frames[i - d]) return frames[i - d]
-        if (frames[i + d]) return frames[i + d]
+        if (frames[i - d]) return i - d
+        if (frames[i + d]) return i + d
       }
-      return null
+      return -1
     }
 
     const paint = () => {
@@ -78,7 +79,8 @@ export function FrameField({ path }) {
       ctx.fillRect(0, 0, w, h)
       const at = shown.pos * last
       const i = Math.floor(at)
-      const base = nearest(i)
+      drawn = nearest(i)
+      const base = frames[drawn]
       if (!base) return
       const scale = Math.max(w / base.naturalWidth, (h / base.naturalHeight) * shown.zoom)
       const dw = base.naturalWidth * scale
@@ -148,12 +150,14 @@ export function FrameField({ path }) {
           frames[i] = img
           loaded += 1
           report({ loaded, total })
-          kick()
+          // Redraw only when this frame is a better match than the one on screen.
+          const at = Math.floor((shown?.pos ?? 0) * last)
+          if (drawn < 0 || Math.abs(i - at) < Math.abs(drawn - at) || i === at + 1) kick()
         })
         .catch(() => {})
         .finally(loadNext)
     }
-    for (let n = 0; n < 6; n++) loadNext()
+    for (let n = 0; n < 4; n++) loadNext()
 
     // Pages grow when their data arrives, which changes how far there is to scroll.
     const grow = new ResizeObserver(measure)

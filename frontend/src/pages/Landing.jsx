@@ -58,29 +58,68 @@ function ScrollWord({ progress, range, children }) {
   return <motion.span style={{ opacity }}>{children}</motion.span>
 }
 
-/** An open stretch of the film with one statement that fills in word by word. */
+/** Brings a section up to full size as it scrolls in, tied to the scroll rather than a timer. */
+function ScrollIn({ className, children }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.62'] })
+  const y = useTransform(scrollYProgress, [0, 1], [110, 0])
+  const scale = useTransform(scrollYProgress, [0, 1], [0.93, 1])
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [0.15, 1])
+  return (
+    <div ref={ref}>
+      <motion.div className={className} style={reduce ? undefined : { y, scale, opacity }}>{children}</motion.div>
+    </div>
+  )
+}
+
+/** Two rows of topics in outline type that slide against each other with the scroll. */
+function Band() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const left = useTransform(scrollYProgress, [0, 1], ['0%', '-38%'])
+  const right = useTransform(scrollYProgress, [0, 1], ['-38%', '0%'])
+  const row = (words, x, solid) => (
+    <motion.p className={cx('lp-band-row', solid && 'is-solid')} style={reduce ? undefined : { x }}>
+      {[0, 1].map((k) => <Fragment key={k}>{words.map((w) => <span key={w}>{w}<i>+</i></span>)}</Fragment>)}
+    </motion.p>
+  )
+  return (
+    <div ref={ref} className="lp-band" aria-hidden>
+      {row(['SQL injection', 'Phishing', 'Cryptography', 'Malware', 'Cloud'], left, true)}
+      {row(['Forensics', 'Zero trust', 'Pentesting', 'Networks', 'Incident response'], right)}
+    </div>
+  )
+}
+
+/** An open stretch of the film, held on screen while one statement fills in word by word. */
 function Scene({ text, right }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.55'] })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.35', 'end 1'] })
+  const x = useTransform(scrollYProgress, [0, 1], [right ? 70 : -70, 0])
   const words = text.split(' ')
   return (
-    <section className="lp-scene">
+    <section ref={ref} className="lp-scene">
       <div className="lp-wrap">
-        <p ref={ref} className={cx('lp-statement', right && 'lg:ml-auto')}>
+        <motion.p style={reduce ? undefined : { x }} className={cx('lp-statement', right && 'lg:ml-auto')}>
           {reduce ? text : words.map((w, i) => (
             <Fragment key={i}>
-              <ScrollWord progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>{w}</ScrollWord>{' '}
+              <ScrollWord progress={scrollYProgress} range={[(i / words.length) * 0.8, ((i + 1) / words.length) * 0.8]}>{w}</ScrollWord>{' '}
             </Fragment>
           ))}
-        </p>
+        </motion.p>
       </div>
     </section>
   )
 }
 
+/** Section title, uncovered by a red bar the first time it is seen. */
 function Title({ n, id, children }) {
-  return <h2 id={id} className="lp-title"><span>/{n}</span>{children}</h2>
+  const ref = useRef(null)
+  const seen = useInView(ref, { once: true, amount: 0.8 })
+  return <h2 ref={ref} id={id} className="lp-title"><span>/{n}</span><em className={cx('uncover', seen && 'is-in')}>{children}</em></h2>
 }
 
 /** Three real lesson topics, each shown from both sides. */
@@ -320,15 +359,21 @@ function Hud() {
 
 function Hero() {
   const { user } = useAuth()
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], [0, -140])
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
   const fade = (delay) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay } })
   return (
-    <section className="lp-hero" aria-labelledby="hero-title">
+    <section ref={ref} className="lp-hero" aria-labelledby="hero-title">
       <div className="lp-rail" aria-hidden><span className="text-accent-hi">Learn both sides of security</span><span>2026</span></div>
       <div className="lp-hero-copy">
-        <motion.h1 id="hero-title" className="lp-h1" {...fade(0.05)}>
-          <span data-text="See the attack.">See the attack.</span>{' '}
-          <span data-text="Write the fix.">Write the fix.</span>
-        </motion.h1>
+        <motion.div style={reduce ? undefined : { y, opacity }}>
+        <h1 id="hero-title" className="lp-h1">
+          <span data-text="See the attack."><em className="uncover is-in">See the attack.</em></span>{' '}
+          <span data-text="Write the fix."><em className="uncover is-in [animation-delay:0.18s] after:[animation-delay:0.18s]">Write the fix.</em></span>
+        </h1>
         <motion.p className="lp-sub" {...fade(0.15)}>Security isn&apos;t a theory.<br />It&apos;s <b>hands-on</b>.</motion.p>
         <motion.p className="lp-lede mt-5 max-w-[34rem]!" {...fade(0.22)}>
           Every lesson runs a real attack, explains why it works, then walks you through the fix, with an AI tutor beside you the whole way. All of it is free.
@@ -336,6 +381,7 @@ function Hero() {
         <motion.div className="mt-9 flex flex-wrap gap-4" {...fade(0.3)}>
           <Link to={user ? homeOf(user) : '/register'} className="lp-btn">{user ? 'Open dashboard' : 'Start learning'}<ArrowUpRight className="size-5" aria-hidden /></Link>
           <a href="#lesson" className="lp-btn is-ghost">Watch a lesson<Scan className="size-5" aria-hidden /></a>
+        </motion.div>
         </motion.div>
       </div>
       <Hud />
@@ -357,14 +403,14 @@ function Included() {
   return (
     <section className="lp-sec" aria-labelledby="inside">
       <div className="lp-wrap">
-        <Up className="frame lp-pad">
+        <ScrollIn className="frame lp-pad">
           <Title n="02" id="inside">Inside every course</Title>
           <ul className="lp-five">
             {INCLUDED.map(({ icon: Icon, title, text }) => (
               <li key={title}><Icon strokeWidth={1} aria-hidden /><h3>{title}</h3><p>{text}</p></li>
             ))}
           </ul>
-        </Up>
+        </ScrollIn>
       </div>
     </section>
   )
@@ -374,44 +420,67 @@ function Lesson() {
   return (
     <section id="lesson" className="lp-sec" aria-labelledby="lesson-title">
       <div className="lp-wrap">
-        <Up className="frame lp-pad lp-split">
+        <ScrollIn className="frame lp-pad lp-split">
           <div>
             <Title n="03" id="lesson-title">One bug, both sides</Title>
             <p className="lp-lede mt-5">This is how a lesson works. Pick a topic, watch the payload land, then switch to the defence and see the same input do nothing.</p>
             <p className="mt-5 text-sm text-faint">The code comes from the SQL injection, XSS and authentication courses.</p>
           </div>
           <LiveLesson />
-        </Up>
+        </ScrollIn>
       </div>
     </section>
   )
 }
 
+/**
+ * On wide screens the section is held while the scroll carries the cards sideways. On phones and
+ * under reduced motion it is a plain row to swipe.
+ */
 function Courses({ courses }) {
-  const top = [...(courses.data?.items ?? [])].sort((a, b) => b.enrollmentCount - a.enrollmentCount).slice(0, 4)
+  const section = useRef(null)
+  const track = useRef(null)
+  const reduce = useReducedMotion()
+  const [travel, setTravel] = useState(0)
+  const top = [...(courses.data?.items ?? [])].sort((a, b) => b.enrollmentCount - a.enrollmentCount).slice(0, 8)
+  const count = top.length
+  useEffect(() => {
+    const measure = () => {
+      const el = track.current
+      setTravel(!reduce && window.innerWidth >= 1024 && window.innerHeight >= 600 ? Math.max(0, el.scrollWidth - el.parentElement.clientWidth) : 0)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [count, reduce])
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, (p) => -p * travel)
   return (
-    <section className="lp-sec" aria-labelledby="popular">
-      <span className="lp-plus left-3" aria-hidden /><span className="lp-plus right-3" aria-hidden />
-      <div className="lp-wrap">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <section ref={section} className={cx('lp-gallery', travel > 0 && 'is-held')} style={travel > 0 ? { height: `calc(100svh + ${travel}px)` } : undefined} aria-labelledby="popular">
+      <div className="lp-gallery-view">
+        <span className="lp-plus left-3" aria-hidden /><span className="lp-plus right-3" aria-hidden />
+        <div className="lp-wrap flex flex-wrap items-end justify-between gap-4">
           <Title n="04" id="popular">Popular courses</Title>
           <Link to="/courses" className="lp-link">All courses</Link>
         </div>
-        {courses.error && <button type="button" className="lp-btn is-ghost mt-8" onClick={courses.reload}>Retry loading courses</button>}
-        <ul className="lp-courses">
-          {!courses.data && !courses.error && Array.from({ length: 4 }, (_, i) => <li key={i}><Skeleton className="h-72" /></li>)}
-          {top.map((c, i) => (
-            <Up as="li" key={c.id} delay={i * 0.07}>
-              <Link to={`/courses/${c.slug}`} className="lp-course group">
-                <CourseThumb course={c} className="aspect-[16/10.5]" />
-                <span className="lp-course-foot">
-                  <span><b>{c.title}</b><small>{c.category?.name}, {c.lessonCount} lessons</small></span>
-                  <ArrowUpRight className="size-6" aria-hidden />
-                </span>
-              </Link>
-            </Up>
-          ))}
-        </ul>
+        {courses.error && <div className="lp-wrap"><button type="button" className="lp-btn is-ghost mt-8" onClick={courses.reload}>Retry loading courses</button></div>}
+        <div className="lp-gallery-lane">
+          <motion.ul ref={track} className="lp-courses" style={travel > 0 ? { x } : undefined}>
+            {!courses.data && !courses.error && Array.from({ length: 4 }, (_, i) => <li key={i}><Skeleton className="h-80" /></li>)}
+            {top.map((c) => (
+              <li key={c.id}>
+                <Link to={`/courses/${c.slug}`} className="lp-course group">
+                  <CourseThumb course={c} className="aspect-[16/10.5]" />
+                  <span className="lp-course-foot">
+                    <span><b>{c.title}</b><small>{c.category?.name}, {c.lessonCount} lessons</small></span>
+                    <ArrowUpRight className="size-6" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+        {travel > 0 && <div className="lp-wrap"><div className="lp-gallery-bar" aria-hidden><motion.span style={{ scaleX: scrollYProgress }} /></div></div>}
       </div>
     </section>
   )
@@ -428,10 +497,16 @@ const STEPS = [
 function Step({ step, i }) {
   const ref = useRef(null)
   const on = useInView(ref, { margin: '0px 0px -45% 0px' })
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.7'] })
+  const x = useTransform(scrollYProgress, [0, 1], [120, 0])
+  const opacity = useTransform(scrollYProgress, [0, 1], [0, 1])
   return (
     <li ref={ref} className={cx('lp-step', on && 'is-on')}>
-      <h3><span>{i + 1}</span>{step.title}</h3>
-      <p>{step.text}</p>
+      <motion.div className="lp-step-card" style={reduce ? undefined : { x, opacity }}>
+        <h3><span>{i + 1}</span>{step.title}</h3>
+        <p>{step.text}</p>
+      </motion.div>
     </li>
   )
 }
@@ -459,7 +534,7 @@ function Tracks({ categories }) {
   return (
     <section className="lp-sec" aria-labelledby="tracks">
       <div className="lp-wrap">
-        <div className="frame lp-pad">
+        <ScrollIn className="frame lp-pad">
           <Title n="06" id="tracks">Learning tracks</Title>
           {categories.error && <button type="button" className="lp-btn is-ghost mt-8" onClick={categories.reload}>Retry loading tracks</button>}
           <ul className="lp-tracks">
@@ -475,7 +550,7 @@ function Tracks({ categories }) {
               )
             })}
           </ul>
-        </div>
+        </ScrollIn>
       </div>
     </section>
   )
@@ -501,7 +576,7 @@ function Cells({ categories, courses }) {
   return (
     <section className="lp-sec">
       <div className="lp-wrap">
-        <Up className="frame lp-cells">
+        <ScrollIn className="frame lp-cells">
           <div className="lp-cell">
             <Title n="07">Your first lesson takes ten minutes</Title>
             <p className="lp-lede">Create a free account, pick a track and start with the attack. The fix comes right after.</p>
@@ -524,7 +599,7 @@ function Cells({ categories, courses }) {
             </form>
             <div className="hazard" aria-hidden />
           </div>
-        </Up>
+        </ScrollIn>
       </div>
     </section>
   )
@@ -602,6 +677,7 @@ export default function Landing() {
       <Included />
       <Scene text="Behind every breach is a mistake someone could have fixed." />
       <Lesson />
+      <Band />
       <Courses courses={courses} />
       <Scene right text="Think like the attacker. Build like the defender." />
       <HowItWorks />
