@@ -1,5 +1,6 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
+  ArrowUpRight,
   Award,
   Bell,
   BookOpen,
@@ -8,11 +9,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
   PenSquare,
   Search,
   ShieldCheck,
-  Sun,
   Trophy,
   UserCog,
   X,
@@ -22,11 +21,10 @@ import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router
 import { useAuth } from '../context/AuthContext'
 import { api, API_URL } from '../lib/api'
 import { homeOf } from '../lib/roles'
-import { useTheme } from '../lib/theme'
 import { roleLabel, timeAgo } from '../lib/format'
 import { Logo } from './brand'
-
 import { useCommandPalette } from './CommandPalette'
+import { FrameField } from './FrameField'
 import { RewardLayer } from './RewardLayer'
 import { Avatar, Badge, Button, EASE, Spinner, cx } from './ui'
 
@@ -77,25 +75,20 @@ function Popover({ open, className, children }) {
   )
 }
 
-/** Light and night mode. The icon turns as it swaps. */
-function ThemeToggle() {
-  const [theme, setTheme] = useTheme()
-  const night = theme === 'dark'
+/** The visitor's own clock, set in the header like an instrument. */
+function SystemClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const offset = -now.getTimezoneOffset() / 60
   return (
-    <button
-      type="button"
-      onClick={() => setTheme(night ? 'light' : 'dark')}
-      aria-pressed={night}
-      aria-label="Night mode"
-      title={night ? 'Switch to light mode' : 'Switch to night mode'}
-      className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-mute ring-1 ring-line ring-inset transition-colors hover:bg-raised hover:text-paper"
-    >
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={theme} initial={{ y: 18, rotate: -90, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -18, rotate: 90, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-          {night ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
-        </motion.span>
-      </AnimatePresence>
-    </button>
+    <div className="hidden h-full flex-col justify-center border-x border-[var(--rule)] px-5 text-xs leading-[1.45] tabular-nums xl:flex" aria-hidden>
+      <span className="text-accent-hi">Local time</span>
+      <span>{now.toLocaleTimeString('en-GB')}</span>
+      <span className="text-accent-hi">UTC{offset >= 0 ? '+' : ''}{offset}</span>
+    </div>
   )
 }
 
@@ -260,14 +253,12 @@ function SideNav({ onNavigate, id }) {
             key={to}
             to={to}
             onClick={onNavigate}
-            className={cx('group relative flex items-center gap-3 rounded-[var(--radius-control)] px-3.5 py-3 text-[15px] transition-colors', active ? 'font-medium text-paper' : 'text-mute hover:text-paper')}
+            className={cx('group relative flex items-center gap-3 rounded-[var(--radius-control)] px-3.5 py-3 text-[15px] transition-colors', active ? 'font-bold text-on-accent' : 'text-mute hover:text-paper')}
           >
             {active && (
-              <motion.span layoutId={`nav-active-${id}`} className="absolute inset-0 rounded-[var(--radius-control)] bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_20%,transparent),color-mix(in_oklab,var(--accent)_3%,transparent))]" transition={{ type: 'spring', stiffness: 420, damping: 36 }}>
-                <span className="absolute inset-y-2.5 left-0 w-[2px] rounded-full bg-accent shadow-[0_0_14px_1px_var(--accent)]" />
-              </motion.span>
+              <motion.span layoutId={`nav-active-${id}`} className="absolute inset-0 rounded-[var(--radius-control)] bg-accent" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
             )}
-            <Icon className={cx('relative size-[18px] transition-[color,transform] duration-300 group-hover:translate-x-0.5', active ? 'text-accent-hi' : 'group-hover:text-accent-hi')} aria-hidden />
+            <Icon className={cx('relative size-[18px] transition-[color,transform] duration-300 group-hover:translate-x-0.5', !active && 'group-hover:text-accent-hi')} aria-hidden />
             <span className="relative">{label}</span>
           </NavLink>
         )
@@ -276,23 +267,36 @@ function SideNav({ onNavigate, id }) {
   )
 }
 
+const FOOTER = [
+  ['Learn', [['Courses', '/courses'], ['Leaderboard', '/leaderboard'], ['Verify a certificate', '/verify']]],
+  ['Account', [['Sign in', '/login'], ['Create account', '/register'], ['Forgot password', '/forgot-password']]],
+]
+
 function Footer() {
-  const link = 'transition-colors hover:text-accent-hi'
+  const link = 'text-mute transition-colors hover:text-accent-hi'
   return (
-    <footer className="no-print relative mt-10">
-      <div className="team-rule" aria-hidden />
-      <div className="mx-auto flex max-w-[84rem] flex-col gap-8 px-5 py-12 text-[15px] text-mute sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <footer className="no-print relative border-t border-accent bg-ink">
+      <div className="mx-auto grid max-w-[88rem] gap-10 px-5 py-12 text-sm sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-12">
+        <div>
           <Logo />
-          <span className="text-faint">Learn both sides of security.</span>
+          <p className="mt-5 max-w-xs text-mute">Free, hands-on cybersecurity courses that teach both sides: the attack and the fix.</p>
         </div>
-        <nav className="flex flex-wrap gap-x-8 gap-y-3" aria-label="Footer">
-          <Link to="/courses" className={link}>Courses</Link>
-          <Link to="/leaderboard" className={link}>Leaderboard</Link>
-          <Link to="/verify" className={link}>Verify a certificate</Link>
-          <a href={`${API_URL}/docs`} className={link} target="_blank" rel="noreferrer">API documentation</a>
-        </nav>
+        {FOOTER.map(([title, links]) => (
+          <nav key={title} aria-label={title}>
+            <p className="mb-3 font-semibold uppercase">{title}</p>
+            <ul className="space-y-1.5">{links.map(([label, to]) => <li key={to}><Link to={to} className={link}>{label}</Link></li>)}</ul>
+          </nav>
+        ))}
+        <div>
+          <p className="mb-3 font-semibold uppercase">Project</p>
+          <ul className="space-y-1.5">
+            <li><a href="https://github.com/muhammmad-ahmed-dev/Cipher_Hall" className={link} target="_blank" rel="noreferrer">Source code</a></li>
+            <li><a href={`${API_URL}/docs`} className={link} target="_blank" rel="noreferrer">API documentation</a></li>
+            <li className="text-faint">Air University, Islamabad</li>
+          </ul>
+        </div>
       </div>
+      <div className="end-strip" aria-hidden><i /><span>&gt; Ready for lesson one_</span><i /></div>
     </footer>
   )
 }
@@ -300,27 +304,19 @@ function Footer() {
 const GUEST_NAV = [
   { to: '/courses', label: 'Courses' },
   { to: '/leaderboard', label: 'Leaderboard' },
-  { to: '/verify', label: 'Verify a certificate' },
+  { to: '/verify', label: 'Verify' },
 ]
 
-/** Signed-out navigation: a floating capsule whose light slides to the current page. */
+/** Signed-out navigation, parted by plus signs. */
 function GuestNav() {
-  const { pathname } = useLocation()
   return (
-    <nav className="hidden items-center rounded-full bg-panel/55 p-1 ring-1 ring-line-soft ring-inset lg:flex" aria-label="Main">
-      {GUEST_NAV.map(({ to, label }) => {
-        const active = pathname === to || pathname.startsWith(`${to}/`)
-        return (
-          <NavLink key={to} to={to} className={cx('relative rounded-full px-5 py-2 text-[15px] transition-colors', active ? 'text-paper' : 'text-mute hover:text-paper')}>
-            {active && (
-              <motion.span layoutId="guest-nav" className="absolute inset-0 rounded-full bg-accent/12 ring-1 ring-accent/50 ring-inset" transition={{ type: 'spring', stiffness: 420, damping: 36 }}>
-                <span className="absolute inset-x-5 -bottom-px h-px bg-[linear-gradient(90deg,transparent,var(--accent),transparent)] shadow-[0_0_12px_1px_var(--accent)]" />
-              </motion.span>
-            )}
-            <span className="relative">{label}</span>
-          </NavLink>
-        )
-      })}
+    <nav className="hidden items-center gap-4 text-sm uppercase lg:flex" aria-label="Main">
+      {GUEST_NAV.map(({ to, label }, i) => (
+        <span key={to} className="flex items-center gap-4">
+          {i > 0 && <span className="text-accent" aria-hidden>+</span>}
+          <NavLink to={to} className={({ isActive }) => cx('py-2 transition-colors', isActive ? 'text-accent-hi' : 'hover:text-accent-hi')}>{label}</NavLink>
+        </span>
+      ))}
     </nav>
   )
 }
@@ -339,9 +335,6 @@ export function Layout() {
   const outlet = useOutlet()
   const [shown, setShown] = useState(location.pathname)
   const [drawer, setDrawer] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const { scrollY } = useScroll()
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 24))
 
   // Same page key (e.g. one lesson to the next, or a query change): no exit animation, so update the frame now.
   useEffect(() => {
@@ -356,19 +349,14 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="ambient" aria-hidden />
+      <FrameField path={shown} />
       <a href="#main" className="sr-only z-50 rounded bg-accent px-3 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
       <header
-        className={cx(
-          'no-print sticky top-0 z-30 border-b transition-[background-color,border-color] duration-500',
-          landing
-            ? cx('bg-[var(--lp-white)]', scrolled || drawer ? 'border-line' : 'border-transparent')
-            : scrolled || drawer || immersive ? 'border-line-soft bg-ink/85 backdrop-blur-md' : 'border-transparent bg-transparent',
-        )}
+        className="no-print sticky top-0 z-30 border-b border-accent/70 bg-ink/92"
       >
-        <div className={cx('flex h-16 items-center gap-2 px-3 min-[360px]:px-4 sm:gap-4 sm:px-6', !user && 'mx-auto max-w-[84rem] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-12')}>
+        <div className="flex h-16 items-center gap-2 px-3 min-[360px]:px-4 sm:gap-5 sm:px-6 lg:px-8">
           {user && !immersive && (
             <button onClick={() => setDrawer(true)} className="-ml-1.5 flex size-11 items-center justify-center rounded-full text-mute hover:text-paper lg:hidden" aria-label="Open menu">
               <Menu className="size-5" />
@@ -380,7 +368,6 @@ export function Layout() {
               <div className="flex flex-1 justify-center"><SearchTrigger className="hidden md:flex" /></div>
               <div className="flex items-center gap-1.5 sm:gap-2.5">
                 {user.role === 'STUDENT' && <XpChip user={user} />}
-                <ThemeToggle />
                 <NotificationBell />
                 <AccountMenu />
               </div>
@@ -388,10 +375,10 @@ export function Layout() {
           ) : (
             <>
               <GuestNav />
-              <div className="ml-auto flex items-center gap-1 sm:gap-2">
-                <ThemeToggle />
-                <Button variant="ghost" to="/login" className="px-3 sm:px-5">Sign in</Button>
-                <Button variant="secondary" to="/register" className="max-sm:hidden">Create account</Button>
+              <div className="ml-auto flex h-full items-center gap-1 sm:gap-4">
+                <SystemClock />
+                <Button variant="ghost" to="/login" className="px-3">Sign in</Button>
+                <Button to="/register" className="max-sm:hidden">Start learning<ArrowUpRight className="ml-3 size-5" aria-hidden /></Button>
                 <button aria-label="Toggle navigation" aria-expanded={drawer} onClick={() => setDrawer(!drawer)} className="flex size-11 items-center justify-center rounded-full text-paper hover:bg-raised/60 lg:hidden">
                   {drawer ? <X size={21} /> : <Menu size={21} />}
                 </button>
@@ -403,7 +390,7 @@ export function Layout() {
           {!user && drawer && (
             <motion.nav
               aria-label="Mobile navigation"
-              className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-ink/97 px-5 pt-6 lg:hidden"
+              className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-ink px-5 pt-6 lg:hidden"
               initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
               animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
               exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
@@ -423,7 +410,7 @@ export function Layout() {
 
       <div className="flex flex-1">
         {showRail && (
-          <aside className="no-print sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 flex-col pt-4 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-[linear-gradient(transparent,var(--color-line)_20%,transparent_85%)] lg:flex">
+          <aside className="no-print sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 flex-col pt-4 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line lg:flex bg-ink/75">
             <SideNav id="rail" />
           </aside>
         )}
@@ -482,7 +469,7 @@ export function Layout() {
           </AnimatePresence>
         </main>
       </div>
-      {!user && !immersive && <Footer />}
+      {(!user || landing) && !immersive && <Footer />}
       {user && <RewardLayer />}
     </div>
   )

@@ -52,7 +52,7 @@ function Track({ questions, index, answers, byQuestion, onJump }) {
             className={cx(
               'relative h-2 rounded-full transition-all duration-300',
               i === index ? 'w-8' : 'w-4 hover:w-5',
-              state === 'right' ? 'bg-defend' : state === 'wrong' ? 'bg-attack' : state === 'answered' ? 'bg-ice' : 'bg-line',
+              state === 'right' ? 'bg-pass' : state === 'wrong' ? 'bg-fail' : state === 'answered' ? 'bg-ice' : 'bg-line',
               i === index && 'ring-2 ring-paper/30 ring-offset-2 ring-offset-panel',
             )}
           />
@@ -182,7 +182,7 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
               transition={{ duration: 0.45, ease: EASE }}
               className="overflow-hidden"
             >
-              <div className={cx('mt-6 flex flex-wrap items-center gap-6 rounded-[var(--radius-panel)] border p-5 sm:p-6', result.passed ? 'border-defend/35 bg-defend/[0.07]' : 'border-attack/35 bg-attack/[0.07]')} role="status">
+              <div className={cx('mt-6 flex flex-wrap items-center gap-6 rounded-[var(--radius-panel)] border p-5 sm:p-6', result.passed ? 'border-pass/35 bg-pass/[0.07]' : 'border-fail/35 bg-fail/[0.07]')} role="status">
                 <ScoreDial score={result.score} passed={result.passed} passingScore={result.passingScore} />
                 <div className="min-w-[14rem] flex-1">
                   <p className="font-display text-2xl font-semibold">{result.passed ? 'Passed. Nicely defended.' : `Not yet. You need ${result.passingScore}%.`}</p>
@@ -238,9 +238,9 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
                             'group flex w-full items-start gap-3.5 rounded-[var(--radius-control)] border px-4 py-3.5 text-left text-[15px] transition-[border-color,background-color,box-shadow] duration-200',
                             !result && 'hover:border-ice/60 hover:bg-raised/40',
                             isCorrect
-                              ? 'border-defend bg-defend/12 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-defend)_18%,transparent)]'
+                              ? 'border-pass bg-pass/12 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-defend)_18%,transparent)]'
                               : isWrongChoice
-                                ? 'border-attack bg-attack/12'
+                                ? 'border-fail bg-fail/12'
                                 : chosen
                                   ? 'border-ice bg-ice/10 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-ice)_16%,transparent)]'
                                   : 'border-line',
@@ -250,22 +250,22 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
                           <span
                             className={cx(
                               'flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-medium transition-colors',
-                              isCorrect ? 'border-defend bg-defend text-ink' : isWrongChoice ? 'border-attack bg-attack text-ink' : chosen ? 'border-ice bg-ice text-ink' : 'border-line text-mute group-hover:border-faint',
+                              isCorrect ? 'border-pass bg-pass text-ink' : isWrongChoice ? 'border-fail bg-fail text-ink' : chosen ? 'border-ice bg-ice text-ink' : 'border-line text-mute group-hover:border-faint',
                             )}
                             aria-hidden
                           >
                             {LETTERS[i]}
                           </span>
                           <span className="flex-1 pt-0.5">{o.label}</span>
-                          {isCorrect && <CircleCheck className="mt-0.5 size-5 shrink-0 text-defend-hi" aria-label="Correct answer" />}
-                          {isWrongChoice && <CircleX className="mt-0.5 size-5 shrink-0 text-attack" aria-label="Your answer, incorrect" />}
+                          {isCorrect && <CircleCheck className="mt-0.5 size-5 shrink-0 text-pass" aria-label="Correct answer" />}
+                          {isWrongChoice && <CircleX className="mt-0.5 size-5 shrink-0 text-fail" aria-label="Your answer, incorrect" />}
                         </motion.button>
                       )
                     })}
                   </div>
                   {r && (
-                    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className={cx('mt-4 rounded-r-lg border-l-2 py-2 pr-3 pl-4 text-[15px]', r.correct ? 'border-defend bg-defend/[0.06]' : 'border-attack bg-attack/[0.06]')}>
-                      <p className={cx('font-medium', r.correct ? 'text-defend-hi' : 'text-attack-hi')}>{r.correct ? 'You got this one right.' : answers[q.id] ? 'Not quite.' : 'You skipped this one.'}</p>
+                    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className={cx('mt-4 rounded-r-lg border-l-2 py-2 pr-3 pl-4 text-[15px]', r.correct ? 'border-pass bg-pass/[0.06]' : 'border-fail bg-fail/[0.06]')}>
+                      <p className={cx('font-medium', r.correct ? 'text-pass' : 'text-fail')}>{r.correct ? 'You got this one right.' : answers[q.id] ? 'Not quite.' : 'You skipped this one.'}</p>
                       {r.explanation && <p className="mt-0.5 text-paper/80">{r.explanation}</p>}
                     </motion.div>
                   )}
@@ -283,7 +283,7 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
                     <p className="text-sm text-mute">Preview: quizzes are graded for learner accounts.</p>
                   ) : (
                     <>
-                      {answered < total && <p className="text-sm text-attack-hi">{total - answered} unanswered will count as wrong</p>}
+                      {answered < total && <p className="text-sm text-fail">{total - answered} unanswered will count as wrong</p>}
                       <Button size="lg" icon={Send} loading={busy} disabled={answered === 0} onClick={submit}>Submit answers</Button>
                     </>
                   )}

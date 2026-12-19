@@ -3,7 +3,6 @@ import toast from 'react-hot-toast'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../lib/api'
-import { useTheme } from '../lib/theme'
 import { landingPath } from './guards'
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
@@ -32,7 +31,6 @@ export function GoogleButton({ role = 'STUDENT', text = 'continue_with' }) {
   const { googleSignIn } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const theme = useTheme()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -59,9 +57,9 @@ export function GoogleButton({ role = 'STUDENT', text = 'continue_with' }) {
         })
         box.current.innerHTML = ''
         google.accounts.id.renderButton(box.current, {
-          theme: theme === 'dark' ? 'filled_black' : 'outline',
+          theme: 'filled_black',
           size: 'large',
-          shape: 'pill',
+          shape: 'rectangular',
           text,
           width: Math.min(box.current.offsetWidth || 360, 400),
         })
@@ -70,7 +68,7 @@ export function GoogleButton({ role = 'STUDENT', text = 'continue_with' }) {
     return () => {
       live = false
     }
-  }, [googleSignIn, navigate, params, theme, text])
+  }, [googleSignIn, navigate, params, text])
 
   if (!CLIENT_ID || failed) return null
   return (

@@ -12,21 +12,20 @@ export { cx }
 export const EASE = [0.22, 1, 0.36, 1]
 
 const BUTTON = {
-  primary: 'btn-solid font-semibold [--fill:var(--color-paper)]',
+  primary: 'btn-solid font-semibold [--fill:var(--accent)]',
   attack: 'btn-solid font-semibold [--fill:var(--color-attack)]',
   secondary: 'btn-line font-medium text-paper',
   ghost: 'text-mute hover:bg-raised/60 hover:text-paper',
   danger: 'btn-line font-medium text-fail [--accent:var(--color-fail)]',
   success: 'btn-solid font-semibold [--fill:var(--color-pass)]',
 }
-const SIZE = { sm: 'h-9 px-4 text-sm gap-1.5', md: 'h-11 px-5 text-[15px] gap-2', lg: 'h-[3.25rem] px-7 text-base gap-2.5' }
+const SIZE = { sm: 'h-9 px-3.5 text-[13px] gap-1.5', md: 'h-11 px-4.5 text-sm gap-2', lg: 'h-[3.25rem] px-6 text-[15px] gap-2.5' }
 
 /** Button, or a router link styled as one when `to` is given. */
 export function Button({ variant = 'primary', size = 'md', to, href, loading, className, children, icon: Icon, ...props }) {
   const classes = cx(
     'btn inline-flex shrink-0 items-center justify-center rounded-xl whitespace-nowrap disabled:pointer-events-none disabled:opacity-45',
     BUTTON[variant],
-    variant === 'primary' && !Icon && !loading && 'btn-dot',
     SIZE[size],
     className,
   )
@@ -283,13 +282,13 @@ export function Modal({ open, onClose, title, children, wide }) {
   )
 }
 
-/** Page title set over the planet horizon; the art follows the page's identity colour. */
+/** Page title, set large over the scroll film. */
 export function PageHeader({ title, children, actions }) {
   return (
     <div className="page-heading mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div className="min-w-0">
-        <h1 className="silver text-[2.4rem] sm:text-[3.4rem]">{title}</h1>
-        {children && <p className="mt-4 max-w-xl text-[17px] text-mute">{children}</p>}
+        <h1 className="silver text-[2rem] sm:text-[3.1rem]">{title}</h1>
+        {children && <p className="mt-4 max-w-2xl text-base text-mute">{children}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

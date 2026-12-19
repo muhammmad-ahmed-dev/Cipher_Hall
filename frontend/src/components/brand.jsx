@@ -28,7 +28,7 @@ import { Link } from 'react-router-dom'
 export function LogoMark({ className = 'size-8' }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <path d="M16 2 29 7v8c0 7-6 12-13 15C9 27 3 22 3 15V7Z" fill="color-mix(in oklab, var(--accent) 12%, #05040d)" stroke="var(--accent)" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M16 2 29 7v8c0 7-6 12-13 15C9 27 3 22 3 15V7Z" fill="color-mix(in oklab, var(--accent) 12%, #000)" stroke="var(--accent)" strokeWidth="1.7" strokeLinejoin="round" />
       <path d="M16 5.2 26.2 9v6.2c0 5.4-4.5 9.3-10.2 11.8" stroke="var(--accent-hi)" strokeWidth="0.7" strokeLinejoin="round" fill="none" opacity="0.65" />
       <path d="m10 11 5 5-5 5m7-1h5" stroke="#fff" strokeWidth="2.2" fill="none" />
     </svg>
@@ -37,9 +37,9 @@ export function LogoMark({ className = 'size-8' }) {
 
 export function Logo({ to = '/' }) {
   return (
-    <Link to={to} className="group flex shrink-0 items-center gap-2.5 rounded-md" aria-label="CipherHall home">
-      <span className="transition-[filter,transform] duration-500 group-hover:scale-105 group-hover:drop-shadow-[0_0_10px_var(--accent)]"><LogoMark /></span>
-      <span className="font-display text-[1.15rem] font-semibold tracking-[-0.01em] text-paper sm:text-[1.22rem]">Cipher<span className="font-normal text-accent-hi">Hall</span></span>
+    <Link to={to} className="flex h-10 w-fit shrink-0 items-center gap-2.5 bg-accent px-3 text-on-accent transition-colors hover:bg-white" aria-label="CipherHall home">
+      <svg viewBox="0 0 20 16" className="h-4" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="m2 2 6 6-6 6m8 0h9" /></svg>
+      <span className="font-display text-[1.05rem] font-bold tracking-tight uppercase">CipherHall</span>
     </Link>
   )
 }

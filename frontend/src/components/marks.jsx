@@ -3,8 +3,8 @@ import { useRef } from 'react'
 import { cx } from './ui'
 
 /*
- * The landing page's editorial pieces, shared so every page speaks the same language:
- * a pill label, a yellow highlighter that sweeps in, and a block that lifts into place.
+ * Pieces the landing and sign-in pages share: a small label, a red highlighter that sweeps in,
+ * and a block that lifts into place.
  */
 
 const EASE_OUT = [0.16, 1, 0.3, 1]
@@ -19,7 +19,7 @@ export function Up({ as = 'div', delay = 0, y = 36, className, children, ...rest
   )
 }
 
-/** A yellow highlighter that sweeps across its words once they are on screen. */
+/** A red highlighter that sweeps across its words once they are on screen. */
 export function Mark({ children, delay = 0.25 }) {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, margin: '0px 0px -12% 0px' })

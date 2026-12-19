@@ -9,7 +9,7 @@ import { EASE, cx } from './ui'
  * and chroma. Red is left out on purpose: here it always means "attack" or "wrong".
  * Slots are assigned in this fixed order and follow the entity, never its rank.
  */
-export const SERIES = ['#12a4d9', '#cf8124', '#9a7bf5', '#35b58c']
+export const SERIES = ['#ff2b2b', '#f5f0f0', '#ffa23d', '#8f7c7c']
 const SURFACE = 'var(--color-panel)'
 const GRID = 'var(--color-line-soft)'
 const AXIS = 'var(--color-faint)'
