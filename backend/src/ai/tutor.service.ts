@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import type { AuthUser } from '../common/enums.js';
 import { htmlToText } from '../common/html.js';
 import { CourseAccessService } from '../courses/course-access.service.js';
+import { askOpenRouter, openRouterModels } from './openrouter.js';
 import { answerFromPassages, type Passage } from './engine/retrieval.js';
 
 const HISTORY_TURNS = 10;
@@ -21,6 +22,7 @@ interface LessonContext {
 /**
  * AI Tutor. Answers a student's question about the lesson they are studying.
  *  - With ANTHROPIC_API_KEY: Claude answers, grounded in the full lesson text (system prompt).
+ *  - With OPENROUTER_API_KEY: a free open model on OpenRouter answers from the same prompt.
  *  - Without a key, or if the API call fails: TF-IDF retrieval over the lesson's sections.
  * Every exchange is stored in tutor_messages (conversation history + evaluation data).
  */
@@ -29,6 +31,7 @@ export class TutorService {
   private readonly logger = new Logger('AiTutor');
   private readonly client: Anthropic | null;
   private readonly model: string;
+  private readonly openRouter: { apiKey: string; models: string[]; baseUrl?: string } | null;
 
   constructor(
     @InjectDataSource() private readonly db: DataSource,
@@ -39,7 +42,12 @@ export class TutorService {
     // Short timeout and one retry: a slow or unreachable API falls back to retrieval quickly.
     this.client = apiKey ? new Anthropic({ apiKey, timeout: 20_000, maxRetries: 1 }) : null;
     this.model = config.get<string>('AI_TUTOR_MODEL') || 'claude-opus-5-5';
-    this.logger.log(this.client ? `LLM tutor enabled (${this.model})` : 'No ANTHROPIC_API_KEY: retrieval-only tutor');
+    const routerKey = config.get<string>('OPENROUTER_API_KEY')?.trim();
+    this.openRouter = routerKey
+      ? { apiKey: routerKey, models: openRouterModels(config.get<string>('OPENROUTER_MODEL')), baseUrl: config.get<string>('OPENROUTER_BASE_URL') || undefined }
+      : null;
+    const enabled = this.client ? this.model : this.openRouter?.models.join(', ');
+    this.logger.log(enabled ? `LLM tutor enabled (${enabled})` : 'No AI key: retrieval-only tutor');
   }
 
   async history(user: AuthUser, lessonId: string) {
@@ -59,13 +67,22 @@ export class TutorService {
 
     let answer: string | null = null;
     let source: 'llm' | 'retrieval' = 'retrieval';
+    let model = 'tf-idf-retrieval';
     let sources: string[] = [];
     const started = Date.now();
 
     if (this.client) {
       answer = await this.askClaude(user.id, lessonId, ctx, question);
-      if (answer) source = 'llm';
+      if (answer) model = this.model;
     }
+    if (!answer && this.openRouter) {
+      const reply = await this.askOpenRouter(user.id, lessonId, ctx, question);
+      if (reply) {
+        answer = reply.text;
+        model = reply.model;
+      }
+    }
+    if (answer) source = 'llm';
     if (!answer) {
       const r = answerFromPassages(ctx.passages, question, { overview: ctx.overview, objectives: ctx.objectives });
       answer = r.answer;
@@ -77,10 +94,11 @@ export class TutorService {
        VALUES ($1, $2, 'user', $3, $5), ($1, $2, 'assistant', $4, $5)`,
       [user.id, lessonId, question, answer, source],
     );
-    return { answer, source, sources, model: source === 'llm' ? this.model : 'tf-idf-retrieval', latencyMs: Date.now() - started };
+    return { answer, source, sources, model, latencyMs: Date.now() - started };
   }
 
-  private async askClaude(userId: string, lessonId: string, ctx: LessonContext, question: string): Promise<string | null> {
+  /** Earlier turns the model wrote for this student and lesson, oldest first. */
+  private async pastTurns(userId: string, lessonId: string): Promise<{ role: 'user' | 'assistant'; content: string }[]> {
     const past: { role: 'user' | 'assistant'; content: string }[] = await this.db.query(
       `SELECT role, content FROM (
          SELECT role, content, created_at FROM tutor_messages
@@ -90,6 +108,24 @@ export class TutorService {
       [userId, lessonId, HISTORY_TURNS * 2],
     );
     while (past.length && past[0].role !== 'user') past.shift(); // conversation must start with the user
+    return past;
+  }
+
+  private async askOpenRouter(userId: string, lessonId: string, ctx: LessonContext, question: string) {
+    const past = await this.pastTurns(userId, lessonId);
+    try {
+      return await askOpenRouter({
+        ...this.openRouter!,
+        messages: [{ role: 'system', content: this.systemPrompt(ctx) }, ...past, { role: 'user', content: question }],
+      });
+    } catch (error) {
+      this.logger.error(`${error instanceof Error ? error.message : String(error)}; using retrieval`);
+      return null;
+    }
+  }
+
+  private async askClaude(userId: string, lessonId: string, ctx: LessonContext, question: string): Promise<string | null> {
+    const past = await this.pastTurns(userId, lessonId);
 
     const messages: Anthropic.Beta.BetaMessageParam[] = [...past.map((m) => ({ role: m.role, content: m.content })), { role: 'user', content: question }];
     // Haiku has no server-side refusal fallback; the other current models do.

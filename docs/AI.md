@@ -3,7 +3,7 @@
 Material for report section 15. CipherHall has two intelligent features:
 
 1. **Course recommender**: a hybrid, explainable recommender, evaluated offline against a baseline.
-2. **AI tutor**: answers questions about the lesson being studied, using Claude when configured and a local retrieval engine otherwise.
+2. **AI tutor**: answers questions about the lesson being studied, using Claude or a free OpenRouter model when configured and a local retrieval engine otherwise.
 
 Both run inside the NestJS API ([backend/src/ai](../backend/src/ai)). Flow diagrams are in [DIAGRAMS.md § 8](DIAGRAMS.md#8-ai-feature-flow).
 
@@ -114,7 +114,9 @@ The student's question (3–1000 characters), the lesson's title, overview, obje
 - Model: `claude-opus-5-5` by default (`AI_TUTOR_MODEL`).
 - The client has a 20-second timeout and one retry.
 
-**Mode 2: retrieval (no key, or Claude fails, times out, is rate-limited or declines).** Extractive question answering with no external service:
+**OpenRouter (when `OPENROUTER_API_KEY` is set).** The same prompt and history go to a free open model through OpenRouter. It is used when there is no Anthropic key or Claude gives no answer. `OPENROUTER_MODEL` lists up to three models, tried in order; by default all are free. Free models have request limits; when one is reached, retrieval answers instead.
+
+**Mode 2: retrieval (no key, or the model fails, times out, is rate-limited or declines).** Extractive question answering with no external service:
 
 1. Split the lesson into passages (overview, each section).
 2. Build a TF-IDF index over the passages and embed the question in the same space.
@@ -137,7 +139,7 @@ TutorDrawer (React) ──POST /api/ai/tutor/:lessonId { question }──▶ AiC
    ◀── { answer, source: "llm" | "retrieval", sources, model, latencyMs } ──┘
 ```
 
-Under each answer the drawer says "Answered by Claude" or "Answered from the lesson text (offline mode)", followed by the sections the answer was taken from.
+Under each answer the drawer says "Answered by AI" or "Answered from the lesson text (offline mode)", followed by the sections the answer was taken from.
 
 ### Output
 
@@ -150,7 +152,7 @@ Markdown text (paragraphs, bullet lists, code blocks), rendered as React element
 | Unit tests | Retrieval routes questions to the right passage, admits when a topic is not covered, answers summary questions from the overview, handles empty lessons ([retrieval.spec.ts](../backend/src/ai/engine/retrieval.spec.ts)) |
 | Latency | Retrieval answers in under 10 ms; `latencyMs` is returned with every answer so Claude's latency can be measured in use |
 | Grounding | The source badge and section list let the learner check the answer against the lesson |
-| Reliability | Any Claude failure falls back to retrieval, so the tutor never returns an error to the student for an AI outage |
+| Reliability | Any model failure falls back to retrieval, so the tutor never returns an error to the student for an AI outage |
 
 ---
 

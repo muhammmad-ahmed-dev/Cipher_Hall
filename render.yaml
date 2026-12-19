@@ -42,5 +42,7 @@ services:
         sync: false # Google Cloud > Credentials > OAuth client ID (Web). Same value as VITE_GOOGLE_CLIENT_ID
       - key: ANTHROPIC_API_KEY
         sync: false # optional: without it the tutor answers from lesson text
+      - key: OPENROUTER_API_KEY
+        sync: false # optional, free: openrouter.ai > Keys. Used when there is no Anthropic key
       - key: AI_TUTOR_MODEL
         value: claude-opus-5-5

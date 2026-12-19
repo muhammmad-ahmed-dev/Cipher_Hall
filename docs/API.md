@@ -358,7 +358,7 @@ Content-Type: application/json
 }
 ```
 
-With `ANTHROPIC_API_KEY` set, `source` is `"llm"` and `model` is the Claude model name.
+With `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY` set, `source` is `"llm"` and `model` is the name of the model that answered.
 
 ---
 

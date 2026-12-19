@@ -126,7 +126,7 @@ Create an API key in the Claude Console (console.anthropic.com → API keys) and
 - [ ] The Vercel site loads, and the catalog shows 60 courses (proves CORS and `VITE_API_URL`)
 - [ ] Sign in as each demo account; a deep link such as `/dashboard` survives a page refresh
 - [ ] Upload an avatar; its URL starts with your Supabase project URL (proves storage)
-- [ ] Ask the tutor a question; the label says "Answered by Claude" if a key is set
+- [ ] Ask the tutor a question; the label says "Answered by AI" if a key is set
 - [ ] GitHub → Actions: the latest run on `main` is green and the deploy job ran
 
 ---
@@ -163,6 +163,8 @@ Secrets used: `RENDER_DEPLOY_HOOK_URL` only. The CI database and JWT secret are 
 | `SUPABASE_SERVICE_ROLE_KEY` | prod | – | Server only |
 | `SUPABASE_STORAGE_BUCKET` | no | `cipherhall-media` | Must be a public bucket |
 | `ANTHROPIC_API_KEY` | no | – | Empty → retrieval-only tutor |
+| `OPENROUTER_API_KEY` | no | – | Free alternative to the Anthropic key, from openrouter.ai |
+| `OPENROUTER_MODEL` | no | three free models | Up to three OpenRouter models, comma separated |
 | `AI_TUTOR_MODEL` | no | `claude-opus-5-5` | Claude model for the tutor |
 
 ### Web app (`frontend/.env`)

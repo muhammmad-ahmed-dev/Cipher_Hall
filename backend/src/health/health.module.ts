@@ -27,7 +27,7 @@ export class HealthController {
       dbLatencyMs: Date.now() - started,
       uptimeSeconds: Math.round(process.uptime()),
       version: process.env.npm_package_version ?? '2.0.0',
-      aiTutor: process.env.ANTHROPIC_API_KEY ? 'llm' : 'retrieval-fallback',
+      aiTutor: process.env.ANTHROPIC_API_KEY || process.env.OPENROUTER_API_KEY ? 'llm' : 'retrieval-fallback',
     };
   }
 }

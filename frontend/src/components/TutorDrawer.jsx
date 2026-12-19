@@ -131,7 +131,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
               <TutorText text={m.content} />
               {!m.error && (m.source || m.sources?.length > 0) && (
                 <p className="mt-2 text-xs text-faint">
-                  {m.source === 'llm' ? 'Answered by Claude' : 'Answered from the lesson text (offline mode)'}
+                  {m.source === 'llm' ? 'Answered by AI' : 'Answered from the lesson text (offline mode)'}
                   {m.sources?.length > 0 && `, using: ${m.sources.join(', ')}`}
                   {m.latencyMs != null && `, ${(m.latencyMs / 1000).toFixed(1)} s`}
                 </p>
