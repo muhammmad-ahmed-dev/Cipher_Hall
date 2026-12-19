@@ -19,6 +19,7 @@ function endBoot() {
   const boot = document.getElementById('boot')
   if (!boot || boot.className) return
   boot.className = 'is-done'
+  boot.style.opacity = 0
   setTimeout(() => boot.remove(), 700)
 }
 
@@ -95,7 +96,8 @@ export function FrameField({ path }) {
 
     const paint = (ease) => {
       const { width: w, height: h } = canvas
-      const at = shown.pos * last
+      // A still is one whole frame: its neighbour is never downloaded to blend with.
+      const at = still ? Math.round(shown.pos * last) : shown.pos * last
       const [cw, ch] = set.cell
       const scale = Math.max(w / cw, (h / ch) * shown.zoom)
       const dw = cw * scale
@@ -282,6 +284,8 @@ export function FrameField({ path }) {
         })
         .catch(() => alive && new Promise((r) => setTimeout(r, 3000)).then(() => alive && loadSheet(s)))
 
+    // Behind a page with text the opening still is as quiet as the film will be.
+    if (pathRef.current !== '/') document.getElementById('boot')?.style.setProperty('opacity', '0.35')
     report({ loaded: 0, total: PREVIEWS })
     measure()
     if (still) report({ loaded: PREVIEWS })

@@ -55,8 +55,14 @@ let fetched = false
 watchFilm(({ loaded, total }) => {
   if (fetched || loaded < total) return
   fetched = true
-  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1200))
-  idle(() => ['auth', 'catalog', 'course', 'lesson', 'dashboard', 'leaderboard', 'certificates', 'verify', 'profile'].forEach((k) => pages[k]().catch(() => {})))
+  // One at a time and only when the browser has nothing else to do, so scrolling never notices.
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 600))
+  const rest = ['catalog', 'course', 'auth', 'leaderboard', 'verify', 'dashboard', 'lesson', 'certificates', 'profile']
+  const next = () => {
+    const k = rest.shift()
+    if (k) idle(() => pages[k]().catch(() => {}).finally(next))
+  }
+  next()
 })
 
 startPointerEffects()
