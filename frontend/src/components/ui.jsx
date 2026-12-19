@@ -1,7 +1,8 @@
 import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
-import { CircleAlert, LoaderCircle, Star, X } from 'lucide-react'
+import { CircleAlert, Star, X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import skull from '../assets/skull.webp?inline'
 import { assetUrl } from '../lib/api'
 import { initials, levelLabel, levelRank, statusLabel } from '../lib/format'
 
@@ -31,7 +32,7 @@ export function Button({ variant = 'primary', size = 'md', to, href, loading, cl
   )
   const content = (
     <>
-      {loading ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : Icon ? <Icon className="size-4" aria-hidden /> : null}
+      {loading ? <Blocks /> : Icon ? <Icon className="size-4" aria-hidden /> : null}
       {children}
     </>
   )
@@ -61,17 +62,26 @@ export function Field({ label, error, hint, children, htmlFor }) {
   )
 }
 
-/** Loading state: light traces the CipherHall shield while its prompt cursor blinks. */
+/** Small red blocks that light up in turn: the waiting sign inside buttons and messages. */
+export function Blocks({ count = 3, className }) {
+  return (
+    <span className={cx('blocks', className)} aria-hidden>
+      {Array.from({ length: count }, (_, i) => <i key={i} style={{ animationDelay: `${(i - count) * 0.11}s` }} />)}
+    </span>
+  )
+}
+
+/** Loading state: a scan line passes over the wireframe skull and lights it up as it goes. */
 export function Spinner({ label = 'Loading' }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-5 py-28 text-mute" role="status">
-      <svg viewBox="0 0 32 32" className="size-14" fill="none" aria-hidden>
-        <path d="M16 2 29 7v8c0 7-6 12-13 15C9 27 3 22 3 15V7Z" stroke="var(--color-line)" strokeWidth="1.2" strokeLinejoin="round" />
-        <path d="M16 2 29 7v8c0 7-6 12-13 15C9 27 3 22 3 15V7Z" pathLength="100" className="loader-trace" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
-        <path d="m10.5 11.5 4.5 4.5-4.5 4.5" stroke="var(--accent-hi)" strokeWidth="1.8" />
-        <path d="M17 20.5h5" className="loader-cursor" stroke="var(--accent-hi)" strokeWidth="1.8" />
-      </svg>
-      <span className="text-sm">{label}…</span>
+    <div className="flex flex-col items-center justify-center py-20" role="status">
+      <div className="scan-skull" aria-hidden>
+        <img src={skull} alt="" width="168" height="248" />
+        <img src={skull} alt="" width="168" height="248" className="is-lit" />
+        <span />
+      </div>
+      <p className="mt-6 text-sm text-paper">&gt; {label}<span className="loader-cursor text-accent-hi" aria-hidden>_</span></p>
+      <Blocks count={12} className="mt-3" />
     </div>
   )
 }

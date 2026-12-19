@@ -2,10 +2,11 @@ import { motion } from 'framer-motion'
 import { Bot, Send, X } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '../lib/api'
-import { cx } from './ui'
+import { parseAnswer } from '../lib/answer'
+import { Blocks, cx } from './ui'
 
 /**
- * Renders the tutor's light markdown (**bold**, `code`, "- " lists, paragraphs) as React elements.
+ * Renders the tutor's light markdown (**bold**, `code`, code blocks, lists, headings) as React elements.
  * Never uses innerHTML, so model output cannot inject markup.
  */
 function TutorText({ text }) {
@@ -19,27 +20,23 @@ function TutorText({ text }) {
         <Fragment key={i}>{part}</Fragment>
       ),
     )
-  const blocks = []
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd()
-    const item = line.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/)
-    if (item) {
-      const last = blocks.at(-1)
-      if (last?.type === 'list') last.items.push(item[1])
-      else blocks.push({ type: 'list', items: [item[1]] })
-    } else if (line.trim()) {
-      blocks.push({ type: 'p', text: line.replace(/^#+\s*/, '') })
-    }
-  }
   return (
     <div className="space-y-2">
-      {blocks.map((b, i) =>
-        b.type === 'list' ? (
-          <ul key={i} className="list-disc space-y-1 pl-5 marker:text-accent-hi">{b.items.map((it, j) => <li key={j}>{inline(it)}</li>)}</ul>
-        ) : (
-          <p key={i}>{inline(b.text)}</p>
-        ),
-      )}
+      {parseAnswer(text).map((b, i) => {
+        if (b.type === 'code') return <pre key={i} className="overflow-x-auto border border-line bg-deep p-3 font-mono text-[13px] leading-relaxed text-paper">{b.text}</pre>
+        if (b.type === 'heading') return <p key={i} className="pt-1 font-semibold text-paper">{inline(b.text)}</p>
+        if (b.type === 'p') return <p key={i}>{inline(b.text)}</p>
+        return (
+          <ul key={i} className="space-y-1">
+            {b.items.map((it, j) => (
+              <li key={j} className="flex gap-2" style={{ paddingLeft: `${it.depth * 1.1}rem` }}>
+                <span className="shrink-0 text-accent-hi" aria-hidden>{it.mark}</span>
+                <span className="min-w-0">{inline(it.text)}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      })}
     </div>
   )
 }
@@ -139,16 +136,7 @@ export function TutorDrawer({ lesson, open, onClose }) {
             </motion.div>
           ),
         )}
-        {asking && (
-          <p className="flex items-center gap-2.5 text-sm text-mute">
-            <span className="flex gap-1" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <motion.span key={i} className="size-1.5 rounded-full bg-accent-hi" animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }} />
-              ))}
-            </span>
-            Reading the lesson
-          </p>
-        )}
+        {asking && <p className="flex items-center gap-3 text-sm text-mute"><Blocks count={5} />Reading the lesson</p>}
         <div ref={endRef} />
       </div>
 
