@@ -5,8 +5,44 @@
  */
 
 export const FRAME_SETS = {
-  wide: { dir: '/seq/d', count: 168 },
-  tall: { dir: '/seq/m', count: 84 },
+  wide: { dir: '/seq/d', count: 168, preview: '/seq/p/d', step: 2, cell: [320, 180], size: [1280, 720] },
+  tall: { dir: '/seq/m', count: 84, preview: '/seq/p/m', step: 1, cell: [192, 240], size: [576, 720] },
+}
+
+/*
+ * The whole film also exists as 84 small pictures on three sheets. Each sheet holds every third
+ * picture, so the first one to arrive already covers the film from end to end.
+ */
+export const SHEETS = 3
+const SHEET_COLS = 7
+export const PREVIEWS = 84
+
+/** Which sheet a small picture is on, and its column and row there. */
+export function previewCell(k) {
+  const c = Math.floor(k / SHEETS)
+  return { sheet: k % SHEETS, col: c % SHEET_COLS, row: Math.floor(c / SHEET_COLS) }
+}
+
+/** The closest available pictures on either side of a position, and how far it is between them. */
+export function around(at, count, has) {
+  let lo = Math.min(count - 1, Math.floor(at))
+  while (lo >= 0 && !has(lo)) lo--
+  let hi = Math.max(0, Math.ceil(at))
+  while (hi < count && !has(hi)) hi++
+  if (lo < 0 && hi >= count) return null
+  if (lo < 0) return { lo: hi, hi, t: 0 }
+  if (hi >= count || hi === lo) return { lo, hi: lo, t: 0 }
+  return { lo, hi, t: (at - lo) / (hi - lo) }
+}
+
+/** The closest frame to a position that is still needed, looking at most `reach` frames away. */
+export function nextWanted(at, count, reach, wanted) {
+  const mid = Math.round(at)
+  for (let d = 0; d <= reach; d++) {
+    if (mid + d < count && mid + d >= 0 && wanted(mid + d)) return mid + d
+    if (d && mid - d >= 0 && mid - d < count && wanted(mid - d)) return mid - d
+  }
+  return -1
 }
 
 /** Where in the film each page opens. Moving between pages plays the film from one to the other. */
@@ -40,19 +76,4 @@ const FILM_PX = 3600
 export function positionOf(path, y, maxScroll) {
   if (path === '/') return maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0
   return bounce(sceneOf(path) + y / FILM_PX)
-}
-
-/** Loading order: the opening frame, then every 16th, 8th, 4th… so scrolling works long before all are in. */
-export function loadOrder(count, first = 0) {
-  const order = [first]
-  const seen = new Set(order)
-  for (let step = 16; step >= 1; step /= 2) {
-    for (let i = 0; i < count; i += step) {
-      if (!seen.has(i)) {
-        seen.add(i)
-        order.push(i)
-      }
-    }
-  }
-  return order
 }

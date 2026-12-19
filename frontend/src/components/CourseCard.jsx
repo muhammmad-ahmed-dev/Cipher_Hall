@@ -7,22 +7,25 @@ import { sideOf } from '../lib/side'
 import { iconFor } from './brand'
 import { LevelBars, ProgressBar, Stars, cx } from './ui'
 
+/** Asks Unsplash for a smaller file in a modern format; other picture addresses stay as they are. */
+const light = (url) => (url?.startsWith('https://images.unsplash.com/') ? `${url.split('?')[0]}?w=640&h=340&q=45&auto=format&fit=crop` : url)
+
 /** Course image graded into its track's identity colour, or a signal pattern with the track icon when there is none. */
 export function CourseThumb({ course, className }) {
   const [failed, setFailed] = useState(false)
-  const url = assetUrl(course.thumbnailUrl)
+  const url = light(assetUrl(course.thumbnailUrl))
   const Icon = iconFor(course.category?.icon)
   return (
     <div className={cx('cover relative overflow-hidden', className)} data-side={sideOf(course.category?.slug)}>
-      {url && !failed ? (
+      {/* The track's pattern is there at once; the picture fades in over it when it arrives. */}
+      <div className="cover-fallback flex h-full w-full items-center justify-center">
+        <Icon className="size-14" strokeWidth={1.3} aria-hidden />
+      </div>
+      {url && !failed && (
         <>
-          <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+          <img src={url} alt="" loading="lazy" decoding="async" onLoad={(e) => e.currentTarget.classList.add('is-in')} onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
           <div className="grade" aria-hidden />
         </>
-      ) : (
-        <div className="cover-fallback flex h-full w-full items-center justify-center">
-          <Icon className="size-14" strokeWidth={1.3} aria-hidden />
-        </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/15 to-transparent" aria-hidden />
     </div>

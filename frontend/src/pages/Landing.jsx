@@ -1,4 +1,4 @@
-import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { AnimatePresence, animate, motion, useInView, useReducedMotion, useTransform } from 'framer-motion'
 import Lenis from 'lenis'
 import { ArrowUpRight, Award, BookOpen, Bot, Crosshair, Flame, Globe, ListChecks, Minus, Plus, Scan, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { iconFor } from '../components/brand'
 import { CourseThumb } from '../components/CourseCard'
 import { watchFilm } from '../components/FrameField'
+import { useProgress } from '../lib/scroll'
 import { Up } from '../components/marks'
 import { Avatar, Skeleton, cx } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -62,7 +63,7 @@ function ScrollWord({ progress, range, children }) {
 function ScrollIn({ className, children }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.62'] })
+  const scrollYProgress = useProgress(ref, [['start', 1], ['start', 0.62]])
   const y = useTransform(scrollYProgress, [0, 1], [110, 0])
   const scale = useTransform(scrollYProgress, [0, 1], [0.93, 1])
   const opacity = useTransform(scrollYProgress, [0, 0.7], [0.15, 1])
@@ -77,7 +78,7 @@ function ScrollIn({ className, children }) {
 function Band() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const scrollYProgress = useProgress(ref, [['start', 1], ['end', 0]])
   const left = useTransform(scrollYProgress, [0, 1], ['0%', '-38%'])
   const right = useTransform(scrollYProgress, [0, 1], ['-38%', '0%'])
   const row = (words, x, solid) => (
@@ -97,7 +98,7 @@ function Band() {
 function Scene({ text, right }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.35', 'end 1'] })
+  const scrollYProgress = useProgress(ref, [['start', 0.35], ['end', 1]])
   const x = useTransform(scrollYProgress, [0, 1], [right ? 70 : -70, 0])
   const words = text.split(' ')
   return (
@@ -337,7 +338,8 @@ function Hud() {
   const frame = useRef(null)
   const pct = useRef(null)
   useEffect(() => watchFilm((f) => {
-    if (!load.current) return
+    // Past the hero nobody sees the readout, and changing its text would cost layout work.
+    if (!load.current || window.innerWidth < 1024 || f.hidden) return
     const done = Math.round((f.loaded / f.total) * 100)
     load.current.textContent = done >= 100 ? '100% ready' : `${done}%`
     frame.current.textContent = pad(f.frame + 1)
@@ -361,7 +363,7 @@ function Hero() {
   const { user } = useAuth()
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const scrollYProgress = useProgress(ref, [['start', 0], ['end', 0]])
   const y = useTransform(scrollYProgress, [0, 1], [0, -140])
   const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
   const fade = (delay) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay } })
@@ -453,7 +455,7 @@ function Courses({ courses }) {
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [count, reduce])
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
+  const scrollYProgress = useProgress(section, [['start', 0], ['end', 1]])
   const x = useTransform(scrollYProgress, (p) => -p * travel)
   return (
     <section ref={section} className={cx('lp-gallery', travel > 0 && 'is-held')} style={travel > 0 ? { height: `calc(100svh + ${travel}px)` } : undefined} aria-labelledby="popular">
@@ -498,7 +500,7 @@ function Step({ step, i }) {
   const ref = useRef(null)
   const on = useInView(ref, { margin: '0px 0px -45% 0px' })
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.7'] })
+  const scrollYProgress = useProgress(ref, [['start', 1], ['start', 0.7]])
   const x = useTransform(scrollYProgress, [0, 1], [120, 0])
   const opacity = useTransform(scrollYProgress, [0, 1], [0, 1])
   return (
@@ -513,7 +515,7 @@ function Step({ step, i }) {
 
 function HowItWorks() {
   const list = useRef(null)
-  const { scrollYProgress } = useScroll({ target: list, offset: ['start 0.6', 'end 0.6'] })
+  const scrollYProgress = useProgress(list, [['start', 0.6], ['end', 0.6]])
   return (
     <section className="lp-sec" aria-labelledby="how-title">
       <div className="lp-wrap lp-how">

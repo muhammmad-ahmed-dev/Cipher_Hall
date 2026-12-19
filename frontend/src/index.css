@@ -159,6 +159,9 @@
   main :nth-child(4 of .panel, .panel-flat) { animation-delay: 0.18s; }
   main :nth-child(n + 5 of .panel, .panel-flat) { animation-delay: 0.24s; }
 
+  /* Course pictures fade in once they have arrived. */
+  .cover img.is-in { opacity: 1; }
+
   /* Where the browser can tie an animation to the scroll, cards rise as they are scrolled into view
      and course pictures drift inside their frames. `backwards` only, so a finished card keeps no
      transform and dialogs inside it stay fixed to the screen. */
@@ -272,7 +275,7 @@
 
   /* ---- course imagery: every cover is graded red ------------------------------------------- */
   .cover { isolation: isolate; background: var(--color-deep); }
-  .cover img { filter: grayscale(1) contrast(1.25) brightness(0.95); transition: transform 1s var(--ease-out-quint), filter 0.6s; }
+  .cover img { opacity: 0; filter: grayscale(1) contrast(1.25) brightness(0.95); transition: opacity 0.6s, transform 1s var(--ease-out-quint), filter 0.6s; }
   .cover .grade { position: absolute; inset: 0; background: repeating-linear-gradient(rgb(90 0 0 / 1) 0 1px, #ff2a2a 1px 3px); mix-blend-mode: multiply; }
   .group:hover .cover img { transform: scale(1.05); filter: grayscale(1) contrast(1.2) brightness(1.25); }
   .cover-fallback {
