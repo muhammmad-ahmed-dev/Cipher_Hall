@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FILM, PREVIEWS, around, bounce, filmFrame, nearest, positionOf, previewCell, segmentFrames } from './frames'
+import { FILM, PREVIEWS, around, bounce, bracket, filmFrame, positionOf, previewCell, segmentFrames } from './frames'
 
 describe('scroll film', () => {
   it('plays once over the landing page, starting on the first frame', () => {
@@ -31,11 +31,14 @@ describe('scroll film', () => {
     expect(around(10, 84, () => false)).toBeNull()
   })
 
-  it('finds the closest decoded frame, but not one from another scene', () => {
-    const have = new Set([40, 52])
-    expect(nearest(50, 8, (i) => have.has(i))).toBe(52)
-    expect(nearest(45, 8, (i) => have.has(i))).toBe(40)
-    expect(nearest(70, 8, (i) => have.has(i))).toBe(-1)
+  it('blends across missing frames, but not with one from another scene', () => {
+    const have = new Set([40, 41, 48])
+    const has = (i) => have.has(i)
+    expect(bracket(40.25, 10, has)).toEqual({ lo: 40, hi: 41, t: 0.25 })
+    expect(bracket(40, 10, has)).toEqual({ lo: 40, hi: 40, t: 0 })
+    expect(bracket(45, 10, has)).toEqual({ lo: 41, hi: 48, t: 4 / 7 })
+    expect(bracket(55, 10, has)).toEqual({ lo: 48, hi: 48, t: 0 })
+    expect(bracket(70, 10, has)).toBeNull()
   })
 
   it('maps positions onto the whole film without jumping back', () => {

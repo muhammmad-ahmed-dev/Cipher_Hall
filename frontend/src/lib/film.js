@@ -7,9 +7,14 @@
  */
 import { FILM, segmentFrames } from './frames'
 
-/** Decoded frames kept ahead of the scroll direction and behind it. */
+/** Still pictures kept ahead of the scroll direction and behind it. */
 const AHEAD = 12
 const BEHIND = 6
+/** Groups of film frames whose first frame is decoded early, ahead of the scroll and behind it. */
+const KEYS_AHEAD = 4
+const KEYS_BEHIND = 1
+/** The most film frames a second that are ever played. A bigger move is caught up with at this speed. */
+const TOP_SPEED = 240
 /** Below this many bytes per millisecond (about 2.5 Mbit/s) only nearby segments are fetched. */
 const SLOW = 300
 
@@ -84,7 +89,9 @@ function downloader({ count, url, lanes, single, signal, read, onFile, onBroken 
 /**
  * The decoder settings to use, or null when this browser cannot decode the film. Software decoding
  * runs on its own threads. Hardware decoding is faster per frame, but on integrated graphics it
- * blocks everything else that draws, so scrolling dropped to 10 frames a second with it.
+ * blocks everything else that draws, so scrolling dropped to 10 frames a second with it. Without
+ * optimizeForLatency a group is decoded in half the time, but on every processor thread at once,
+ * and the page then drops frames.
  */
 export async function decoderFor(set) {
   if (!('VideoDecoder' in window) || !('EncodedVideoChunk' in window)) return null
@@ -99,15 +106,29 @@ export async function decoderFor(set) {
   return null
 }
 
+/**
+ * Decodes the film around the reader. Every group of frames starts with one that needs no other, so
+ * there are two ways to keep up: while the film plays slowly whole groups are decoded, and while it
+ * plays fast only their first frames, which the screen blends between. That is an eighth of the work
+ * and still follows the scroll without stopping.
+ */
 export function videoFilm({ set, config, screen, signal, keep, onFrame, onFile, onFail }) {
   const { GOP, SEGMENT, COUNT } = FILM
+  const GROUPS = COUNT / GOP
   let at = 0
   let dir = 1
+  let speed = 0 // film frames a second the reader is moving at
   let working = false
   let made = 0 // frames the decoder has given back
-  const from = () => Math.max(0, at - (dir > 0 ? BEHIND : AHEAD))
-  const to = () => Math.min(COUNT - 1, at + (dir > 0 ? AHEAD : BEHIND))
-  const inWindow = (i) => i >= from() && i <= to()
+  // How long decoding takes on this device, in milliseconds, measured as it goes.
+  let keyMs = 24
+  let groupMs = 120
+  const groupOf = (i) => Math.floor(i / GOP)
+  const wanted = (i) => {
+    const away = groupOf(i) - groupOf(at)
+    if (Math.abs(away) <= 1 || keep(i)) return true
+    return i % GOP === 0 && away * dir <= KEYS_AHEAD && away * dir >= -KEYS_BEHIND - 1
+  }
 
   // Browsers take the decoder back from a page left in the background, so a lost one is replaced.
   // Only when several in a row produce nothing is the film given up.
@@ -118,7 +139,7 @@ export function videoFilm({ set, config, screen, signal, keep, onFrame, onFile, 
       output(frame) {
         const i = Math.round(frame.timestamp / 1000)
         made += 1
-        if (!signal.aborted && !screen.has(i) && inWindow(i)) {
+        if (!signal.aborted && !screen.has(i) && wanted(i)) {
           try {
             screen.put(i, frame)
             lost = 0
@@ -148,33 +169,44 @@ export function videoFilm({ set, config, screen, signal, keep, onFrame, onFile, 
     },
   })
 
-  /** The closest group of frames that is downloaded and still has frames missing, ahead first. */
-  const nextGroup = () => {
-    const here = Math.floor(at / GOP)
-    for (const g of [here, here + dir, here - dir, here + 2 * dir]) {
-      if (g < 0 || g >= COUNT / GOP || !net.files.has(Math.floor((g * GOP) / SEGMENT))) continue
-      for (let i = g * GOP; i < (g + 1) * GOP; i++) if (inWindow(i) && !screen.has(i)) return g
+  /** What to decode next: `length` frames from the start of a group, or null when all is there. */
+  const nextJob = () => {
+    const here = groupOf(at)
+    const there = (g) => g >= 0 && g < GROUPS && net.files.has(Math.floor((g * GOP) / SEGMENT))
+    const key = (g) => there(g) && !screen.has(g * GOP) && { g, length: 1 }
+    const whole = (g) => {
+      if (!there(g)) return null
+      for (let i = g * GOP; i < (g + 1) * GOP; i++) if (!screen.has(i)) return { g, length: GOP }
+      return null
     }
-    return -1
+    // The two that the picture on screen can always be blended from come first.
+    let job = key(here) || key(here + 1)
+    // Decoding every frame may take a little over half of what the device can do, not all of it.
+    const slow = speed < (GOP / groupMs) * 600
+    if (!job && slow) job = whole(here) || whole(here + dir)
+    for (let n = 1; !job && n <= KEYS_AHEAD; n++) job = key(here + n * dir)
+    return job || key(here - KEYS_BEHIND * dir) || null
   }
 
   async function decode() {
     if (working || signal.aborted || document.hidden) return
     working = true
     try {
-      for (let g = nextGroup(); g >= 0 && !signal.aborted; g = nextGroup()) {
+      for (let job = nextJob(); job && !signal.aborted; job = nextJob()) {
         if (decoder?.state !== 'configured') openDecoder()
-        const start = g * GOP
-        made = 0
+        const start = job.g * GOP
         const units = net.files.get(Math.floor(start / SEGMENT))
-        for (let k = 0; k < GOP; k++) {
-          // Frames past the window are not needed yet, and nothing needed depends on them.
-          if (k && start + k > to()) break
+        const t0 = performance.now()
+        made = 0
+        for (let k = 0; k < job.length; k++) {
           decoder.decode(new EncodedVideoChunk({ type: k ? 'delta' : 'key', timestamp: (start + k) * 1000, duration: 1000, data: units[(start % SEGMENT) + k] }))
         }
         await decoder.flush()
         if (!made) throw new Error('The decoder returned no frames')
-        screen.trim(from() - 4, to() + 4, keep)
+        const ms = Math.min(400, performance.now() - t0)
+        if (job.length > 1) groupMs += (ms - groupMs) * 0.2
+        else keyMs += (ms - keyMs) * 0.2
+        screen.trim(wanted)
       }
     } catch (error) {
       if (decoder && decoder.state !== 'closed') decoder.close()
@@ -190,10 +222,15 @@ export function videoFilm({ set, config, screen, signal, keep, onFrame, onFile, 
     get slow() {
       return net.slow
     },
-    focus(frame, direction) {
-      at = Math.round(frame)
+    /** Film frames a second that this device can show without stopping. */
+    get topSpeed() {
+      return Math.min(TOP_SPEED, (GOP / keyMs) * 700)
+    },
+    focus(frame, direction, framesPerSecond) {
+      at = frame
+      speed = framesPerSecond
       if (direction) dir = direction
-      screen.trim(from() - 4, to() + 4, keep)
+      screen.trim(wanted)
       net.focus(Math.floor(at / SEGMENT), 1)
       decode()
     },
@@ -208,6 +245,8 @@ export function videoFilm({ set, config, screen, signal, keep, onFrame, onFile, 
 export function pictureFilm({ set, screen, signal, keep, only, onFrame, onFile }) {
   const busy = new Set()
   let at = 0
+  let dir = 1
+  const wanted = (i) => ((i - at) * dir <= AHEAD + 4 && (at - i) * dir <= BEHIND + 4) || keep(i)
   const net = downloader({
     count: set.count,
     url: (i) => `${set.dir}/${String(i).padStart(3, '0')}.webp`,
@@ -222,7 +261,7 @@ export function pictureFilm({ set, screen, signal, keep, only, onFrame, onFile }
   })
   function decode() {
     for (let d = 0; d <= AHEAD && busy.size < 3; d++) {
-      for (const i of [at + d, at - d]) {
+      for (const i of [at + d * dir, at - Math.min(d, BEHIND) * dir]) {
         if (!net.files.has(i) || screen.has(i) || busy.has(i)) continue
         busy.add(i)
         createImageBitmap(net.files.get(i))
@@ -243,12 +282,14 @@ export function pictureFilm({ set, screen, signal, keep, only, onFrame, onFile }
   }
   return {
     count: set.count,
+    topSpeed: TOP_SPEED,
     get slow() {
       return net.slow
     },
-    focus(frame) {
+    focus(frame, direction) {
       at = Math.round(frame)
-      screen.trim(at - AHEAD - 4, at + AHEAD + 4, keep)
+      if (direction) dir = direction
+      screen.trim(wanted)
       net.focus(at, AHEAD)
       decode()
     },

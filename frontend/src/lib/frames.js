@@ -62,14 +62,20 @@ export function around(at, count, has) {
   return { lo, hi, t: (at - lo) / (hi - lo) }
 }
 
-/** The closest picture within `reach` of a position, or -1. */
-export function nearest(at, reach, has) {
-  const mid = Math.round(at)
-  for (let d = 0; d <= reach; d++) {
-    if (has(mid - d)) return mid - d
-    if (has(mid + d)) return mid + d
-  }
-  return -1
+/**
+ * The decoded frames on either side of a position, each at most `reach` away, and how far it is
+ * between them. Blending across a gap keeps the film moving while the frames inside it are missing.
+ */
+export function bracket(at, reach, has) {
+  let lo = Math.floor(at)
+  while (lo >= at - reach && !has(lo)) lo--
+  let hi = Math.ceil(at)
+  while (hi <= at + reach && !has(hi)) hi++
+  const below = lo >= at - reach
+  const above = hi <= at + reach
+  if (below && above) return { lo, hi, t: hi > lo ? (at - lo) / (hi - lo) : 0 }
+  if (below) return { lo, hi: lo, t: 0 }
+  return above ? { lo: hi, hi, t: 0 } : null
 }
 
 /** Where in the film each page opens. Moving between pages plays the film from one to the other. */
@@ -96,8 +102,11 @@ export const bounce = (t) => {
   return m > 1 ? 2 - m : m
 }
 
-/** Pixels of scrolling that play the whole film on pages other than the landing page. */
-const FILM_PX = 3600
+/**
+ * Pixels of scrolling that play the whole film on pages other than the landing page. Close to the
+ * landing page's own rate: any faster and quick scrolling asks for more frames than can be decoded.
+ */
+const FILM_PX = 9000
 
 /** The landing page plays the film once from top to bottom; other pages play on from their own scene. */
 export function positionOf(path, y, maxScroll) {

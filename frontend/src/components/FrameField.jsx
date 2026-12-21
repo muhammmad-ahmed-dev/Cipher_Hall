@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { decoderFor, pictureFilm, videoFilm } from '../lib/film'
-import { FILM, FRAME_SETS, PREVIEWS, around, filmFrame, nearest, positionOf, previewCell } from '../lib/frames'
+import { FILM, FRAME_SETS, PREVIEWS, around, bracket, filmFrame, positionOf, previewCell } from '../lib/frames'
 import { openScreen } from '../lib/screen'
 
 /** What the film is doing right now, for anything that wants to show it (the landing page's readout). */
@@ -39,7 +39,7 @@ function look(path, y, vw, vh) {
 
 /** Canvas pixels per pixel of film. A device that cannot keep up moves down the list. */
 const QUALITY = [1, 0.8, 0.66]
-/** How far from the exact frame a decoded one may be and still be shown instead of a small picture. */
+/** How far from the exact frame a decoded one may be and still be used. A little over a group of frames. */
 const REACH = 10
 
 /**
@@ -80,9 +80,11 @@ export function FrameField({ path }) {
     let sharp = 0 // how far the full-size frames have faded in
     let pair = null // the full-size frames on screen
     let before = 0
+    let speed = 0 // film frames a second
     let samples = 0
     let late = 0
     let quality = 0
+    let raises = 2 // how often the resolution may still go back up
 
     /** Which of the film's own frames belongs to a position. */
     const frameAt = (pos) => (film.count === FILM.COUNT ? filmFrame(pos) : pos * (film.count - 1))
@@ -105,13 +107,9 @@ export function FrameField({ path }) {
         const { has } = screen
         // A still is one whole frame: its neighbour is never downloaded to blend with.
         const at = still ? Math.round(frameAt(shown.pos)) : frameAt(shown.pos)
-        const lo = Math.floor(at)
-        if (has(lo) && (at - lo < 0.04 || has(lo + 1))) pair = { lo, hi: at - lo < 0.04 ? lo : lo + 1, t: at - lo }
-        else {
-          const close = nearest(at, REACH, has)
-          if (close >= 0) pair = { lo: close, hi: close, t: 0 }
-          else if (pair && !(has(pair.lo) && has(pair.hi))) pair = null
-        }
+        const found = bracket(at, REACH, has)
+        if (found) pair = found
+        else if (pair && !(has(pair.lo) && has(pair.hi))) pair = null
         ready = Boolean(pair) && Math.abs(pair.lo - at) <= REACH + 1
         if (!pair) sharp = 0
       }
@@ -124,7 +122,7 @@ export function FrameField({ path }) {
         const n = around((shown.pos * (set.count - 1)) / set.step, PREVIEWS, (k) => screen.hasSheet(previewCell(k).sheet))
         if (n) near = { a: previewCell(n.lo), b: previewCell(n.hi), t: n.t }
       }
-      screen.draw({ box, pair, near, sharp, dim: shown.dim, film: film?.count === FILM.COUNT ? set.film : set.size, detail: quality ? 0 : 0.45, feather: Math.min(1, shown.dx * 8) })
+      screen.draw({ box, pair, near, sharp, dim: shown.dim, film: film?.count === FILM.COUNT ? set.film : set.size, detail: quality > 1 ? 0 : 0.45, feather: Math.min(1, shown.dx * 8) })
       if (near || (pair && sharp > 0)) endBoot()
       const frame = Math.round(filmFrame(shown.pos))
       if (frame !== status.frame) report({ frame, hidden: y > vh })
@@ -144,11 +142,21 @@ export function FrameField({ path }) {
       for (const k of ['pos', 'dim', 'dx', 'dy', 'zoom']) {
         const gap = to[k] - shown[k]
         if (Math.abs(gap) > 0.0006) {
-          shown[k] += gap * ease
+          let step = gap * ease
+          // The film never plays faster than it can be decoded. After a big move it catches up.
+          if (k === 'pos' && film) {
+            const most = ((film.topSpeed / FILM.COUNT) * dt) / 1000
+            step = Math.max(-most, Math.min(most, step))
+            speed += ((Math.abs(step) * FILM.COUNT * 1000) / dt - speed) * 0.3
+          }
+          shown[k] += step
           moving = true
-        } else shown[k] = to[k]
+        } else {
+          shown[k] = to[k]
+          if (k === 'pos') speed = 0
+        }
       }
-      if (film) film.focus(frameAt(to.pos), Math.sign(to.pos - shown.pos))
+      if (film) film.focus(frameAt(shown.pos), Math.sign(to.pos - shown.pos), speed)
       const fading = paint(still ? 1 : ease)
       if (moving || fading) kick()
       else before = 0
@@ -158,13 +166,21 @@ export function FrameField({ path }) {
     }
     kickRef.current = kick
 
-    /** Lowers the canvas resolution when most frames are late, not for a single hitch. */
+    /**
+     * Lowers the canvas resolution when most frames are late, and raises it again once they are not.
+     * A long stop says that something else was busy, not that drawing the film is too much work.
+     */
     const watchPace = (ms) => {
+      if (ms > 100) return
       samples += 1
       if (ms > 24) late += 1
       if (samples < 120) return
       if (late > 72 && quality < QUALITY.length - 1) {
         quality += 1
+        measure()
+      } else if (late < 4 && quality > 0 && raises > 0) {
+        quality -= 1
+        raises -= 1
         measure()
       }
       samples = 0

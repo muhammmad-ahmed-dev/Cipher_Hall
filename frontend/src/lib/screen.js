@@ -102,10 +102,10 @@ export function openScreen(canvas) {
       sheets[s] = makeTexture()
       fill(sheets[s], picture)
     },
-    /** Frees every frame outside a range, except the ones on screen. */
-    trim(from, to, keep) {
+    /** Frees every frame that is not wanted any more. */
+    trim(wanted) {
       for (const [i, texture] of frames) {
-        if ((i < from || i > to) && !keep(i)) {
+        if (!wanted(i)) {
           frames.delete(i)
           spare.push(texture)
         }
