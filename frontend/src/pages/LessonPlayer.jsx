@@ -122,7 +122,7 @@ function CourseCompleteModal({ result, courseTitle, onClose }) {
 function ReadingProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 })
-  return <motion.div className="fixed top-16 right-0 left-0 z-30 h-[2px] origin-left bg-[linear-gradient(90deg,var(--accent-deep),var(--accent))] shadow-[0_0_14px_var(--accent)]" style={{ scaleX }} aria-hidden />
+  return <motion.div className="fixed top-16 right-0 left-0 z-30 h-[2px] origin-left fx-fill shadow-[0_0_14px_var(--accent)]" style={{ scaleX }} aria-hidden />
 }
 
 export default function LessonPlayer() {

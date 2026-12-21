@@ -101,8 +101,7 @@ function LevelUp({ level, rank, onDone }) {
           initial={{ scale: 0.3, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 220, damping: 15 }}
-          className="relative flex size-36 items-center justify-center rounded-full"
-          style={{ background: 'conic-gradient(from 200deg, var(--accent-deep), var(--accent-hi), var(--accent-deep))' }}
+          className="relative flex size-36 items-center justify-center rounded-full bg-accent"
         >
           <span className="flex size-[8.4rem] items-center justify-center rounded-full bg-deep font-display text-7xl font-bold">{level}</span>
         </motion.div>

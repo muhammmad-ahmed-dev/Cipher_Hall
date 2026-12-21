@@ -89,7 +89,7 @@ export function Spinner({ label = 'Loading' }) {
 export function Skeleton({ className }) {
   return (
     <div className={cx('relative overflow-hidden rounded-[var(--radius-panel)] border border-line-soft bg-panel/60', className)} aria-hidden>
-      <div className="absolute inset-y-0 w-1/2 animate-scan bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--accent)_9%,transparent),transparent)]" />
+      <div className="absolute inset-y-0 w-1/2 animate-scan fx-sheen" />
     </div>
   )
 }
@@ -149,7 +149,7 @@ export function ProgressBar({ value, className, tone = 'signal', label }) {
   return (
     <div className={cx('h-1 w-full rounded-full bg-line-soft', className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
       <motion.div
-        className={cx('relative h-full rounded-full', tone === 'pass' ? 'bg-pass' : 'bg-[linear-gradient(90deg,var(--accent-deep),var(--accent))]', pct > 0 && pct < 100 && 'after:absolute after:top-1/2 after:right-0 after:size-2 after:-translate-y-1/2 after:rounded-full after:bg-white after:shadow-[0_0_12px_2px_var(--accent)]')}
+        className={cx('relative h-full rounded-full', tone === 'pass' ? 'bg-pass' : 'fx-fill', pct > 0 && pct < 100 && 'after:absolute after:top-1/2 after:right-0 after:size-2 after:-translate-y-1/2 after:rounded-full after:bg-white after:shadow-[0_0_12px_2px_var(--accent)]')}
         initial={{ width: 0 }}
         animate={{ width: `${pct}%` }}
         transition={{ duration: 0.9, ease: EASE }}
@@ -190,8 +190,7 @@ export function Avatar({ user, size = 'size-9', className }) {
     <img src={url} alt="" className={cx(size, 'shrink-0 rounded-full object-cover ring-1 ring-line', className)} />
   ) : (
     <span
-      className={cx(size, 'inline-flex shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold text-paper ring-1 ring-accent/25', className)}
-      style={{ background: 'linear-gradient(150deg, color-mix(in oklab, var(--accent) 42%, var(--color-raised)), var(--color-raised) 75%)' }}
+      className={cx(size, 'fx-avatar inline-flex shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold text-paper ring-1 ring-accent/25', className)}
       aria-hidden
     >
       {initials(user?.fullName)}
@@ -201,19 +200,12 @@ export function Avatar({ user, size = 'size-9', className }) {
 
 /** Circular progress (used for the level ring), drawn like a gauge with tick marks around it. */
 export function Ring({ value, size = 120, stroke = 8, children }) {
-  const id = useId()
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   const pct = Math.max(0, Math.min(1, value))
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="var(--accent-deep)" />
-            <stop offset="100%" stopColor="var(--accent-hi)" />
-          </linearGradient>
-        </defs>
         <circle cx={size / 2} cy={size / 2} r={r - stroke - 2} fill="none" stroke="var(--color-line)" strokeWidth={4} strokeDasharray="1 6" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-line-soft)" strokeWidth={stroke} />
         <motion.circle
@@ -221,7 +213,7 @@ export function Ring({ value, size = 120, stroke = 8, children }) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={`url(#${id})`}
+          stroke="var(--accent)"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -344,7 +336,7 @@ export function Tabs({ tabs, value, onChange }) {
           <span className="relative">{t.label}</span>
           {t.count != null && <span className="relative rounded-full bg-raised px-2 text-xs text-mute">{t.count}</span>}
           {value === t.value && (
-            <motion.span layoutId={`tab-${group}`} className="absolute inset-0 border-b-2 border-accent bg-[linear-gradient(to_top,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_70%)]" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+            <motion.span layoutId={`tab-${group}`} className="absolute inset-0 border-b-2 border-accent fx-tab" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
           )}
         </button>
       ))}

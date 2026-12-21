@@ -120,7 +120,7 @@ createRoot(document.getElementById('root')).render(
           position="bottom-right"
           toastOptions={{
             duration: 4000,
-            style: { background: 'linear-gradient(120deg, color-mix(in oklab, var(--accent) 12%, var(--color-panel)), var(--color-panel) 60%)', color: 'var(--color-paper)', border: '1px solid color-mix(in oklab, var(--accent) 30%, var(--color-line))', borderRadius: 0, padding: '12px 16px', fontSize: '15px', boxShadow: 'var(--shadow-panel)' },
+            style: { background: 'color-mix(in oklab, var(--accent) 7%, var(--color-panel))', color: 'var(--color-paper)', border: '1px solid color-mix(in oklab, var(--accent) 30%, var(--color-line))', borderRadius: 0, padding: '12px 16px', fontSize: '15px', boxShadow: 'var(--shadow-panel)' },
             success: { iconTheme: { primary: 'var(--color-pass)', secondary: 'var(--color-panel)' } },
             error: { iconTheme: { primary: 'var(--color-fail)', secondary: 'var(--color-panel)' } },
           }}

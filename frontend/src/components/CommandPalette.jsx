@@ -155,7 +155,7 @@ function Palette({ onClose }) {
           <span className="kbd">Esc</span>
         </div>
         <div className="relative h-[2px] overflow-hidden" aria-hidden>
-          {loading && <div className="absolute inset-y-0 w-1/3 animate-scan bg-[linear-gradient(90deg,transparent,var(--accent))]" />}
+          {loading && <div className="absolute inset-y-0 w-1/3 animate-scan fx-tail" />}
         </div>
         <ul ref={list} id="palette-list" role="listbox" className="max-h-[min(26rem,60vh)] overflow-y-auto p-2">
           {items.map((item, i) => {
@@ -172,7 +172,7 @@ function Palette({ onClose }) {
                   onClick={() => go(item)}
                   className={cx('relative flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-left', i === active ? 'text-paper' : 'text-mute')}
                 >
-                  {i === active && <motion.span layoutId="palette-active" className="absolute inset-0 rounded-[var(--radius-control)] bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_20%,transparent),color-mix(in_oklab,var(--accent)_4%,transparent))]" transition={{ type: 'spring', stiffness: 600, damping: 45 }} />}
+                  {i === active && <motion.span layoutId="palette-active" className="absolute inset-0 rounded-[var(--radius-control)] bg-accent/14" transition={{ type: 'spring', stiffness: 600, damping: 45 }} />}
                   <Icon className={cx('relative size-4 shrink-0', i === active && 'text-accent-hi')} aria-hidden />
                   <span className="relative min-w-0 flex-1">
                     <span className="block truncate text-[15px]">{item.label}</span>

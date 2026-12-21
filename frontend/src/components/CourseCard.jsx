@@ -27,7 +27,7 @@ export function CourseThumb({ course, className }) {
           <div className="grade" aria-hidden />
         </>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/15 to-transparent" aria-hidden />
+      <div className="absolute inset-0 fx-cover" aria-hidden />
     </div>
   )
 }
