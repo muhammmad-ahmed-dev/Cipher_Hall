@@ -64,8 +64,8 @@ function Track({ questions, index, answers, byQuestion, onJump }) {
 
 /**
  * Lesson quiz, one question at a time. The client only ever holds option ids; the server grades
- * the whole attempt and returns which answers were right, with explanations, which are then
- * revealed question by question.
+ * the whole attempt and says which answers were right. The correct options and explanations only
+ * come back after a pass; a failed attempt shows what was wrong without giving the answers away.
  */
 export function QuizPanel({ lesson, onRewarded, preview = false }) {
   const summary = lesson.quiz
@@ -188,7 +188,7 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
                   <p className="font-display text-2xl font-semibold">{result.passed ? 'Passed. Nicely defended.' : `Not yet. You need ${result.passingScore}%.`}</p>
                   <p className="mt-1 text-[15px] text-mute">
                     {result.correctCount} of {result.total} correct.
-                    {result.xpGained > 0 ? ` You earned ${result.xpGained} XP.` : result.passed ? ' XP is awarded on your first pass only.' : ' Step through the answers below, then try again.'}
+                    {result.xpGained > 0 ? ` You earned ${result.xpGained} XP.` : result.passed ? ' XP is awarded on your first pass only.' : ' See which ones were wrong, review the lesson, then try again. The correct answers unlock when you pass.'}
                   </p>
                   <Button variant="secondary" className="mt-4" icon={RotateCcw} onClick={start} loading={busy}>Try again</Button>
                 </div>
@@ -222,7 +222,7 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
                   <div className="mt-5 space-y-2.5" role="radiogroup" aria-label={q.prompt}>
                     {q.options.map((o, i) => {
                       const chosen = answers[q.id] === o.id
-                      const isCorrect = r && r.correctOptionId === o.id
+                      const isCorrect = r && (r.correctOptionId === o.id || (chosen && r.correct))
                       const isWrongChoice = r && chosen && !r.correct
                       return (
                         <motion.button
@@ -276,7 +276,7 @@ export function QuizPanel({ lesson, onRewarded, preview = false }) {
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-5">
               <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={() => go(index - 1)}>Back</Button>
               {result ? (
-                !last && <Button variant="secondary" onClick={() => go(index + 1)}>Next answer <ArrowRight className="size-4" aria-hidden /></Button>
+                !last && <Button variant="secondary" onClick={() => go(index + 1)}>Next question <ArrowRight className="size-4" aria-hidden /></Button>
               ) : last ? (
                 <div className="flex flex-wrap items-center justify-end gap-3">
                   {preview ? (

@@ -638,7 +638,7 @@ const FAQ = [
   ['Do I need any experience?', 'No. Start with the Foundations track: lessons explain each idea before they use it, and every course is marked Beginner, Intermediate or Advanced.'],
   ['Is it legal to learn attacks?', 'The lessons show how attacks work so that you can defend against them. Only ever test systems you own or have written permission to test.'],
   ['How does the AI tutor work?', 'Each lesson has a tutor panel. It answers from that lesson\'s content, so its answers stay on the topic you are studying.'],
-  ['How are quizzes graded?', 'Your answers are sent to the server, which checks them and records the score, so a score cannot be changed in the browser. Every answer comes with an explanation.'],
+  ['How are quizzes graded?', 'Your answers are sent to the server, which checks them and records the score, so a score cannot be changed in the browser. The correct answers and explanations open up once you pass.'],
 ]
 
 function Faq() {
