@@ -101,7 +101,7 @@ Course lifecycle: `DRAFT` → submit → `PENDING_REVIEW` → approve → `PUBLI
 | GET | `/lessons/:id` | enrolled, owner or ADMIN | – | 200 lesson, sections, objectives, outline, prev/next | 403 not enrolled; 404 |
 | POST | `/lessons/:id/complete` | STUDENT (enrolled) | – | 200 progress, XP gained, level, new badges, certificate code | 403 not enrolled |
 | GET | `/lessons/:id/quiz` | enrolled, owner or ADMIN | – | 200 quiz (answers and explanations only for owner/admin) | 403; 404 no quiz |
-| POST | `/quizzes/:id/attempts` | STUDENT (enrolled) | `answers: [{ questionId, optionId }]` | 201 score, passed, per-question feedback, XP | 400; 403; 404 |
+| POST | `/quizzes/:id/attempts` | STUDENT (enrolled) | `answers: [{ questionId, optionId }]` | 201 score, passed, right or wrong per question, XP (correct options and explanations only after a pass) | 400; 403; 404 |
 | POST | `/courses/:courseId/lessons` | owner or ADMIN | `title`, `overview?`, `durationMinutes`, `objectives?`, `sections` (1–40, `TEXT` or `CODE`) | 201 lesson | 400; 403 |
 | PATCH | `/lessons/:id` | owner or ADMIN | any lesson field; `sections` replaces all | 200 | 400; 403; 404 |
 | DELETE | `/lessons/:id` | owner or ADMIN | – | 204 (remaining lessons renumbered) | 403; 404 |

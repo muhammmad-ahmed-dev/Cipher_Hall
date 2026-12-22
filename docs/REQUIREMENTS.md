@@ -188,7 +188,7 @@ Actors: Visitor (not signed in), Student, Instructor, Admin, Claude API (externa
 |---|---|
 | **Actor** | Student |
 | **Preconditions** | Enrolled; the lesson has a quiz. |
-| **Main flow** | 1. Student answers every question and submits. 2. System grades on the server against the stored key. 3. Shows score, pass/fail and an explanation per question. 4. Awards XP for a first pass (includes UC-11). |
+| **Main flow** | 1. Student answers every question and submits. 2. System grades on the server against the stored key. 3. Shows score, pass/fail and which answers were right; the correct options and explanations appear after a pass. 4. Awards XP for a first pass (includes UC-11). |
 | **Alternative flows** | 1a. Nothing answered → Submit stays disabled; questions left blank count as wrong. 3a. Failed → can retry; XP only for the first pass. |
 | **Postconditions** | Attempt and answers stored; weak-area data updated for the recommender. |
 

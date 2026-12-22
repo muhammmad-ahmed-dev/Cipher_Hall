@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 /**
  * Pure grading function (no database), so it is easy to unit test.
  * The client only ever sends option ids; correctness is decided here, on the server.
@@ -41,6 +43,32 @@ export function gradeQuiz(questions: GradableQuestion[], answers: SubmittedAnswe
   const total = questions.length;
   const score = total === 0 ? 0 : Math.round((correctCount / total) * 100);
   return { score, correctCount, total, passed: score >= passingScore, results };
+}
+
+/**
+ * What the student may see after an attempt. A failed attempt says which answers were wrong, but not
+ * the right option or its explanation: otherwise the key could be memorised and used to pass.
+ */
+export function visibleResult(graded: GradeResult) {
+  if (graded.passed) return graded;
+  return {
+    ...graded,
+    results: graded.results.map(({ questionId, selectedOptionId, correct }) => ({ questionId, selectedOptionId, correct })),
+  };
+}
+
+// "All of the above" or "Both A and B" only make sense in the order the instructor wrote.
+const ORDER_MATTERS = /\b(above|below|previous|following options)\b|\b(both|neither|only|options?)\s+\(?[a-h]\)?\b(?=\s*(,|and|or|nor|&|$))/i;
+
+/** A new option order for each attempt (Fisher-Yates), so remembering "a, b, c" does not help. */
+export function shuffleOptions<T extends { label: string }>(options: T[]): T[] {
+  const out = [...options];
+  if (out.some((o) => ORDER_MATTERS.test(o.label))) return out;
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /** XP for a quiz attempt: only the first pass of a quiz earns XP, with a bonus for 100%. */

@@ -1,4 +1,4 @@
-import { gradeQuiz, quizXp, type GradableQuestion } from './quiz-grader.js';
+import { gradeQuiz, quizXp, shuffleOptions, visibleResult, type GradableQuestion } from './quiz-grader.js';
 
 const questions: GradableQuestion[] = [
   { id: 'q1', explanation: 'e1', options: [{ id: 'a', isCorrect: true }, { id: 'b', isCorrect: false }] },
@@ -47,6 +47,37 @@ describe('gradeQuiz', () => {
 
   it('returns 0 for an empty quiz instead of dividing by zero', () => {
     expect(gradeQuiz([], [], 50)).toMatchObject({ score: 0, total: 0, passed: false });
+  });
+});
+
+describe('visibleResult', () => {
+  it('hides the correct option and explanation after a failed attempt', () => {
+    const r = visibleResult(gradeQuiz(questions, [{ questionId: 'q1', optionId: 'a' }], 70));
+    expect(r).toMatchObject({ passed: false, score: 33 });
+    expect(r.results[0]).toEqual({ questionId: 'q1', selectedOptionId: 'a', correct: true });
+    expect(JSON.stringify(r)).not.toMatch(/correctOptionId|explanation/);
+  });
+
+  it('shows them once the student passes', () => {
+    const r = visibleResult(gradeQuiz(questions, [{ questionId: 'q1', optionId: 'a' }], 30));
+    expect(r.results[1]).toMatchObject({ correct: false, correctOptionId: 'd', explanation: 'e2' });
+  });
+});
+
+describe('shuffleOptions', () => {
+  const options = ['TCP', 'UDP', 'ICMP', 'ARP'].map((label) => ({ label }));
+
+  it('changes the order but keeps every option', () => {
+    const orders = new Set(Array.from({ length: 200 }, () => shuffleOptions(options).map((o) => o.label).join()));
+    expect(orders.size).toBeGreaterThan(5);
+    expect(shuffleOptions(options)).toHaveLength(4);
+    expect(new Set(shuffleOptions(options))).toEqual(new Set(options));
+    expect(options[0].label).toBe('TCP');
+  });
+
+  it.each(['All of the above', 'Both A and B'])('keeps the order when an option is "%s"', (label) => {
+    const fixed = [...options, { label }];
+    for (let i = 0; i < 20; i++) expect(shuffleOptions(fixed)).toEqual(fixed);
   });
 });
 

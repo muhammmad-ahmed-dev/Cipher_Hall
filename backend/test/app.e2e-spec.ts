@@ -111,6 +111,35 @@ suite('CipherHall API (e2e)', () => {
       expect(JSON.stringify(quiz.body)).not.toMatch(/isCorrect|explanation/);
     });
 
+    it('gives the correct answers only after the student passes', async () => {
+      const as = (token: string) => ({ Authorization: `Bearer ${token}` });
+      const adminToken = await login('admin@cipherhall.dev', 'Admin@12345');
+      const mine = await request(http).get('/api/enrollments/me').set(as(studentToken)).expect(200);
+      const detail = await request(http).get(`/api/courses/${mine.body[0].slug}`).set(as(studentToken)).expect(200);
+      const lesson = detail.body.lessons.find((l: { hasQuiz?: boolean }) => l.hasQuiz);
+      expect(lesson).toBeDefined();
+      const key = (await request(http).get(`/api/lessons/${lesson.id}/quiz`).set(as(adminToken)).expect(200)).body as {
+        id: string;
+        questions: { id: string; options: { id: string; isCorrect: boolean }[] }[];
+      };
+      const attempt = (pick: (o: { isCorrect: boolean }) => boolean) =>
+        request(http)
+          .post(`/api/quizzes/${key.id}/attempts`)
+          .set(as(studentToken))
+          .send({ answers: key.questions.map((q) => ({ questionId: q.id, optionId: q.options.find(pick)!.id })) })
+          .expect(201);
+
+      const failed = await attempt((o) => !o.isCorrect);
+      expect(failed.body).toMatchObject({ score: 0, passed: false });
+      expect(failed.body.results).toHaveLength(key.questions.length);
+      expect(JSON.stringify(failed.body)).not.toMatch(/correctOptionId|explanation/);
+
+      const passed = await attempt((o) => o.isCorrect);
+      expect(passed.body).toMatchObject({ score: 100, passed: true });
+      expect(passed.body.results[0]).toHaveProperty('correctOptionId');
+      expect(passed.body.results[0]).toHaveProperty('explanation');
+    });
+
     it('returns explainable AI recommendations', async () => {
       const res = await request(http).get('/api/ai/recommendations').set('Authorization', `Bearer ${studentToken}`).expect(200);
       expect(res.body.items.length).toBeGreaterThan(0);

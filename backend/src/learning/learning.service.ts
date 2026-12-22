@@ -9,7 +9,7 @@ import { GamificationService } from '../gamification/gamification.service.js';
 import { levelInfo } from '../gamification/levels.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { LessonDto, SectionDto, SubmitAttemptDto, UpdateLessonDto, UpsertQuizDto } from './learning.dto.js';
-import { gradeQuiz, quizXp, type GradableQuestion } from './quiz-grader.js';
+import { gradeQuiz, quizXp, shuffleOptions, visibleResult, type GradableQuestion } from './quiz-grader.js';
 
 interface LoadedQuestion extends GradableQuestion {
   prompt: string;
@@ -312,7 +312,7 @@ export class LearningService {
         id: q.id,
         prompt: q.prompt,
         ...(canEdit ? { explanation: q.explanation } : {}),
-        options: q.options.map((o) => ({ id: o.id, label: o.label, ...(canEdit ? { isCorrect: o.isCorrect } : {}) })),
+        options: (canEdit ? q.options : shuffleOptions(q.options)).map((o) => ({ id: o.id, label: o.label, ...(canEdit ? { isCorrect: o.isCorrect } : {}) })),
       })),
     };
   }
@@ -344,7 +344,7 @@ export class LearningService {
       return this.gamification.reward(user.id, xp, 'Quiz passed', em);
     });
 
-    return { ...graded, passingScore: quiz.passing_score, ...reward };
+    return { ...visibleResult(graded), passingScore: quiz.passing_score, ...reward };
   }
 
   private async loadQuestions(quizId: string): Promise<LoadedQuestion[]> {
